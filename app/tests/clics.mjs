@@ -217,6 +217,19 @@ await essai("scénario Internationale : depuis l'accueil, la QI, sa frise, ses s
   await page.waitForFunction(() => location.hash.startsWith("#internationale/") && location.hash !== "#internationale/Q206682");
 });
 
+await essai("couleurs par courant : la barre de la LCR change de couleur, légende attribuée à WikiRouge", async () => {
+  await page.goto(`${base}#Q862627`, { waitUntil: "networkidle0" });
+  await page.waitForSelector("g.barre.choisie");
+  const avant = await page.$eval("g.barre.choisie rect.corps", (r) => r.getAttribute("fill"));
+  const selects = await page.$$(".reglages select");
+  await selects[1].select("courant");
+  await page.waitForSelector(".source-courants");
+  const apres = await page.$eval("g.barre.choisie rect.corps", (r) => r.getAttribute("fill"));
+  verifier(avant !== apres, `couleur inchangée (${avant})`);
+  verifier((await page.$eval(".legende", (l) => l.textContent)).includes("SU / mandéliens"), "courant absent de la légende");
+  await selects[1].select("famille");
+});
+
 await essai("organisation inconnue : message, pas de page blanche", async () => {
   await page.goto(`${base}#Q000`, { waitUntil: "networkidle0" });
   await page.waitForSelector(".accueil");

@@ -61,6 +61,22 @@ def main():
     orgs = {q: o for q, o in orgs.items() if q not in ecartees}
     liens = [l for l in liens if l["a"] in orgs and l["b"] in orgs]
     familles = {k: dict(nom=t, couleur=c) for k, (t, c) in R.FAMILLES.items() if k != R.VOIE_SANS_GEN}
+    # Courant (trotskysme) d'après le dessin de WikiRouge (scripts/wikirouge.py) : celui de l'organisation sur le
+    # dessin, sinon celui de l'Internationale dont elle est membre (adhésion la plus récente). Couleur d'affichage
+    # seulement, attribuée à sa source dans la légende de l'application.
+    courants = {}
+    chemin_c = os.path.join(sortie, "wikirouge_courants.csv")
+    if os.path.exists(chemin_c):
+        with open(chemin_c, encoding="utf-8") as f:
+            courants = {r["id"]: (r["courant"], r["couleur"]) for r in csv.DictReader(f)}
+
+    def courant_de(q, o):
+        if q in courants:
+            return courants[q]
+        for a in sorted(o["affil"], key=lambda a: a.get("start") or "0", reverse=True):
+            if a["international_id"] in courants:
+                return courants[a["international_id"]]
+        return (None, None)
     sortie_orgs = []
     for q, o in sorted(orgs.items(), key=lambda kv: (kv[1]["t0"], kv[1]["label"])):
         fiche = o.get("fiche") or {}
@@ -71,6 +87,7 @@ def main():
             fin_inconnue=o["statut"] == "fin inconnue", approx=bool(o.get("approx")),
             dans_arbre=bool(o.get("dans_arbre")), sans_genealogie=bool(o.get("sans_gen")),
             famille_indeterminee=bool(o.get("famille_indeterminee")),
+            courant=courant_de(q, o)[0], couleur_courant=courant_de(q, o)[1],
             noms=[dict(an=int(t), nom=n) for t, n, _c, _s in o.get("noms", [])],
             phrases=fiche.get("phrases", []), sources=fiche.get("sources", [])))
     sortie_liens = []
@@ -89,6 +106,7 @@ def main():
                                         fin=None if a.get("end") in ("", "toujours membre") else a.get("end"),
                                         dates_connues=a.get("date_certainty") == "known"))
         sortie_inter.append(dict(id=i, nom=d["nom"], sigle=re.sub(r"\s*\(\d{4}\)$", "", d["sigle"] or ""),
+                                 courant=courants.get(i, (None, None))[0], couleur_courant=courants.get(i, (None, None))[1],
                                  debut=d["debut"] or None, fin=d["fin"] or None, couleur=d["couleur"],
                                  predecesseurs=d["pred"], membres=membres))
     # Filiations entre Internationales, avec leur citation (scénario « Internationale » de l'application) :

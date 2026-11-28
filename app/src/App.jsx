@@ -53,6 +53,7 @@ export default function App() {
   const [adresse, setAdresse] = useState(lireAdresse);
   const [pxParAn, setPxParAn] = useState(null); // null : ajustée à la largeur de la vue
   const [profondeur, setProfondeur] = useState(Infinity);
+  const [couleurs, setCouleurs] = useState("famille"); // « courant » : courants du trotskysme (dessin de WikiRouge)
 
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}graphe.json`)
@@ -108,6 +109,13 @@ export default function App() {
                 </select>
               </label>
               <label>
+                Couleurs
+                <select value={couleurs} onChange={(e) => setCouleurs(e.target.value)}>
+                  <option value="famille">par famille</option>
+                  <option value="courant">par courant (trotskysme)</option>
+                </select>
+              </label>
+              <label>
                 Échelle
                 <input type="range" min="3" max="30" value={pxParAn || 10}
                   onChange={(e) => setPxParAn(Number(e.target.value))} />
@@ -115,7 +123,7 @@ export default function App() {
               </label>
             </div>
             <Frise index={index} id={choisie.id} secondaires={adresse.secondaires} profondeur={profondeur}
-              pxParAn={pxParAn} aller={aller} />
+              pxParAn={pxParAn} aller={aller} couleurs={couleurs} />
             <Legende styles={index.styles} />
           </section>
           <Fiche o={choisie} index={index} donnees={donnees} aller={aller} />
@@ -289,6 +297,7 @@ function indexInternationales(donnees) {
   const datees = donnees.internationales.filter((i) => /^\d{4}$/.test(i.debut || ""));
   const organisations = datees.map((i) => ({
     id: i.id, nom: i.nom, sigle: i.sigle || i.nom, couleur: i.couleur, debut: Number(i.debut),
+    courant: i.courant, couleur_courant: i.couleur_courant,
     fin: /^\d{4}$/.test(i.fin || "") ? Number(i.fin) : null, an_debut: Number(i.debut), an_fin: i.fin || null,
     actif: !i.fin, dans_arbre: true,
   }));
@@ -316,7 +325,7 @@ function Internationale({ index, donnees, id, aller }) {
       <section className="frise">
         <h1 className="titre-vue">{inter.nom}</h1>
         {idx.orgs.has(id) ? (
-          <Frise index={idx} id={id} secondaires aller={choisir}
+          <Frise index={idx} id={id} secondaires aller={choisir} couleurs="courant"
             resume="Les Internationales dont elle est issue et celles qui en sont issues." />
         ) : (
           <p className="resume">Pas de date de fondation dans les sources : pas de frise.</p>
@@ -630,7 +639,7 @@ const REPETER = 520; // sur une barre longue, le sigle revient tous les REPETER 
 const AXE = 28; // hauteur de l'axe des années, collé en haut
 
 export function Frise({ index, id, secondaires, profondeur = Infinity, pxParAn = null, aller, mesure = mesurer,
-  largeurVue = null, genFixe = null, choisies = null, communs = null, resume = null }) {
+  largeurVue = null, genFixe = null, choisies = null, communs = null, resume = null, couleurs = "famille" }) {
   const genCalculee = useMemo(() => genealogie(index, id, { secondaires, profondeur }), [index, id, secondaires, profondeur]);
   const gen = genFixe || genCalculee;
   const conteneur = useRef(null);
@@ -725,7 +734,8 @@ export function Frise({ index, id, secondaires, profondeur = Infinity, pxParAn =
             {m.boites.map((b) => {
               const o = b.o;
               const yb = b.yc - BARRE_H / 2;
-              const encre = texteSur(o.couleur);
+              const teinte = (couleurs === "courant" && o.couleur_courant) || o.couleur;
+              const encre = texteSur(teinte);
               const estompe = proches && !proches.has(o.id);
               // identifiant SVG sûr : « fr:Union pour la reconstruction communiste » cassait url(#…) (barre noire)
               const degrade = `degrade-${o.id.replace(/[^A-Za-z0-9_-]/g, "_")}`;
@@ -741,14 +751,14 @@ export function Frise({ index, id, secondaires, profondeur = Infinity, pxParAn =
                   {o.actif && (
                     <defs>
                       <linearGradient id={degrade}>
-                        <stop offset="0" stopColor={o.couleur} />
-                        <stop offset="1" stopColor={o.couleur} stopOpacity="0" />
+                        <stop offset="0" stopColor={teinte} />
+                        <stop offset="1" stopColor={teinte} stopOpacity="0" />
                       </linearGradient>
                     </defs>
                   )}
                   {o.actif && <rect x={b.x1 - 2} y={yb} width={26} height={BARRE_H} fill={`url(#${degrade})`} />}
                   <rect className="corps" x={b.x0} y={yb} width={b.x1 - b.x0} height={BARRE_H}
-                    rx={o.actif ? 0 : 4} fill={o.couleur}
+                    rx={o.actif ? 0 : 4} fill={teinte}
                     stroke={o.dans_arbre ? "none" : "#333"} strokeDasharray={o.dans_arbre ? undefined : "3 2"} />
                   {b.dedans ? (
                     <text x={b.x0 + 6} y={b.yc + 4} className="sigle" fill={encre}>
@@ -772,7 +782,26 @@ export function Frise({ index, id, secondaires, profondeur = Infinity, pxParAn =
         </div>
         {survol && <Survol survol={survol} index={index} />}
       </div>
+      {couleurs === "courant" && <LegendeCourants boites={m.boites} />}
     </>
+  );
+}
+
+// Courants présents dans la frise ; les autres barres gardent la couleur de leur famille
+function LegendeCourants({ boites }) {
+  const presents = new Map();
+  for (const b of boites) if (b.o.courant) presents.set(b.o.courant, b.o.couleur_courant);
+  return (
+    <ul className="legende">
+      {[...presents].map(([nom, c]) => (
+        <li key={nom}><svg width="22" height="12" aria-hidden="true"><rect width="22" height="12" rx="3" fill={c} /></svg>{nom}</li>
+      ))}
+      <li className="source-courants">
+        {presents.size ? "Courants" : "Aucun courant connu ici"} d'après l'<a href="https://wikirouge.net/nowiki/arbres/"
+          target="_blank" rel="noopener">arbre de la Quatrième Internationale de WikiRouge</a> (CC0) ; les autres barres
+        gardent la couleur de leur famille.
+      </li>
+    </ul>
   );
 }
 
@@ -788,6 +817,7 @@ function Survol({ survol, index }) {
         <span className="survol-dates">{survol.dates}</span>
         {!o.dans_arbre && <span className="survol-note">hors de l'arbre complet</span>}
         {o.famille_indeterminee && <span className="survol-note">famille non déterminée</span>}
+        {o.courant && <span className="survol-dates">courant : {o.courant}</span>}
         <span className="survol-aide">Clic : sa généalogie et sa fiche</span>
       </div>
     );

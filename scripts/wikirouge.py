@@ -35,7 +35,8 @@ NEUTRES = {"#000000", "#555555", "#777777", "#999999"}   # flèches sans courant
 EQUIVALENCES = {"SUQI": "Q2634710", "CI_QI": "Q2634710",      # « 2003 : le SU est renommé en Comité international »
                 "FT_QI": "Q2455815", "CRP_QI": "Q2455815",    # « CRP-QI : Courant Révolution Permanente (ex FT-QI, 2025) »
                 "LCI": "Q3240310",                            # « LCI : Ligue Communiste Internationale (spart.) »
-                "EIT": "Q3055019"}                            # « EIT : Entente internationale des travailleurs et des peuples »
+                "EIT": "Q3055019",                            # « EIT : Entente internationale des travailleurs et des peuples »
+                "LIT_QI": "Q599328", "LIT_QI_2010": "Q599328"}  # « LIT-QI : Ligue internationale des travailleurs »
 
 
 def dot():
@@ -228,6 +229,52 @@ def main():
         if neuf:
             w.writerow(entetes)
         w.writerows(nouvelles)
+    # Courants (couleur des flèches, légende « Familles ») : pour les Internationales reconnues et pour les
+    # organisations françaises du dessin. Sortie régénérée à chaque fois, lue par export.py (couleur par courant).
+    with open(os.path.join(SORTIE, "etiquettes.csv"), encoding="utf-8") as f:
+        etiquette = {x["id"]: x["etiquette"] for x in csv.DictReader(f)}
+
+    def couleur_de(q):
+        for e in entrants.get(q, []) + sortants.get(q, []):
+            col = (valeur(e["attrs"], "color") or "").lower()
+            if col in legende:
+                return col, e["ligne"]
+        return None, ""
+
+    courants, vus = [], set()
+    par_inter = {}
+    for l in lignes:            # Internationales : le courant le plus fréquent parmi leurs nœuds (CIQI : Healy)
+        if l[9] and l[6]:
+            par_inter.setdefault(l[9], []).append((l[6], l[0], l[11]))
+    for i, vals in par_inter.items():
+        nom_c = max(set(v[0] for v in vals), key=lambda c: sum(v[0] == c for v in vals))
+        col = next(c for c, n in legende.items() if n == nom_c)
+        courants.append([i, "internationale", nom_c, col, next(v[1] for v in vals if v[0] == nom_c),
+                         next(v[2] for v in vals if v[0] == nom_c)[:600]])
+    for q, n in noeuds.items():
+        if q in inter or n["genre"] not in ("org", None) or not n.get("parties"):
+            continue
+        col, ligne_e = couleur_de(q)
+        if not col:
+            continue
+        annee_noeud = re.search(r"_(\d{4})$", q)
+        for p in n["parties"]:
+            cands = list(dict.fromkeys(sigles_fr.get(norm(p), [])))
+            if len(cands) > 1 and annee_noeud:           # « PT_2023 » : le PT de 2023
+                cands = [c for c in cands if etiquette.get(c, "").endswith(f"({annee_noeud.group(1)})")] or cands
+            if len(cands) > 1:                           # « GR » : l'étiquette sans année d'homonymie
+                cands = [c for c in cands if etiquette.get(c, "") == p] or cands
+            if len(cands) != 1 or cands[0] in vus:
+                continue                                 # ambigu (PCI de 1944 ou lambertiste) : laissé de côté
+            vus.add(cands[0])
+            courants.append([cands[0], "organisation", legende[col], col, q, f"{n['ligne']} ; {ligne_e}"[:600]])
+    with open(os.path.join(SORTIE, "wikirouge_courants.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["id", "type", "courant", "couleur", "noeud_dessin", "citation"])
+        w.writerows(courants)
+    print(f"courants : {sum(c[1] == 'internationale' for c in courants)} Internationales, "
+          f"{sum(c[1] == 'organisation' for c in courants)} organisations -> data/sortie/wikirouge_courants.csv")
+
     absentes = [l for l in lignes if not l[9]]
     print(f"{len(lignes)} Internationales sur le dessin : {len(lignes) - len(absentes)} déjà dans nos données, "
           f"{len(absentes)} absentes, dont {sum(1 for l in absentes if l[8])} avec une section française reconnue ; "
