@@ -21,6 +21,7 @@ const COMPARAISONS = [["LFI", "PS"], ["PCF (1920)", "PSOP"], ["Les Écologistes"
 function lireAdresse() {
   const h = decodeURIComponent(window.location.hash.replace(/^#/, ""));
   if (h === "entrisme") return { mode: "entrisme", secondaires: false };
+  if (h.startsWith("internationale/")) return { mode: "internationale", id: h.slice(15), secondaires: false };
   if (h.startsWith("comparer/")) {
     const [, a, b] = h.split("/");
     return { mode: "comparer", a: a || null, b: b || null, secondaires: false };
@@ -82,7 +83,9 @@ export default function App() {
           <a href={SIGNALER} target="_blank" rel="noopener">Signaler une erreur</a>
         </nav>
       </header>
-      {adresse.mode === "entrisme" ? (
+      {adresse.mode === "internationale" ? (
+        <Internationale index={index} donnees={donnees} id={adresse.id} aller={aller} />
+      ) : adresse.mode === "entrisme" ? (
         <Entrisme index={index} donnees={donnees} aller={aller} />
       ) : adresse.mode === "comparer" ? (
         <Comparaison index={index} donnees={donnees} a={adresse.a} b={adresse.b} aller={aller} />
@@ -274,6 +277,93 @@ function Entrisme({ index, donnees, aller }) {
   );
 }
 
+// Scénario « Internationale » : la frise des Internationales (filiations citées) et, pour celle choisie, ses
+// sections françaises. Les Internationales sont données à la frise comme des organisations, leurs filiations
+// comme des liens : même mise en page que les généalogies de partis.
+const STYLES_INTER = {
+  filiation: { nom: "filiation", couleur: "#3D3D3D", epaisseur: 2 },
+  "se réclame": { nom: "se réclame de", couleur: "#7F7F7F", tirets: "2 3", epaisseur: 1.4 },
+};
+
+function indexInternationales(donnees) {
+  const datees = donnees.internationales.filter((i) => /^\d{4}$/.test(i.debut || ""));
+  const organisations = datees.map((i) => ({
+    id: i.id, nom: i.nom, sigle: i.sigle || i.nom, couleur: i.couleur, debut: Number(i.debut),
+    fin: /^\d{4}$/.test(i.fin || "") ? Number(i.fin) : null, an_debut: Number(i.debut), an_fin: i.fin || null,
+    actif: !i.fin, dans_arbre: true,
+  }));
+  return indexer({
+    organisations, aujourdhui: donnees.aujourdhui,
+    liens: (donnees.filiations_inter || []).map((l) => ({ ...l, nom: l.rel })),
+    styles_liens: { ...donnees.styles_liens, ...STYLES_INTER },
+  });
+}
+
+function Internationale({ index, donnees, id, aller }) {
+  const idx = useMemo(() => indexInternationales(donnees), [donnees]);
+  const inter = donnees.internationales.find((i) => i.id === id);
+  const choisir = (q) => { window.location.hash = `internationale/${q}`; };
+  if (!inter) return <p className="message">Internationale introuvable : {id}.</p>;
+  const nomDe = (q) => {
+    const i = donnees.internationales.find((x) => x.id === q);
+    return i ? i.sigle || i.nom : q;
+  };
+  const filiations = (donnees.filiations_inter || []).filter((l) => l.a === id || l.b === id);
+  const sections = inter.membres.filter((m) => index.orgs.has(m.id))
+    .sort((a, b) => (a.debut || "9999").localeCompare(b.debut || "9999"));
+  return (
+    <main>
+      <section className="frise">
+        <h1 className="titre-vue">{inter.nom}</h1>
+        {idx.orgs.has(id) ? (
+          <Frise index={idx} id={id} secondaires aller={choisir}
+            resume="Les Internationales dont elle est issue et celles qui en sont issues." />
+        ) : (
+          <p className="resume">Pas de date de fondation dans les sources : pas de frise.</p>
+        )}
+      </section>
+      <aside className="fiche">
+        <h1>{inter.nom}</h1>
+        <p className="sous-titre">
+          {inter.sigle && <strong>{inter.sigle}</strong>} {inter.debut || "?"}–{inter.fin || "aujourd'hui"}
+        </p>
+        {filiations.length > 0 && <h2>Filiation</h2>}
+        <ol className="sources">
+          {filiations.map((l, i) => (
+            <li key={i}>
+              {l.b === id ? <>Issue de </> : <>A donné </>}
+              <button className="lien-org" onClick={() => choisir(l.b === id ? l.a : l.b)}>
+                {nomDe(l.b === id ? l.a : l.b)}
+              </button>{" "}
+              ({l.rel}{l.t ? `, ${Math.floor(l.t)}` : ""}){l.citation && <> : <q>{l.citation}</q></>}{" "}
+              {l.url ? <a href={l.url} target="_blank" rel="noopener">{l.source}</a> : <span>{l.source}</span>}
+            </li>
+          ))}
+        </ol>
+        <h2>Sections françaises</h2>
+        {sections.length ? (
+          <ul className="sections-fr">
+            {sections.map((m) => {
+              const o = index.orgs.get(m.id);
+              return (
+                <li key={m.id}>
+                  <button className="lien-org" onClick={() => aller(o.id)} title={o.nom}>{o.sigle}</button>{" "}
+                  {m.dates_connues && m.debut ? `${m.debut}–${m.fin || ""}` : "(dates à préciser)"}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p>Aucune section française documentée.</p>
+        )}
+        <p className="signaler">
+          Une erreur ? <a href={SIGNALER} target="_blank" rel="noopener">Signalez-la</a>, avec sa source.
+        </p>
+      </aside>
+    </main>
+  );
+}
+
 function parSigle(donnees, sigle) {
   return donnees.organisations.find((o) => o.sigle === sigle) || null;
 }
@@ -316,6 +406,19 @@ function Accueil({ index, donnees, aller, inconnue }) {
                 <span className="carte-texte">{p.texte}</span>
                 <span className="carte-pied"><strong>{p.o.sigle}</strong> · {resume(p.o, !!p.secondaires)}</span>
               </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <h2>Les Internationales</h2>
+        <p>Leurs filiations, de l'Association internationale des travailleurs à aujourd'hui, et leurs sections françaises.</p>
+        <ul className="puces">
+          {donnees.internationales.filter((i) => i.debut).map((i) => (
+            <li key={i.id}>
+              <a className="puce-inter" style={{ background: i.couleur, color: texteSur(i.couleur) }} title={i.nom}
+                href={`#internationale/${i.id}`}>{i.sigle || i.nom}</a>
             </li>
           ))}
         </ul>

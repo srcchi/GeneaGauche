@@ -91,6 +91,26 @@ def main():
         sortie_inter.append(dict(id=i, nom=d["nom"], sigle=re.sub(r"\s*\(\d{4}\)$", "", d["sigle"] or ""),
                                  debut=d["debut"] or None, fin=d["fin"] or None, couleur=d["couleur"],
                                  predecesseurs=d["pred"], membres=membres))
+    # Filiations entre Internationales, avec leur citation (scénario « Internationale » de l'application) :
+    # prédécesseurs et scissions (internationales.csv), filles (internationales_filles.csv)
+    filiations_inter, vues = [], set()
+
+    def filiation(a, b, rel, citation, source):
+        if a in inter and b in inter and (a, b) not in vues and a != b:
+            vues.add((a, b))
+            texte, url = R.lien_source(source)
+            filiations_inter.append(dict(a=a, b=b, rel=rel or "filiation", t=an(R.t_de(inter[b]["debut"])) if
+                                         str(inter[b]["debut"]).isdigit() else None,
+                                         citation=R.lisible(citation or ""), source=texte, url=url))
+    with open(os.path.join(sortie, "internationales.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            for p in filter(None, r["predecessor_id"].split(" | ")):
+                filiation(p, r["id"], r["succession_type"], r["succession_citation"], r["succession_source"])
+            for p in filter(None, r.get("scissions_de", "").split(" | ")):
+                filiation(p, r["id"], "scission", r["succession_citation"], r["succession_source"])
+    with open(os.path.join(sortie, "internationales_filles.csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            filiation(r["parente"], r["fille"], r["relation"], r["citation"], r["source"])
     # Entrisme validé à la main (data/manuel/entrisme.csv, scripts/entrisme.py, decision = oui). Pas de trait dans
     # la frise (demande de l'utilisateur, 24 novembre 2026 : passages de militants et entrisme retirés pour
     # simplifier) : une liste à part pour le scénario « Entrisme », et une phrase dans la fiche des deux organisations
@@ -133,6 +153,7 @@ def main():
         licence="Citations de Wikipédia (CC BY-SA 4.0, chaque citation renvoie à son article) et Wikidata (CC0)",
         familles=familles, styles_liens=styles,
         organisations=sortie_orgs, liens=sortie_liens, internationales=sortie_inter, entrismes=entrismes,
+        filiations_inter=filiations_inter,
         # citées dans une fiche mais hors du périmètre de l'application : leur sigle seulement
         autres_noms=ecartees)
     os.makedirs(os.path.dirname(SORTIE), exist_ok=True)

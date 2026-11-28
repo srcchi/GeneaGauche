@@ -206,6 +206,17 @@ await essai("scénario Entrisme : depuis l'accueil, Révolution dans le PCF, cli
   await page.waitForFunction(() => /^#Q|^#fr/.test(location.hash) && document.querySelector(".fiche h1")?.textContent !== "Les cas documentés");
 });
 
+await essai("scénario Internationale : depuis l'accueil, la QI, sa frise, ses sections françaises", async () => {
+  await page.goto(base, { waitUntil: "networkidle0" });
+  await page.click('a.puce-inter[href="#internationale/Q206682"]');
+  await page.waitForFunction(() => document.querySelector(".fiche h1")?.textContent === "Quatrième Internationale");
+  verifier((await page.$$("g.barre")).length >= 3, "frise des Internationales trop courte");
+  const fiche = await page.$eval(".fiche", (f) => f.textContent);
+  verifier(fiche.includes("Sections françaises"), "sections absentes");
+  await page.click("g.barre:not(.choisie)");
+  await page.waitForFunction(() => location.hash.startsWith("#internationale/") && location.hash !== "#internationale/Q206682");
+});
+
 await essai("organisation inconnue : message, pas de page blanche", async () => {
   await page.goto(`${base}#Q000`, { waitUntil: "networkidle0" });
   await page.waitForSelector(".accueil");

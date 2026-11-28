@@ -56,6 +56,7 @@ Barlow Condensed, IBM Plex Mono), téléchargées depuis le dépôt github.com/g
 | 3e | `scripts/entrisme.py` | Textes en cache des organisations, articles « Entrisme », « Trotskisme en France », « Courant lambertiste » | `data/manuel/entrisme.csv` : candidats à l'entrisme (phrase citée, sens deviné ou à préciser), à valider (`decision = oui`) ; les lignes validées alimentent le scénario « Entrisme » de l'application et les fiches |
 | 3f | `scripts/sites.py` (`--statut`) | Sites officiels (Wikidata P856), robots.txt respecté, 3 pages au plus par site, cache local non publié | `data/manuel/sites_a_valider.csv` : année de fondation et dernière activité ; validées (`decision = oui`), une fondation comble un manque (sans remplacer une source indépendante), une activité récente rend l'organisation active, une activité ancienne donne une fin approchée |
 | 3g | `scripts/fondations_texte.py` | Texte en cache des articles Wikipédia | `data/manuel/fondations_a_valider.csv` : année de fondation des organisations qui n'en ont pas, avec la phrase citée |
+| 3h | `scripts/wikirouge.py` | Dessin « Arbre QI FR 2025.dot » de wikirouge.net (CC0, robots.txt respecté, téléchargé une fois : `data/sortie/wikirouge_arbre_qi.dot`) | `data/manuel/internationales_a_valider.csv` : Internationales du dessin, avec nom complet, année, origine, dirigeants, courant, sections (dont françaises) et présence dans nos données |
 | 4 | `scripts/nettoyage.py` | Sources + fichiers de `data/manuel/` + caches | `data/sortie/*.csv` (dont `elagues.csv`), `criteres.md`, `resume.md`, `data/manuel/types.csv` |
 | 5 | `scripts/rendu.py` | Sortie de `nettoyage.py` | `arbre.svg` (racine), et dans `arbres/` : `arbre.svg`, `arbre.html`, `arbre_<famille>.svg`, `arbre_apercu.svg`, `vue_internationales.svg/.html` |
 | 6 | `scripts/verifier.py` | Les SVG produits et les CSV | rapport complet (R1 à R8, croisements, étiquettes en double, citations introuvables…) ; échoue si un compteur n'est pas à zéro |
@@ -96,7 +97,8 @@ organisations (`app/#comparer/Q…/Q…` : leurs ancêtres communs les plus proc
 d'abord par la lignée principale, puis en comptant les absorptions, puis les passages de militants, les
 composantes et l'entrisme validé), et les organisations actives par famille. Les passages de militants et l'entrisme ne sont jamais dessinés dans
 les frises : l'entrisme a son propre scénario (`app/#entrisme`), vers quels partis et à quels moments, à partir
-des lignes validées de `data/manuel/entrisme.csv` (colonnes `annee`, `fin`, `nature` : entrisme ou soutien).
+des lignes validées de `data/manuel/entrisme.csv` (colonnes `annee`, `fin`, `nature` : entrisme ou soutien). Scénario « Internationale » (`app/#internationale/Q…`) : la frise des Internationales (filiations citées
+de `internationales.csv` et `internationales_filles.csv`) et les sections françaises de celle choisie.
 
 Node.js (portable, `%LOCALAPPDATA%\Programs
 odejs`) : `cd app`, `npm install` une fois, puis `npm run dev`

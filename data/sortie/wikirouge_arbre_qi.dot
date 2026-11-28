@@ -1,0 +1,460 @@
+// Arbre généalogique de la Quatrième Internationale
+// Converti depuis ArbreQuatriemeInternationale.odg (LibreOffice Draw)
+// Rendu : dot -Tsvg ArbreQuatriemeInternationale.dot -o arbre.svg
+//
+// Conventions reprises du dessin :
+//   - boîtes grises arrondies = internationales / tendances internationales
+//   - texte seul              = organisations et sections nationales
+//   - couleur des flèches     = filiation (vert : pablistes/SUQI, bleu : lambertistes,
+//                               rouge : morénistes / Cliff, violet : spartakistes)
+//   - flèche pleine = scission/filiation ; flèche ouverte = organisation issue de
+//   - pointillés gris sans flèche = section placée sous son internationale (sans connecteur dans l'original)
+//   - l'axe chronologique à gauche reproduit la position verticale des éléments
+
+digraph QuatriemeInternationale {
+    graph [rankdir=TB, newrank=true, outputorder=edgesfirst, nodesep=0.12, ranksep=0.18, fontname="Trebuchet MS"];
+    node  [fontname="Trebuchet MS", fontsize=11];
+    edge  [fontname="Trebuchet MS", fontsize=9, arrowsize=0.7, labeldistance=2.2, labelangle=-30];
+
+    // ---------- Axe chronologique : grande flèche dégradée (rouge #b03a2e -> noir) ----------
+    // Le corps de la flèche est une suite d'arêtes très épaisses (penwidth=60) entre les jalons
+    // de l'axe, chacune d'une teinte intermédiaire du dégradé ; la pointe est un triangle.
+    // outputorder=edgesfirst (en tête du graphe) fait passer les années par-dessus la flèche.
+    subgraph axe_temps {  // sous-graphe anonyme : ses attributs par défaut ne fuient pas
+    node [shape=box, style=filled, penwidth=0, fixedsize=true, width=0.9, height=0.12,
+          fontsize=18, fontcolor="#ffffff", label=""];
+    debut [fillcolor="#b03a2e", color="#b03a2e"];
+    t1 [fillcolor="#ab382d", color="#ab382d"];
+    t4 [label="1940", height=0.35, fillcolor="#a6372b", color="#a6372b"];
+    t4a [fillcolor="#a4362b", color="#a4362b"];
+    t4b [fillcolor="#a1352a", color="#a1352a"];
+    t5 [label="1950", height=0.35, fillcolor="#9c3429", color="#9c3429"];
+    t7 [fillcolor="#983228", color="#983228"];
+    t9 [fillcolor="#933026", color="#933026"];
+    t12 [label="1960", height=0.35, fillcolor="#8e2f25", color="#8e2f25"];
+    t13 [fillcolor="#892d24", color="#892d24"];
+    t14 [fillcolor="#842c22", color="#842c22"];
+    t16 [fillcolor="#7f2a21", color="#7f2a21"];
+    t17 [label="1970", height=0.35, fillcolor="#7a2820", color="#7a2820"];
+    t18 [fillcolor="#75271f", color="#75271f"];
+    t20 [fillcolor="#70251d", color="#70251d"];
+    t21 [fillcolor="#6c231c", color="#6c231c"];
+    t22 [fillcolor="#67221b", color="#67221b"];
+    t23 [label="1980", height=0.35, fillcolor="#62201a", color="#62201a"];
+    t24 [fillcolor="#5d1f18", color="#5d1f18"];
+    t25 [fillcolor="#581d17", color="#581d17"];
+    t26 [fillcolor="#531b16", color="#531b16"];
+    t28 [fillcolor="#4e1a14", color="#4e1a14"];
+    t29 [fillcolor="#491813", color="#491813"];
+    t31 [label="1990", height=0.35, fillcolor="#441712", color="#441712"];
+    t32 [fillcolor="#401511", color="#401511"];
+    t33 [fillcolor="#3b130f", color="#3b130f"];
+    t34 [fillcolor="#36120e", color="#36120e"];
+    t35 [label="2000", height=0.35, fillcolor="#31100d", color="#31100d"];
+    t36 [fillcolor="#2c0e0c", color="#2c0e0c"];
+    t37 [fillcolor="#270d0a", color="#270d0a"];
+    t38 [label="2010", height=0.35, fillcolor="#220b09", color="#220b09"];
+    t39 [fillcolor="#1d0a08", color="#1d0a08"];
+    t40 [fillcolor="#180806", color="#180806"];
+    t41 [label="2020", height=0.35, fillcolor="#140605", color="#140605"];
+    t42 [fillcolor="#0f0504", color="#0f0504"];
+    t43 [fillcolor="#0a0303", color="#0a0303"];
+    t44 [fillcolor="#050201", color="#050201"];
+    pointe [shape=invtriangle, width=1.6, height=0.8, fillcolor="#000000", color="#000000"];
+    edge [penwidth=65, arrowhead=none, headclip=false, tailclip=false, weight=100];
+    debut -> t1 [color="#b03a2e"];
+    t1 -> t4 [color="#ab382d"];
+    t4 -> t4a [color="#a6372b"];
+    t4a -> t4b [color="#a4362b"];
+    t4b -> t5 [color="#a1352a"];
+    t5 -> t7 [color="#9c3429"];
+    t7 -> t9 [color="#983228"];
+    t9 -> t12 [color="#933026"];
+    t12 -> t13 [color="#8e2f25"];
+    t13 -> t14 [color="#892d24"];
+    t14 -> t16 [color="#842c22"];
+    t16 -> t17 [color="#7f2a21"];
+    t17 -> t18 [color="#7a2820"];
+    t18 -> t20 [color="#75271f"];
+    t20 -> t21 [color="#70251d"];
+    t21 -> t22 [color="#6c231c"];
+    t22 -> t23 [color="#67221b"];
+    t23 -> t24 [color="#62201a"];
+    t24 -> t25 [color="#5d1f18"];
+    t25 -> t26 [color="#581d17"];
+    t26 -> t28 [color="#531b16"];
+    t28 -> t29 [color="#4e1a14"];
+    t29 -> t31 [color="#491813"];
+    t31 -> t32 [color="#441712"];
+    t32 -> t33 [color="#401511"];
+    t33 -> t34 [color="#3b130f"];
+    t34 -> t35 [color="#36120e"];
+    t35 -> t36 [color="#31100d"];
+    t36 -> t37 [color="#2c0e0c"];
+    t37 -> t38 [color="#270d0a"];
+    t38 -> t39 [color="#220b09"];
+    t39 -> t40 [color="#1d0a08"];
+    t40 -> t41 [color="#180806"];
+    t41 -> t42 [color="#140605"];
+    t42 -> t43 [color="#0f0504"];
+    t43 -> t44 [color="#0a0303"];
+    t44 -> pointe [color="#050201", headclip=true];
+    }
+
+    // ---------- Internationales ----------
+    // margin réduit (marge intérieure) et height=0.3 (hauteur mini) : blocs plus compacts, coins moins arrondis
+    // (Graphviz calcule le rayon des coins à partir de la taille du bloc, sans attribut dédié)
+    node [shape=box, style="rounded,filled", fillcolor="#e6e6e6", color="#555555", fontsize=11, margin="0.07,0.03", height=0.3, width=0];  // width=0 : largeur ajustée au texte (au lieu de 0,75 pouce minimum)
+    QI             [label=<<B>Quatrième Internationale</B>>, fontsize=24, penwidth=3, margin="0.25,0.12", fillcolor="#b03a2e", color="#7a2820", fontcolor="#ffffff"];  // fait office de titre
+    QI_annee       [shape=plaintext, style="", label=<1938>, fontsize=16, height=0, margin=0];  // petite étiquette au-dessus de la QI
+    SRG            [label=<SRG>, fontsize=9, margin="0.04,0.01", height=0.2, fillcolor="#f3f3f3", color="#999999", fontcolor="#555555"];
+    Majorite_QI    [label=<Majo QI>];
+    CIQI_1953      [label=<CIQI>];
+    IS             [label=<IS>];
+    SUQI           [label=<SU-QI>, penwidth=2.5, fontsize=13];
+    CI_QI          [label=<CI-QI>, penwidth=2.5, fontsize=13];
+    Militant       [label=<Militant>];
+    CIO            [label=<CIO>];
+    CIO_1992       [label=<CIO>];
+    CIO_2019       [label=<CIO>];
+    UCI            [label=<UCI>];
+    IST            [label=<IST>];
+    CORQI          [label=<CORQI>];
+    LIT_QI         [label=<LIT-QI>];
+    FT_QI          [label=<FT-QI>];
+    TMI            [label=<TMI>];
+    L5I            [label=<L5I>];
+    LRCI           [label=<LRCI>, xlabel=<<FONT COLOR="#e67e22">1989</FONT>>];
+    PR             [label=<PR>, fontsize=9, margin="0.04,0.01", height=0.2, fillcolor="#f3f3f3", color="#999999", fontcolor="#555555"];
+    TSI            [label=<TSI>];
+    LCI            [label=<LCI>];
+    TMR4           [label=<TMR4>, fontsize=9, margin="0.04,0.01", height=0.2, fillcolor="#f3f3f3", color="#999999", fontcolor="#555555"];
+    TMRI           [label=<TMRI>, fontsize=9, margin="0.04,0.01", height=0.2, fillcolor="#f3f3f3", color="#999999", fontcolor="#555555"];
+    Pathfinder     [label=<Pathfinder>, fontsize=9, margin="0.04,0.01", height=0.2, fillcolor="#f3f3f3", color="#999999", fontcolor="#555555"];
+    CIQI_1971      [label=<CIQI>];
+    CIQI_1985      [label=<CIQI>];
+    CIRQI          [label=<CIRQI>];
+    EIT            [label=<EIT>];
+    CIQI_1979      [label=<CIQI>];
+    LIT_QI_2010    [label=<LIT-QI>];
+    CRQI           [label=<CRQI>];
+    TBI            [label=<TBI>, fontsize=9, margin="0.04,0.01", height=0.2, fillcolor="#f3f3f3", color="#999999", fontcolor="#555555"];
+    MRQI           [label=<MRQI>];
+    CERCI          [label=<CERCI>, fontsize=9, margin="0.04,0.01", height=0.2, fillcolor="#f3f3f3", color="#999999", fontcolor="#555555"];
+    UIT_QI         [label=<UIT-QI>];
+    RCIT           [label=<RCIT>, fontsize=9, margin="0.04,0.01", height=0.2, fillcolor="#f3f3f3", color="#999999", fontcolor="#555555"];
+    IORQI          [label=<IORQI>, fontsize=9, margin="0.04,0.01", height=0.2, fillcolor="#f3f3f3", color="#999999", fontcolor="#555555"];
+    LQI            [label=<LQI>, fontsize=9, margin="0.04,0.01", height=0.2, fillcolor="#f3f3f3", color="#999999", fontcolor="#555555"];
+    LIRQI_LOR      [label=<LIRQI>, fontsize=9, margin="0.04,0.01", height=0.2, fillcolor="#f3f3f3", color="#999999", fontcolor="#555555"];
+    CRP_QI         [label=<CRP-QI>, penwidth=2.5, fontsize=13];
+    ICR            [label=<ICR>, penwidth=2.5, fontsize=13];
+    ISA            [label=<ISA>];
+    IRI            [label=<IRI>];
+    CORI_QI        [label=<CORI-QI>];
+    CIR            [label=<CIR>];
+    LIS            [label=<LIS>];
+
+    // ---------- Organisations / sections nationales ----------
+    node [shape=plaintext, style="", fontsize=10];
+    Posadas        [label=<<FONT COLOR="#7cb342">Posadas</FONT>>];
+    PO_CRQI        [label=<PO (Arg.)>];
+    POR            [label=<POR>];
+    PTS_CCR        [label=<PTS<BR/>CCR/RP>];
+    POID           [label=<POID>];
+    POI_2015       [label=<POI>];
+    POI            [label=<POI>];
+    GR             [label=<GR>];
+    Riposte        [label=<Riposte<BR/>Révolution>];
+    GA             [label=<GA>];
+    GU             [label=<GU>];
+    SFQI_NPA       [label=<SFQI<BR/>NPA>];
+    NPA_A          [label=<NPA-A>];
+    NPA_R          [label=<NPA-R>];
+    LCR            [label=<LCR>];
+    SWP_US         [label=<SWP US>];
+    LTF            [label=<LTF>];
+    VO             [label=<VO>];
+    LO             [label=<LO>];
+    LO_1992        [label=<LO>];
+    IS_UIT         [label=<IS>];
+    PSTU           [label=<PSTU>];
+    VDT            [label=<VDT>];
+    FLO            [label=<FLO>];
+    PT             [label=<PT>];
+    SWP_Speb       [label=<SWP UK<BR/>Speb>];
+    OCI_PCI        [label=<OCI<BR/>PCI>];
+    GTRQI          [label=<GTRQI>];
+    SoB            [label=<SoB>];
+    WP             [label=<WP (USA)>];
+    Commune        [label=<Commune>];
+    GSI            [label=<GSI>];
+    CPS            [label=<CPS>];
+    CPS_1997       [label=<CPS>];
+    GB             [label=<GB>];
+    CCI_T          [label=<CCI-T>];
+    CRI            [label=<CRI>];
+    SEP_WSWS       [label=<SEP>];
+    GMI            [label=<GMI>];
+    Counterfire    [label=<CF>];
+    WL             [label=<WL>];
+    WRP            [label=<WRP>];
+    PT_2023        [label=<PT>];
+    MST_1992       [label=<MST>];
+    LSSP           [label=<LSSP exclu>];
+
+    // ---------- Notes explicatives (encadrés de droite) ----------
+    // Encadrés : tableau HTML dessiné en entier, mais nœud réduit (fixedsize) pour ne pas réserver de hauteur dans l'axe
+    node [shape=plaintext, style="", fixedsize=true, width=5.35, height=0.3, margin=0, fontsize=9, group=notes];
+    note0 [label=<<TABLE BORDER="1" COLOR="#bbbbbb" BGCOLOR="#fffff0" CELLBORDER="0" CELLPADDING="0" CELLSPACING="2" WIDTH="384"><TR><TD COLSPAN="2" ALIGN="LEFT"><B>Familles</B></TD></TR><TR><TD BGCOLOR="#2e7d32" FIXEDSIZE="TRUE" WIDTH="22" HEIGHT="5"></TD><TD ALIGN="LEFT"><FONT COLOR="#2e7d32">SU / mandéliens</FONT></TD></TR><TR><TD BGCOLOR="#7cb342" FIXEDSIZE="TRUE" WIDTH="22" HEIGHT="5"></TD><TD ALIGN="LEFT"><FONT COLOR="#7cb342">Pablo, Posadas</FONT></TD></TR><TR><TD BGCOLOR="#1f5fbf" FIXEDSIZE="TRUE" WIDTH="22" HEIGHT="5"></TD><TD ALIGN="LEFT"><FONT COLOR="#1f5fbf">Lambertistes</FONT></TD></TR><TR><TD BGCOLOR="#c62828" FIXEDSIZE="TRUE" WIDTH="22" HEIGHT="5"></TD><TD ALIGN="LEFT"><FONT COLOR="#c62828">Morénistes</FONT></TD></TR><TR><TD BGCOLOR="#e67e22" FIXEDSIZE="TRUE" WIDTH="22" HEIGHT="5"></TD><TD ALIGN="LEFT"><FONT COLOR="#e67e22">Troisième camp (Shachtman, Cliff)</FONT></TD></TR><TR><TD BGCOLOR="#7b3fa0" FIXEDSIZE="TRUE" WIDTH="22" HEIGHT="5"></TD><TD ALIGN="LEFT"><FONT COLOR="#7b3fa0">Spartakistes</FONT></TD></TR><TR><TD BGCOLOR="#00838f" FIXEDSIZE="TRUE" WIDTH="22" HEIGHT="5"></TD><TD ALIGN="LEFT"><FONT COLOR="#00838f">Militant / CIO / TMI (Grant, Taaffe)</FONT></TD></TR><TR><TD BGCOLOR="#8d5524" FIXEDSIZE="TRUE" WIDTH="22" HEIGHT="5"></TD><TD ALIGN="LEFT"><FONT COLOR="#8d5524">Healy</FONT></TD></TR><TR><TD BGCOLOR="#b8860b" FIXEDSIZE="TRUE" WIDTH="22" HEIGHT="5"></TD><TD ALIGN="LEFT"><FONT COLOR="#b8860b">Lora (POR, CERCI, CRQI)</FONT></TD></TR><TR><TD BGCOLOR="#c2185b" FIXEDSIZE="TRUE" WIDTH="22" HEIGHT="5"></TD><TD ALIGN="LEFT"><FONT COLOR="#c2185b">Barta / LO</FONT></TD></TR><TR><TD FIXEDSIZE="TRUE" WIDTH="22" HEIGHT="12" ALIGN="LEFT"> <B>- - -</B></TD><TD ALIGN="LEFT">sections nationales</TD></TR></TABLE>>];  // légende des couleurs
+    note1 [label=<<TABLE BORDER="1" COLOR="#bbbbbb" BGCOLOR="#fffff0" CELLBORDER="0" CELLPADDING="5" CELLSPACING="0" WIDTH="384"><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT COLOR="#c2185b">Barta considère QI petite-bourgeoise, et chauvine pendant WW2</FONT><BR ALIGN="LEFT"/><FONT COLOR="#c2185b">VO : Voix ouvrière (1956), devenue LO : Lutte ouvrière (1968)</FONT><BR ALIGN="LEFT"/><FONT COLOR="#c2185b">UCI : Union Communiste Internationaliste, proclamée en 1992 autour de LO</FONT><BR ALIGN="LEFT"/><FONT COLOR="#777777">SoB : Socialisme ou barbarie, C. Castoriadis</FONT><BR ALIGN="LEFT"/><FONT COLOR="#e67e22">Shachtman : URSS = Collectivisme bureaucratique, refuse sa défense</FONT><BR ALIGN="LEFT"/><FONT COLOR="#e67e22">&#160;&#160;› Workers Party (USA) exclu du SWP</FONT><BR ALIGN="LEFT"/><FONT COLOR="#e67e22">Tony Cliff : URSS = Capitalisme d’État</FONT><BR ALIGN="LEFT"/><FONT COLOR="#e67e22">&#160;&#160;› Socialist Review Group &gt; International Socialism &gt; International Socialist Tendency</FONT><BR ALIGN="LEFT"/><FONT COLOR="#e67e22">WL : Workers&#x27; Liberty</FONT><BR ALIGN="LEFT"/><B>Scission de 1953 :</B> <FONT COLOR="#2e7d32">Pablo pense WW3 imminente, prône entrisme dans PC / PS</FONT><BR ALIGN="LEFT"/><FONT COLOR="#2e7d32">&#160;&#160;› majorité du Secrétariat international de la QI (Posadas majo en Am. Lat.)</FONT><BR ALIGN="LEFT"/>&#160;&#160;› CIQI : Comité International de la QI<BR ALIGN="LEFT"/><I>majo de la section fr. (<FONT COLOR="#1f5fbf">Lambert</FONT>), SWP US, <FONT COLOR="#8d5524">Healy</FONT>, section chinoise, </I><BR ALIGN="LEFT"/><I>Secrétariat Latino-Américain du Trotskisme Orthodoxe (<FONT COLOR="#c62828">Moreno</FONT>)</I></TD></TR></TABLE>>];
+    note2 [label=<<TABLE BORDER="1" COLOR="#bbbbbb" BGCOLOR="#fffff0" CELLBORDER="0" CELLPADDING="5" CELLSPACING="0" WIDTH="384"><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT COLOR="#c62828">LIT-QI : Ligue internationale des travailleurs</FONT><BR ALIGN="LEFT"/><FONT COLOR="#c62828">UIT-QI : Unité Internationale des Travailleurs</FONT><BR ALIGN="LEFT"/><FONT COLOR="#c62828">FT-QI : Fraction Trotskiste (PTS Argentine, CCR France)</FONT><BR ALIGN="LEFT"/><FONT COLOR="#1f5fbf">PCI (lambertiste) : Parti Communiste Internationaliste</FONT><BR ALIGN="LEFT"/><FONT COLOR="#1f5fbf">CCI du PT : Courant Communiste Internationaliste du Parti des Travailleurs</FONT><BR ALIGN="LEFT"/><FONT COLOR="#1f5fbf">GTRQI : Groupe trotsk. pour reconst. QI, Omar Fernandez, Toute la Vérité</FONT><BR ALIGN="LEFT"/><FONT COLOR="#1f5fbf">La Commune : Groupe fondé par P. Carrasquedo en 1992, ds NPA jusq. 2014</FONT><BR ALIGN="LEFT"/><FONT COLOR="#1f5fbf">GSI : Groupe Socialiste Internationaliste, autour de A. Guzman</FONT><BR ALIGN="LEFT"/><FONT COLOR="#1f5fbf">CPS : Combattre Pour le Socialisme (S. Just)</FONT><BR ALIGN="LEFT"/><FONT COLOR="#1f5fbf">CRI : Groupe Communiste Révolutionnaire Internationaliste</FONT><BR ALIGN="LEFT"/><FONT COLOR="#8d5524">CIQI : les SEP (Socialist Equality Party) et le site WSWS</FONT><BR ALIGN="LEFT"/><FONT COLOR="#7b3fa0">LCI : Ligue Communiste Internationale (spart.), LTF : Ligue trotsk. de France</FONT><BR ALIGN="LEFT"/><FONT COLOR="#7b3fa0">TBI : Tendance Bolchévique Internationale</FONT><BR ALIGN="LEFT"/><FONT COLOR="#7b3fa0">LQI : Ligue pour la Quatrième internationale (J. Norden)</FONT><BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    note7 [label=<<TABLE BORDER="1" COLOR="#bbbbbb" BGCOLOR="#fffff0" CELLBORDER="0" CELLPADDING="5" CELLSPACING="0" WIDTH="384"><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT COLOR="#00838f">GR : Gauche Révolutionnaire (dans le NPA jusqu&#x27;en 2012)</FONT><BR ALIGN="LEFT"/><FONT COLOR="#2e7d32">SFQI : Section Française de la QI = GA+GU+ ex LCR dans le NPA</FONT><BR ALIGN="LEFT"/><FONT COLOR="#2e7d32">GA : Gauche anticapitaliste ➔ FdG en 2012, fusion ds Ensemble! en 2015</FONT><BR ALIGN="LEFT"/><FONT COLOR="#00838f">Riposte (ds PCF). 2014 : scission Riposte / Révolution (➔ PCR en 2024)</FONT><BR ALIGN="LEFT"/><FONT COLOR="#00838f">ICR : Internationale communiste révolutionnaire</FONT><BR ALIGN="LEFT"/><FONT COLOR="#00838f">ISA : International Socialist Alternative</FONT><BR ALIGN="LEFT"/><FONT COLOR="#00838f">IRI : Izquierda Revolucionaria Internacional</FONT><BR ALIGN="LEFT"/><FONT COLOR="#e67e22">CF : Counterfire</FONT><BR ALIGN="LEFT"/><FONT COLOR="#e67e22">RCIT : Revolutionary Communist International Tendency</FONT><BR ALIGN="LEFT"/><FONT COLOR="#c62828">LIS : Liga internacional socialista</FONT><BR ALIGN="LEFT"/><FONT COLOR="#c62828">CRP-QI : Courant Révolution Permanente (ex FT-QI, 2025)</FONT><BR ALIGN="LEFT"/><FONT COLOR="#c62828">CORI-QI : Courant ouvrier révolutionnaire international</FONT><BR ALIGN="LEFT"/><FONT COLOR="#c62828">CIR : Comité Internacional por la Reconstrucción</FONT><BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    note3 [label=<<TABLE BORDER="1" COLOR="#bbbbbb" BGCOLOR="#fffff0" CELLBORDER="0" CELLPADDING="5" CELLSPACING="0" WIDTH="384"><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT COLOR="#2e7d32">SWP (USA) : s’aligne sur Castro, rompt avec le trotskisme (1982)</FONT><BR ALIGN="LEFT"/><FONT COLOR="#2e7d32">&#160;&#160;› Scission formalisée avec la Pathfinder tendency en 1990</FONT><BR ALIGN="LEFT"/><FONT COLOR="#2e7d32">&#160;&#160;› Ruptures de Socialist Action et Solidarity (devenue section du SU-QI)</FONT><BR ALIGN="LEFT"/><FONT COLOR="#00838f">TMI : Tendance Marxiste Internationale</FONT><BR ALIGN="LEFT"/><FONT COLOR="#1f5fbf">EIT : Entente internationale des travailleurs et des peuples</FONT><BR ALIGN="LEFT"/><FONT COLOR="#2e7d32">SU-QI : stratégie des « partis larges » dans les années 1990-2000</FONT><BR ALIGN="LEFT"/><FONT COLOR="#2e7d32">2003 : le SU est renommé en Comité international</FONT><BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    note4 [label=<<TABLE BORDER="1" COLOR="#bbbbbb" BGCOLOR="#fffff0" CELLBORDER="0" CELLPADDING="5" CELLSPACING="0" WIDTH="384"><TR><TD ALIGN="LEFT" BALIGN="LEFT"><B>1959 : la révolution cubaine rebat les cartes</B><BR ALIGN="LEFT"/>&#160;&#160;› le SWP pense que Cuba est un État ouvrier (1961), le reste du CIQI non<BR ALIGN="LEFT"/>&#160;&#160;› <FONT COLOR="#7cb342">Posadas</FONT>  refuse la réunif. et rompt (perd une partie des sections Am. Lat.)<BR ALIGN="LEFT"/>&#160;&#160;› <FONT COLOR="#1f5fbf">Lambert</FONT> et <FONT COLOR="#8d5524">Healy</FONT> refusent la réunif.<BR ALIGN="LEFT"/><B>Réunification de 1963</B> : <FONT COLOR="#2e7d32">Fin de l’entrisme, soutien à Cuba</FONT><BR ALIGN="LEFT"/><FONT COLOR="#1f5fbf">France : OCI (Organisation Communiste Internationaliste) fondée en 1965</FONT><BR ALIGN="LEFT"/><FONT COLOR="#2e7d32">TMR4 : Tendance marxiste-révolutionnaire de la QI (Pablo)</FONT><BR ALIGN="LEFT"/><FONT COLOR="#2e7d32">&#160;&#160;› TMRI : Tendance marxiste-révolutionnaire internationale</FONT><BR ALIGN="LEFT"/><FONT COLOR="#2e7d32">LSSP : parti sri-lankais de masse, exclu après être entré au gouv. Bandaranaike</FONT><BR ALIGN="LEFT"/><FONT COLOR="#00838f">MT : Militant Tendency (Ted Grant, Peter Taaffe)</FONT></TD></TR></TABLE>>];
+    note5 [label=<<TABLE BORDER="1" COLOR="#bbbbbb" BGCOLOR="#fffff0" CELLBORDER="0" CELLPADDING="5" CELLSPACING="0" WIDTH="384"><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT COLOR="#1f5fbf">CORQI : Comité d&#x27;organisation et de reconstruction de la QI</FONT><BR ALIGN="LEFT"/><FONT COLOR="#00838f">1974 : CIO : Comité pour une Internationale Ouvrière</FONT><BR ALIGN="LEFT"/><FONT COLOR="#2e7d32"><B>Années 1970 : la majorité du SU-QI soutient les guérillas et les sandinistes</B></FONT><BR ALIGN="LEFT"/>&#160;&#160;› la majo des sections d’Amérique sont critiques et forment la TLT et la FB<BR ALIGN="LEFT"/>&#160;&#160;› TLT : Tendance Léniniste-Trotskiste (Hansen), SWP US et 1/3 de la LCR fr.<BR ALIGN="LEFT"/>&#160;&#160;› FB : Fraction Bolchévique <FONT COLOR="#c62828">(Moreno)</FONT><BR ALIGN="LEFT"/><B>1979 : Rapprochement entre SU-QI et CIQI</B><BR ALIGN="LEFT"/>&#160;&#160;› échec / Nicaragua : le pouvoir sandiniste exclut brigade moréniste, le SU cautionne<BR ALIGN="LEFT"/>&#160;&#160;› scission de beaucoup de sections, et la FB forme un CIQI avec les lambertistes<BR ALIGN="LEFT"/><FONT COLOR="#7b3fa0">TSI : Tendance spartakiste internationale (exclusion de Bill Logan en 1979)</FONT><BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    note6 [label=<<TABLE BORDER="1" COLOR="#bbbbbb" BGCOLOR="#fffff0" CELLBORDER="0" CELLPADDING="5" CELLSPACING="0" WIDTH="384"><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT COLOR="#1f5fbf">1981-1982 : Lambert soutient Mitterrand au premier tour.</FONT> <FONT COLOR="#c62828">Scission des morénistes.</FONT><BR ALIGN="LEFT"/><FONT COLOR="#1f5fbf">CIRQI : Centre International de Reconstruction de la Quatrième Internationale</FONT><BR ALIGN="LEFT"/><FONT COLOR="#b8860b">CRQI : Comité pour la Refondation de la Quatrième Internationale</FONT><BR ALIGN="LEFT"/><FONT COLOR="#b8860b">POR : Partido Obrero Revolucionario, Bolivie, Guillermo Lora</FONT><BR ALIGN="LEFT"/><FONT COLOR="#e67e22">LRCI : League for a Revolutionary Communist International (Workers’ Power UK)</FONT><BR ALIGN="LEFT"/><FONT COLOR="#e67e22">L5I : Ligue pour la Cinquième Internationale</FONT><BR ALIGN="LEFT"/><FONT COLOR="#e67e22">PR : Permanent Revolution</FONT><BR ALIGN="LEFT"/><FONT COLOR="#8d5524">1985 : Crise du CIQI, Healy exclu pour VSS et corrupt. Khadhafi-Hussein</FONT><BR ALIGN="LEFT"/><FONT COLOR="#8d5524">&#160;&#160;› La Workers League de David North prend la tête du CIQI, le WRP rompt et éclate</FONT><BR ALIGN="LEFT"/><FONT COLOR="#8d5524">&#160;&#160;› une part rejoint la LIT, une part forme une Inter. ouvrière pour la reconst. QI (IORQI)</FONT><BR ALIGN="LEFT"/><FONT COLOR="#b8860b">CERCI : Comité de Enlace por la Reconstrucción de la CI. POR (Arg., Bol., Brés.)</FONT><BR ALIGN="LEFT"/><FONT COLOR="#b8860b">MRQI : Mouvement pour refondation de la QI, rejoint par EEK (Grèce) et DIP (Turquie)</FONT><BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+
+    // ---------- Filiations ----------
+    // Scission de 1972 du CIQI : une seule ligne jusqu'au point « 1972 », puis CORQI (Lambert) et CIQI (Healy)
+    scission1972 [shape=point, width=0.07, height=0.07, style=filled, fillcolor="#000000", color="#000000", label="", ordering=out,
+                  xlabel=<<B>1972</B>>, fontsize=11];
+    milieu1972 [shape=box, style=invis, fixedsize=true, width=1.2, height=0.1, label=""];
+    CIQI_1953 -> scission1972 [color="#000000", arrowhead=none, headclip=false];
+    scission1972 -> CORQI [color="#1f5fbf", tailclip=false, label=<<FONT COLOR="#1f5fbf">Lambert</FONT>>];
+    scission1972 -> milieu1972 [style=invis, weight=100];
+    scission1972 -> CIQI_1971 [color="#8d5524", tailclip=false, label=<<FONT COLOR="#8d5524">Healy</FONT>>];
+    CORQI -> milieu1972 -> CIQI_1971 [style=invis, weight=100];
+    SUQI -> CIQI_1979 [color="#c62828", headlabel=<<FONT COLOR="#c62828">1979</FONT><BR/><FONT COLOR="#c62828">FB Moreno</FONT>>];
+    // Réunification de 1963 : les flèches de la Majorité QI et du CIQI convergent au point « 1963 », puis vers le SU-QI
+    reunif1963 [shape=point, width=0.07, height=0.07, style=filled, fillcolor="#000000", color="#000000", label="",
+                xlabel=<<B>1963</B>>, fontsize=11];
+    CIQI_1953 -> reunif1963 [color="#000000", penwidth=2.5, arrowhead=none, headclip=false, label=<<FONT COLOR="#2e7d32">Cannon</FONT>, <FONT COLOR="#c62828">Moreno</FONT>>];
+    reunif1963 -> SUQI [color="#000000", penwidth=2.5, tailclip=false, weight=50, label=<Réunification>];
+    milieu1953 -> reunif1963 [style=invis, weight=100];  // point 1963 au milieu, à l'aplomb du point 1953
+    Majorite_QI -> Posadas [color="#7cb342", label=<<FONT COLOR="#7cb342">1962</FONT>>];
+    p_cliff -> SRG [color="#e67e22", tailclip=false, label=<<FONT COLOR="#e67e22">1950<BR/>Cliff</FONT>>];
+    p_sob -> SoB [style=dashed, penwidth=0.6, color="#777777", tailclip=false, arrowhead=none, label=<<FONT COLOR="#777777">1949</FONT>>];
+    p_sob -> SoB [style=invis];
+    // Scission de 1953 : un tronc unique depuis la QI, qui se divise au point « scission1953 »
+    scission1953 [shape=point, width=0.07, height=0.07, style=filled, fillcolor="#000000", color="#000000", label="",
+                  xlabel=<<B>1953</B>>, fontsize=11];
+    // Tronc unique sous la QI : Barta (1939) puis Cliff (1950) s'en détachent avant la scission de 1953
+    p_barta [shape=point, style=filled, fillcolor="#000000", color="#000000", width=0.04, height=0.04, label=""];
+    p_sob [ordering=out, shape=point, style=filled, fillcolor="#000000", color="#000000", width=0.04, height=0.04, label=""];
+    p_cliff [ordering=out, shape=point, style=filled, fillcolor="#000000", color="#000000", width=0.04, height=0.04, label=""];
+    QI -> p_barta -> p_shachtman -> p_sob -> p_cliff -> scission1953 [color="#000000", penwidth=2.5, weight=50, arrowhead=none, headclip=false, tailclip=false];
+    scission1953 -> Majorite_QI [color="#2e7d32", penwidth=2.5, tailclip=false, xlabel=<<FONT COLOR="#7cb342">Pablo</FONT><FONT COLOR="#2e7d32">, Frank, Mandel,</FONT><FONT COLOR="#7cb342"> Posadas</FONT>>];
+    // Écarteur invisible entre les deux branches : le point de scission se place au-dessus, donc au milieu.
+    // Sa largeur règle l'écart Majorité QI / CIQI (et recentre la QI sur l'arbre).
+    milieu1953 [shape=box, style=invis, fixedsize=true, width=7, height=0.1, label=""];
+    scission1953 -> milieu1953 [style=invis, weight=100];
+    // La branche Cliff (SRG) est gardée à gauche du tronc par ordering=out sur p_cliff
+    // Colonne des encadrés, du haut vers le bas
+    note0 -> note1 -> note4 -> note5 -> note6 -> note3 -> note2 -> note7 [style=invis, weight=100];
+    Majorite_QI -> milieu1953 -> CIQI_1953 [style=invis, weight=100];
+    scission1953 -> CIQI_1953 [color="#000000", penwidth=2.5, tailclip=false, label=<<FONT COLOR="#1f5fbf">Lambert</FONT>,<FONT COLOR="#8d5524"> Healy</FONT>,<FONT COLOR="#c62828"> Moreno</FONT>,<FONT COLOR="#2e7d32"> Cannon</FONT>,<FONT COLOR="#b8860b"> Lora</FONT>>];
+    IS -> IST [color="#e67e22", headlabel=<<FONT COLOR="#e67e22">1990</FONT>>];
+    LRCI -> L5I [color="#e67e22", headlabel=<<FONT COLOR="#e67e22">2003</FONT>>];
+    L5I -> PR [color="#e67e22", label=<<FONT COLOR="#e67e22">2006</FONT>>];
+    IS -> LRCI [color="#e67e22", headlabel=<<FONT COLOR="#e67e22">1974</FONT>>];
+    // Courant Shachtman (famille « troisième camp », orange) : scission du SWP (USA) en 1940 sur la « question russe » -> Workers Party
+    p_shachtman [shape=point, style=filled, fillcolor="#000000", color="#000000", width=0.04, height=0.04, label=""];
+    p_shachtman -> WP [style=dashed, penwidth=0.6, color="#e67e22", arrowhead=none, tailclip=false, label=<<FONT COLOR="#e67e22">1940 Shachtman</FONT>>];
+    // Courant Barta : Voix ouvrière (1956) -> Lutte ouvrière (1968) -> UCI proclamée en 1992
+    p_barta -> VO [style=dashed, penwidth=0.6, color="#c2185b", arrowhead=none, tailclip=false, taillabel=<<FONT COLOR="#c2185b">1939<BR/>Barta</FONT>>];
+    VO -> LO [style=dashed, penwidth=0.6, color="#c2185b", arrowhead=open, label=<<FONT COLOR="#c2185b">1968</FONT>>];
+    LO -> UCI [style=dashed, penwidth=0.6, color="#c2185b", arrowhead=none, label=<<FONT COLOR="#c2185b">1992</FONT>>];
+    UCI -> LO_1992 [style=dashed, penwidth=0.6, color="#c2185b", arrowhead=none, minlen=1, weight=100];  // section française placée en dessous
+    Majorite_QI -> reunif1963 [color="#2e7d32", penwidth=2.5, arrowhead=none, headclip=false];
+    SFQI_NPA -> GA [style=dashed, penwidth=0.6, color="#2e7d32", arrowhead=open, label=<<FONT COLOR="#2e7d32">2012</FONT>>];
+    SUQI -> Militant [color="#00838f", label=<<FONT COLOR="#00838f">1964<BR/>Grant, Taaffe</FONT>>];
+    Militant -> CIO [color="#00838f", headlabel=<<FONT COLOR="#00838f">1974</FONT>>];
+    // Scission de 1992 du CIO : une seule ligne jusqu'au point « 1992 », puis TMI (Grant, Woods) et le CIO maintenu
+    scission1992 [shape=point, width=0.07, height=0.07, style=filled, fillcolor="#00838f", color="#00838f", label="", ordering=out,
+                  xlabel=<<B><FONT COLOR="#00838f">1992</FONT></B>>, fontsize=11];
+    CIO -> scission1992 [color="#00838f", arrowhead=none, headclip=false];
+    // ordering=out (sur le point) : branches rangées de gauche à droite dans l'ordre d'écriture
+    milieu1992 [shape=box, style=invis, fixedsize=true, width=1.2, height=0.1, label=""];
+    scission1992 -> CIO_1992 [color="#00838f", tailclip=false, label=<<FONT COLOR="#00838f">Taaffe</FONT>>];
+    scission1992 -> milieu1992 [style=invis, weight=100];
+    scission1992 -> TMI [color="#00838f", tailclip=false, label=<<FONT COLOR="#00838f">Grant, Woods</FONT>>];
+    CIO_1992 -> milieu1992 -> TMI [style=invis, weight=100];
+    // 2009 : la LCR se divise entre GU et SFQI / NPA
+    scission2009 [shape=point, width=0.07, height=0.07, style=filled, fillcolor="#2e7d32", color="#2e7d32", label="", ordering=out,
+                  xlabel=<<B><FONT COLOR="#2e7d32">2009</FONT></B>>, fontsize=11];
+    milieu2009 [shape=box, style=invis, fixedsize=true, width=0.3, height=0.1, label=""];
+    LCR -> scission2009 [style=dashed, penwidth=0.6, color="#2e7d32", arrowhead=none, headclip=false];
+    scission2009 -> GU [style=dashed, penwidth=0.6, color="#2e7d32", arrowhead=open, tailclip=false];
+    scission2009 -> milieu2009 [style=invis, weight=100];
+    scission2009 -> SFQI_NPA [style=dashed, penwidth=0.6, color="#2e7d32", arrowhead=open, tailclip=false];
+    // 2022 : le NPA se divise entre NPA-A et NPA-R
+    scission2022 [shape=point, width=0.07, height=0.07, style=filled, fillcolor="#2e7d32", color="#2e7d32", label="", ordering=out,
+                  xlabel=<<B><FONT COLOR="#2e7d32">2022</FONT></B>>, fontsize=11];
+    milieu2022 [shape=box, style=invis, fixedsize=true, width=0.3, height=0.1, label=""];
+    SFQI_NPA -> scission2022 [style=dashed, penwidth=0.6, color="#2e7d32", arrowhead=none, headclip=false];
+    scission2022 -> NPA_A [style=dashed, penwidth=0.6, color="#2e7d32", arrowhead=open, tailclip=false];
+    scission2022 -> milieu2022 [style=invis, weight=100];
+    scission2022 -> NPA_R [style=dashed, penwidth=0.6, color="#2e7d32", arrowhead=open, tailclip=false];
+    SUQI -> TMR4 [color="#7cb342", label=<<FONT COLOR="#7cb342">1965<BR/>Pablo</FONT>>];
+    TMR4 -> TMRI [color="#7cb342", label=<<FONT COLOR="#7cb342">1972</FONT>>];
+    TMRI -> LCR [color="#7cb342", style=dashed, arrowhead=none, penwidth=0.6, headlabel=<<FONT COLOR="#7cb342">1992</FONT>>];
+    SRG -> IS [color="#e67e22", weight=10, label=<<FONT COLOR="#e67e22">1962</FONT>>];
+    SUQI -> TSI [color="#7b3fa0", headlabel=<<FONT COLOR="#7b3fa0">1974</FONT>>];
+    Posadas -> TSI [style=invis, weight=5];
+    TSI -> LCI [color="#7b3fa0", headlabel=<<FONT COLOR="#7b3fa0">1989</FONT>>];
+    // Scission du POI en 2015 : une seule ligne jusqu'au point « 2015 », puis POI (maintenu) et POID
+    scission2015 [shape=point, width=0.07, height=0.07, style=filled, fillcolor="#1f5fbf", color="#1f5fbf", label="", ordering=out,
+                  xlabel=<<B><FONT COLOR="#1f5fbf">2015</FONT></B>>, fontsize=11];
+    milieu2015 [shape=box, style=invis, fixedsize=true, width=0.3, height=0.1, label=""];
+    POI -> scission2015 [style=dashed, penwidth=0.6, color="#1f5fbf", arrowhead=none, headclip=false];
+    scission2015 -> POI_2015 [style=dashed, penwidth=0.6, color="#1f5fbf", arrowhead=open, tailclip=false];
+    scission2015 -> milieu2015 [style=invis, weight=100];
+    scission2015 -> POID [style=dashed, penwidth=0.6, color="#1f5fbf", arrowhead=open, tailclip=false];
+    OCI_PCI -> EIT [color="#1f5fbf", headlabel=<<FONT COLOR="#1f5fbf">1991</FONT>>];
+    p_pathfinder -> Pathfinder [color="#2e7d32", tailclip=false, headlabel=<<FONT COLOR="#2e7d32">1990</FONT>>];
+    CORQI -> CIQI_1979 [color="#1f5fbf"];
+    // Scission de 1982 du CIQI éphémère : une seule ligne jusqu'au point « 1982 », puis CIRQI (lambertistes) et LIT-QI (morénistes)
+    scission1982 [shape=point, width=0.07, height=0.07, style=filled, fillcolor="#000000", color="#000000", label="", ordering=out,
+                  xlabel=<<B>1982</B>>, fontsize=11];
+    milieu1982 [shape=box, style=invis, fixedsize=true, width=1.0, height=0.1, label=""];
+    CIQI_1979 -> scission1982 [color="#000000", arrowhead=none, headclip=false];
+    scission1982 -> CIRQI [color="#1f5fbf", tailclip=false];
+    scission1982 -> milieu1982 [style=invis, weight=100];
+    scission1982 -> LIT_QI [color="#c62828", tailclip=false];
+    CIRQI -> milieu1982 -> LIT_QI [style=invis, weight=100];
+    LIT_QI -> FT_QI [color="#c62828", headlabel=<<FONT COLOR="#c62828">1988</FONT>>];
+    // Fusion : le courant issu de la LIT-QI et la LIRQI convergent au point « 1994 », qui donne l'UIT-QI
+    fusion_UIT [shape=point, width=0.07, height=0.07, style=filled, fillcolor="#c62828", color="#c62828", label="",
+                xlabel=<<B><FONT COLOR="#c62828">1994</FONT></B>>, fontsize=11];
+    LIT_QI -> fusion_UIT [color="#c62828", arrowhead=none, headclip=false];
+    LIRQI_LOR -> fusion_UIT [color="#1f5fbf", arrowhead=none, headclip=false];
+    fusion_UIT -> UIT_QI [color="#c62828", tailclip=false, weight=50];
+    // Scission de 2025 de la LIT-QI : une seule ligne jusqu'au point « 2025 », puis CORI-QI, LIT-QI et CIR
+    // ordering=out : les branches sont rangées de gauche à droite dans l'ordre d'écriture (LIT-QI au milieu)
+    scission2025 [shape=point, width=0.07, height=0.07, style=filled, fillcolor="#c62828", color="#c62828", label="", ordering=out,
+                  xlabel=<<B><FONT COLOR="#c62828">2025</FONT></B>>, fontsize=11];
+    LIT_QI -> scission2025 [color="#c62828", arrowhead=none, headclip=false];
+    scission2025 -> CORI_QI [color="#c62828", tailclip=false];
+    scission2025 -> LIT_QI_2010 [color="#c62828", tailclip=false, weight=100];
+    scission2025 -> CIR [color="#c62828", tailclip=false];
+    TSI -> TBI [color="#7b3fa0", headlabel=<<FONT COLOR="#7b3fa0">1979-1990</FONT>>];
+    PT -> POI [style=dashed, penwidth=0.6, color="#1f5fbf", arrowhead=open, headlabel=<<FONT COLOR="#1f5fbf">2008</FONT>>];
+    MRQI -> CRQI [color="#b8860b", headlabel=<<FONT COLOR="#b8860b">2004</FONT>>];
+    CERCI -> MRQI [color="#b8860b", label=<<FONT COLOR="#b8860b">1997</FONT>>];
+    CORQI -> POR [color="#b8860b", style=dashed, arrowhead=none, penwidth=0.6, label=<<FONT COLOR="#b8860b">1979<BR/>Lora</FONT>>];
+    POR -> CERCI [color="#b8860b", style=dashed, arrowhead=none, penwidth=0.6, headlabel=<<FONT COLOR="#b8860b">1988</FONT>>];
+    LO_1992 -> VDT [style=dashed, penwidth=0.6, color="#c2185b", arrowhead=open, label=<<FONT COLOR="#c2185b">1997</FONT>>];
+    LO_1992 -> FLO [style=dashed, penwidth=0.6, color="#c2185b", arrowhead=open, label=<<FONT COLOR="#c2185b">2008</FONT>>];
+    L5I -> RCIT [color="#e67e22", headlabel=<<FONT COLOR="#e67e22">2012</FONT>>];
+    OCI_PCI -> CPS [style=dashed, penwidth=0.6, color="#1f5fbf", arrowhead=open, label=<<FONT COLOR="#1f5fbf">1984</FONT>>];
+    OCI_PCI -> GTRQI [style=dashed, penwidth=0.6, color="#1f5fbf", arrowhead=open, label=<<FONT COLOR="#1f5fbf">1986</FONT>>];
+    OCI_PCI -> Commune [style=dashed, penwidth=0.6, color="#1f5fbf", arrowhead=open, headlabel=<<FONT COLOR="#1f5fbf">1992</FONT>>];
+    Commune -> GSI [style=dashed, penwidth=0.6, color="#1f5fbf", arrowhead=open, label=<<FONT COLOR="#1f5fbf">1992</FONT>>];
+    CPS -> CPS_1997 [style=dashed, penwidth=0.6, color="#1f5fbf", arrowhead=open];
+    CPS -> GB [style=dashed, penwidth=0.6, color="#1f5fbf", arrowhead=open, headlabel=<<FONT COLOR="#1f5fbf">1997</FONT>>];
+    CPS_1997 -> CCI_T [style=dashed, penwidth=0.6, color="#1f5fbf", arrowhead=open, headlabel=<<FONT COLOR="#1f5fbf">2006</FONT>>];
+    PT -> CRI [style=dashed, penwidth=0.6, color="#1f5fbf", arrowhead=open, headlabel=<<FONT COLOR="#1f5fbf">2003</FONT>>];
+    // Point 1990 sur la ligne SU-QI > CI-QI : départ de la scission de la Pathfinder (SWP US)
+    p_pathfinder [shape=point, style=filled, fillcolor="#2e7d32", color="#2e7d32", width=0.05, height=0.05, label=""];
+    SUQI -> p_pathfinder [color="#2e7d32", penwidth=2.5, weight=20, arrowhead=none, headclip=false, taillabel=<<FONT COLOR="#2e7d32">Mandel</FONT>>];
+    p_pathfinder -> CI_QI [color="#2e7d32", penwidth=2.5, weight=20, tailclip=false, headlabel=<<FONT COLOR="#2e7d32">2003</FONT>>];
+    CCI_T -> GMI [style=dashed, penwidth=0.6, color="#1f5fbf", arrowhead=open, headlabel=<<FONT COLOR="#1f5fbf">2013</FONT>>];
+    GB -> GMI [style=dashed, penwidth=0.6, color="#1f5fbf", arrowhead=open];
+    LCI -> LQI [color="#7b3fa0", headlabel=<<FONT COLOR="#7b3fa0">1996</FONT>>];
+    IS -> WL [style=dashed, penwidth=0.6, color="#e67e22", arrowhead=none, headlabel=<<FONT COLOR="#e67e22">1971</FONT>>];
+    SWP_Speb -> Counterfire [style=dashed, penwidth=0.6, color="#e67e22", arrowhead=open, headlabel=<<FONT COLOR="#e67e22">2010</FONT>>];
+    CORQI -> LIRQI_LOR [color="#1f5fbf", label=<<FONT COLOR="#1f5fbf">1973<BR/>Varga</FONT>>];
+    // Scission de 1985 : le CIQI se divise entre le CIQI (North) et le WRP
+    scission1985 [shape=point, width=0.07, height=0.07, style=filled, fillcolor="#8d5524", color="#8d5524", label="", ordering=out,
+                  xlabel=<<B><FONT COLOR="#8d5524">1985</FONT></B>>, fontsize=11];
+    milieu1985 [shape=box, style=invis, fixedsize=true, width=0.6, height=0.1, label=""];
+    CIQI_1971 -> scission1985 [color="#8d5524", arrowhead=none, headclip=false];
+    scission1985 -> CIQI_1985 [color="#8d5524", tailclip=false, label=<<FONT COLOR="#8d5524">North</FONT>>];
+    scission1985 -> milieu1985 [style=invis, weight=100];
+    scission1985 -> WRP [color="#8d5524", style=dashed, arrowhead=none, penwidth=0.6, tailclip=false, label=<<FONT COLOR="#8d5524">Healy</FONT>>];
+    CIQI_1985 -> milieu1985 -> WRP [style=invis, weight=100];
+    CIQI_1985 -> SEP_WSWS [color="#8d5524", style=dashed, arrowhead=none, penwidth=0.6, minlen=1, weight=100];  // section placée en dessous
+    POID -> PT_2023 [style=dashed, penwidth=0.6, color="#1f5fbf", arrowhead=open, label=<<FONT COLOR="#1f5fbf">2023</FONT>>];
+    FT_QI -> CRP_QI [color="#c62828", headlabel=<<FONT COLOR="#c62828">2025</FONT>>];
+    TMI -> ICR [color="#00838f", headlabel=<<FONT COLOR="#00838f">2024</FONT>>];
+    // Scission de 2019 du CIO : une seule ligne jusqu'au point « 2019 », qui se divise ensuite
+    scission2019 [shape=point, width=0.07, height=0.07, style=filled, fillcolor="#00838f", color="#00838f", label="", ordering=out,
+                  xlabel=<<B><FONT COLOR="#00838f">2017-2019</FONT></B>>, fontsize=11];
+    CIO_1992 -> scission2019 [color="#00838f", tailport=s, weight=50, arrowhead=none, headclip=false];
+    scission2019 -> ISA [color="#00838f", tailclip=false];
+    scission2019 -> CIO_2019 [color="#00838f", tailclip=false, weight=100, label=<<FONT COLOR="#00838f">Taaffe</FONT>>];  // le CIO maintenu, au milieu
+    scission2019 -> IRI [color="#00838f", tailclip=false];
+    LIT_QI -> MST_1992 [color="#c62828", style=dashed, arrowhead=none, penwidth=0.6, headlabel=<<FONT COLOR="#c62828">1992</FONT>>];
+    MST_1992 -> LIS [color="#c62828", style=dashed, arrowhead=none, penwidth=0.6, headlabel=<<FONT COLOR="#c62828">2019</FONT>>];
+    SUQI -> LSSP [style=dashed, penwidth=0.6, color="#2e7d32", tailport=s, arrowhead=none, label=<<FONT COLOR="#2e7d32">1964</FONT>>];
+    L5I -> LIS [color="#e67e22", headlabel=<<FONT COLOR="#e67e22">2025</FONT>>];
+
+    // ---------- Sections rattachées par position ----------
+    // Sections nationales : même style que les filiations entre sections (tirets, couleur de la famille)
+    edge [style=dashed, arrowhead=none, penwidth=0.6, weight=10, minlen=0];
+    CRP_QI -> PTS_CCR [color="#c62828"];
+    Pathfinder -> SWP_US [color="#2e7d32", minlen=1, weight=100];  // section placée en dessous
+    LCI -> LTF [color="#7b3fa0"];
+    UIT_QI -> IS_UIT [color="#c62828", minlen=1, weight=100];      // section placée en dessous
+    CIO_2019 -> GR [color="#00838f", minlen=1, weight=100];      // section placée en dessous
+    ICR -> Riposte [color="#00838f", minlen=1, weight=100];      // section placée en dessous
+    LIT_QI_2010 -> PSTU [color="#c62828", minlen=1, weight=100];  // section placée en dessous
+    IST -> SWP_Speb [color="#e67e22"];
+    CIRQI -> OCI_PCI [color="#1f5fbf"];
+    EIT -> PT [color="#1f5fbf"];
+    WRP -> IORQI [style=dashed, color="#8d5524", minlen=1, weight=100, label=<<FONT COLOR="#8d5524">1990</FONT>>];  // en dessous du WRP
+    CRQI -> PO_CRQI [color="#b8860b", minlen=1, weight=100];      // section placée en dessous
+    CI_QI -> LCR [color="#2e7d32", minlen=1, weight=100];         // section française placée en dessous
+
+    // ---------- Alignement sur l'axe chronologique ----------
+    { rank=same; t1; QI; }
+    { rank=same; debut; QI_annee; }
+    QI_annee -> QI [style=invis, weight=100];
+    { rank=same; t4; p_barta; }
+    { rank=same; t4a; p_shachtman; WP; }
+    { rank=same; t4b; p_sob; SoB; }
+    { rank=same; t5; p_cliff; }
+    { rank=same; t5; }
+    { rank=same; t7; SRG; scission1953; }
+    { rank=same; t9; Majorite_QI; milieu1953; CIQI_1953; VO; }
+    { rank=same; t12; IS; Posadas; }
+    { rank=same; t13; reunif1963; }
+    { rank=same; t14; SUQI; }
+    { rank=same; t16; Militant; TMR4; LSSP; }
+    { rank=same; t17; scission1972; LO; }
+    { rank=same; t18; CORQI; milieu1972; CIQI_1971; TMRI; WL; }
+    { rank=same; t20; CIO; TSI; }
+    { rank=same; t21; LIRQI_LOR; }
+    { rank=same; t22; CIQI_1979; POR; }
+    { rank=same; t23; scission1982; }
+    { rank=same; t24; CIRQI; milieu1982; LIT_QI; }
+    { rank=same; t25; OCI_PCI; }
+    { rank=same; t26; TBI; GTRQI; }
+    { rank=same; t37; scission1985; }
+    { rank=same; t28; CERCI; }
+    { rank=same; t38; CIQI_1985; milieu1985; WRP; }
+    { rank=same; t29; LRCI; CPS; LCI; }
+    { rank=same; t31; IST; FT_QI; p_pathfinder; }
+    { rank=same; t32; MST_1992; Pathfinder; EIT; SWP_Speb; scission1992; fusion_UIT; Commune; UCI; }
+    { rank=same; t33; CIO_1992; milieu1992; TMI; PT; LQI; UIT_QI; }
+    { rank=same; t34; MRQI; CPS_1997; GB; VDT; }
+    { rank=same; t35; L5I;  }
+    { rank=same; t36; CRQI; CRI; CI_QI; }
+    { rank=same; t37; PR; POI; CCI_T; Counterfire; FLO; }
+    { rank=same; t38; RCIT; scission2009; }
+    { rank=same; t39; GU; milieu2009; SFQI_NPA; GMI; scission2015; }
+    { rank=same; t40; POI_2015; milieu2015; POID; scission2019; }
+    { rank=same; t41; ISA; CIO_2019; IRI; LIS; scission2022; }
+    { rank=same; t42; PT_2023; ICR; scission2025; NPA_A; milieu2022; NPA_R; }
+    { rank=same; t43; CRP_QI; CORI_QI; LIT_QI_2010; CIR; }
+    { rank=same; t44; PTS_CCR; }
+    // Ancrage des encadrés sur l'axe chronologique
+    { rank=same; t4; note0; }
+    { rank=same; t9; note1; }
+    { rank=same; t14; note4; }
+    { rank=same; t18; note5; }
+    { rank=same; t23; note6; }
+    { rank=same; t29; note3; }
+    { rank=same; t35; note2; }
+    { rank=same; t39; note7; }
+}
