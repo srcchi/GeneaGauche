@@ -105,7 +105,7 @@ TITRE_ROLE = re.compile(r"dirigeant|secrétaire|président|porte-parole|directio
 # titres qui parlent d'autre chose que la direction de l'organisation (fonctions d'État, récits, membres)
 PAS_ROLE = re.compile(r"élection|présidentielle|campagne|sondage|soutien|opposition|candidat|République|"
                       r"Assemblée nationale|Conseil constitutionnel|Cour des comptes|Province|instances européennes|"
-                      r"Changement de direction|Depuis \d|membres notables|Composition", re.I)
+                      r"Changement de direction|^Depuis \d|membres notables|Composition", re.I)
 FICHIER = re.compile(r"\[\[(?:Fichier|File|Image):(?:[^\[\]]|\[\[[^\]]*\]\])*\]\]", re.I)
 LIEN = re.compile(r"\[\[([^\]|#]+)(?:\|([^\]]+))?\]\]")
 PAS_PERSONNE = re.compile(r"^(?:Congrès|Élection|Parti|Union|Fédération|Liste|Mouvement|Assemblée|Sénat|Conseil|"

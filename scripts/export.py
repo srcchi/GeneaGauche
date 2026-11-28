@@ -125,6 +125,7 @@ def main():
             # les listes des articles d'abord : leur intitulé (« premier secrétaire ») vaut mieux que P488 « président »
             for r in sorted(csv.DictReader(f), key=lambda r: r["source"] == "wikidata"):
                 # titre de section trop vague (« Dirigeants ») : l'intitulé est souvent dans la ligne elle-même
+                r["role"] = r["role"].replace("Secrétaires-généraux", "Secrétaires généraux")
                 role = r["role"].lower() if re.search(r"secrétaire|président|porte-parole", r["role"], re.I) \
                     else r["citation"].lower()
                 role = next((n for m, n in [("premier secrétaire", "premier secrétaire"),
@@ -133,7 +134,10 @@ def main():
                                             ("secrétaire", "secrétaire national"), ("porte-parole", "porte-parole"),
                                             ("président", "président")] if m in role), "direction")
                 deja = mandats.setdefault(r["id"], [])
-                if not any(m["nom"] == r["personne"] and m["debut"] == int(r["debut"]) for m in deja):
+                double = next((m for m in deja if m["nom"] == r["personne"] and m["debut"] == int(r["debut"])), None)
+                if double and r["fin"].isdigit() and isinstance(double["fin"], int) and int(r["fin"]) > double["fin"]:
+                    double["fin"] = int(r["fin"])   # intérim (1981-1981) et mandat (1981-1983) : le plus long
+                if not double:
                     texte, url = ("Wikidata", f"https://www.wikidata.org/wiki/{r['id']}") if r["source"] == "wikidata" \
                         else R.lien_source(r["source"])
                     deja.append(dict(nom=r["personne"], role=role, debut=int(r["debut"]),

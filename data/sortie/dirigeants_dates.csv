@@ -162,7 +162,6 @@ Q16637578,François Hilsum,,Liste des secrétaires généraux,1965,1970,1965-197
 Q16637578,Pierre Zarka,,Liste des secrétaires généraux,1979,1984,1979-1984 | [[Pierre Zarka]],fr:Fédération des jeunesses communistes de France
 Q16637578,Sylvie Vassallo,,Liste des secrétaires généraux,1993,1998,1993-1998 | [[Sylvie Vassallo]],fr:Fédération des jeunesses communistes de France
 Q16637578,Léon Deffontaines,,Liste des secrétaires généraux,2019,2023,2019-2023 | [[Léon Deffontaines]],fr:Fédération des jeunesses communistes de France
-Q16637578,Danielle Casanova,,Liste des secrétaires généraux,1936,1942,1936-1942 | [[Danielle Casanova]],fr:Fédération des jeunesses communistes de France
 Q192821,Ludovic-Oscar Frossard,,Dirigeants,1921,1923,Secrétaire général | [[Ludovic-Oscar Frossard]] | 4 janvier 1921 | 1 janvier 1923,fr:Parti communiste français
 Q192821,Louis Sellier,,Dirigeants,1923,1924,''Secrétaires généraux par intérim<br>[[Louis Sellier]] et [[Albert Treint]] : 21 janvier 1923 - 23 janvier 1924'',fr:Parti communiste français
 Q192821,Louis Sellier,,Dirigeants,1924,1924,Secrétaire général | [[Louis Sellier]] | 23 janvier 1924 | 1 juillet 1924,fr:Parti communiste français
@@ -171,7 +170,7 @@ Q192821,Maurice Thorez,,Dirigeants,1930,1964,"Secrétaire général | [[Maurice 
 Q192821,Waldeck Rochet,,Dirigeants,1964,1972,Secrétaire général | [[Waldeck Rochet]] | 17 mai 1964 | 17 décembre 1972 | Secrétaire général adjoint du 14 mai 1961 au 17 mai 1964,fr:Parti communiste français
 Q192821,Georges Marchais,,Dirigeants,1972,1994,Secrétaire général | [[Georges Marchais]] | 17 décembre 1972 | 29 janvier 1994 | Secrétaire général adjoint du 14 mai 1961 au 17 mai 1964,fr:Parti communiste français
 Q192821,Robert Hue,,Dirigeants,1994,2001,Secrétaire national | [[Robert Hue]] | 29 janvier 1994 | 28 octobre 2001 | Secrétaire national (modification des statuts du {{28e|congrès}}) jusqu'au 28 octobre 2001,fr:Parti communiste français
-Q192821,Robert Hue,,Dirigeants,2001,2003,"Président<br /><br />Secrétaire nationale | [[Robert Hue]]<br /><br />[[Marie-George Buffet]] | 29 octobre 2001 | 8 avril 2003 | En 2001, Robert Hue crée un tandem avec Marie-George Buffet, lui devenant président du PCF et elle secrétaire nationale. Ce tandem est assuré jusqu'en 2003.",fr:Parti communiste français
+Q192821,Robert Hue,,Président,2001,2003,"Président<br /><br />Secrétaire nationale | [[Robert Hue]]<br /><br />[[Marie-George Buffet]] | 29 octobre 2001 | 8 avril 2003 | En 2001, Robert Hue crée un tandem avec Marie-George Buffet, lui devenant président du PCF et elle secrétaire nationale. Ce tandem est assuré jusqu'en 2003.",fr:Parti communiste français
 Q192821,Marie-George Buffet,,Dirigeants,2003,2010,[[Marie-George Buffet]] | 9 avril 2003 | 20 juin 2010,fr:Parti communiste français
 Q192821,Pierre Laurent,,Dirigeants,2010,2018,[[Pierre Laurent (homme politique)|Pierre Laurent]] | 20 juin 2010 | 25 novembre 2018,fr:Parti communiste français
 Q192821,Fabien Roussel,,Dirigeants,2018,en cours,[[Fabien Roussel]] | 25 novembre 2018 | ''en cours'' | },fr:Parti communiste français
@@ -193,11 +192,11 @@ Q3550228,Sylvie Vassallo,,"De 1939 à 2022, les secrétaires nationaux",1987,199
 Q3550228,Yasmine Boudjenah,,"De 1939 à 2022, les secrétaires nationaux",1994,1997,1994-1997 | [[Yasmine Boudjenah]],fr:Union des étudiants communistes
 Q3550228,Pierre Garzon,,"De 1939 à 2022, les secrétaires nationaux",1998,2000,1998-2000 | [[Pierre Garzon]],fr:Union des étudiants communistes
 Q3550228,Igor Zamichiei,,"De 1939 à 2022, les secrétaires nationaux",2006,2009,2006-2009 | [[Igor Zamichiei]],fr:Union des étudiants communistes
-Q2164587,René Pleven,,Présidents et secrétaires généraux,1947,1953,* [[René Pleven]] du 26 mai 1947 au 23 novembre 1953,fr:Union démocratique et socialiste de la Résistance
-Q2164587,François Mitterrand,,Présidents et secrétaires généraux,1953,1964,* [[François Mitterrand]] du 23 novembre 1953 au 7 juin 1964 (intégration dans la [[Convention des institutions républicaines|CIR]]).,fr:Union démocratique et socialiste de la Résistance
-Q2164587,Francis Leenhardt,,Présidents et secrétaires généraux,1945,1945,* [[Francis Leenhardt]] du 8 juillet 1945 au 6 novembre 1945,fr:Union démocratique et socialiste de la Résistance
-Q2164587,Jean-Jacques Grüber,,Présidents et secrétaires généraux,1945,1946,* [[Jean-Jacques Grüber]] du 6 novembre 1945 au 10 juillet 1946,fr:Union démocratique et socialiste de la Résistance
-Q2164587,Joseph-Pierre Lanet,,Présidents et secrétaires généraux,1946,1951,* [[Joseph-Pierre Lanet]] du 10 juillet 1946 au 21 octobre 1951,fr:Union démocratique et socialiste de la Résistance
+Q2164587,René Pleven,,Président,1947,1953,* [[René Pleven]] du 26 mai 1947 au 23 novembre 1953,fr:Union démocratique et socialiste de la Résistance
+Q2164587,François Mitterrand,,Président,1953,1964,* [[François Mitterrand]] du 23 novembre 1953 au 7 juin 1964 (intégration dans la [[Convention des institutions républicaines|CIR]]).,fr:Union démocratique et socialiste de la Résistance
+Q2164587,Francis Leenhardt,,Secrétaire général,1945,1945,* [[Francis Leenhardt]] du 8 juillet 1945 au 6 novembre 1945,fr:Union démocratique et socialiste de la Résistance
+Q2164587,Jean-Jacques Grüber,,Secrétaire général,1945,1946,* [[Jean-Jacques Grüber]] du 6 novembre 1945 au 10 juillet 1946,fr:Union démocratique et socialiste de la Résistance
+Q2164587,Joseph-Pierre Lanet,,Secrétaire général,1946,1951,* [[Joseph-Pierre Lanet]] du 10 juillet 1946 au 21 octobre 1951,fr:Union démocratique et socialiste de la Résistance
 Q2271578,Marcel-François Astier,,Présidents,1946,1947,* [[Marcel-François Astier]] (1946-1947),fr:Rassemblement des gauches républicaines
 Q2271578,Gabriel Cudenet,,Présidents,1947,1948,* [[Gabriel Cudenet]] (1947-1948),fr:Rassemblement des gauches républicaines
 Q2271578,Édouard Daladier,,Présidents,1950,1955,* [[Édouard Daladier]] (1950-1955),fr:Rassemblement des gauches républicaines
@@ -219,16 +218,15 @@ Q3366765,Léopold Héder,,Secrétaires généraux,1962,1978,1962 | 1978 | '''[[L
 Q3366765,Antoine Karam,,Secrétaires généraux,1989,1993,1989 | 1993 | '''[[Antoine Karam]]''' | Professeur d'histoire<br>Président du Conseil régional de 1992 à 2010<br />Conseiller municipal de [[Cayenne]] de 1977 à 2002,fr:Parti socialiste guyanais
 Q3366765,Antoine Karam,,Secrétaires généraux,2003,2008,2003 | 2008 | '''[[Antoine Karam]]''',fr:Parti socialiste guyanais
 Q2575147,Rosan Girard,,Liste des secrétaires généraux,1958,1964,30 mars 1958 - 20 décembre 1964 | [[Rosan Girard]] | [[Médecin]] <br>Maire du [[Le Moule|Moule]],fr:Parti communiste guadeloupéen
+Q2575147,Évremont Gène,,Liste des secrétaires généraux,1964,1969,20 décembre 1964 - 3 décembre 1969 | Évremont Gène | [[Conducteur de travaux]] <br>[[Rédacteur en chef]] de l'Étincelle,fr:Parti communiste guadeloupéen
+Q2575147,Guy Daninthe,,Liste des secrétaires généraux,1969,1988,10 décembre 1969 - 13 mars 1988 | Guy Daninthe | [[Avocat (métier)|Avocat]] <br> Directeur de Cabinet.,fr:Parti communiste guadeloupéen
 Q944000,Aimé Césaire,,Présidents,1958,2005,* [[Aimé Césaire]] du 22 mars 1958 au 14 juin 2005,fr:Parti progressiste martiniquais
 Q944000,Serge Letchimy,,Présidents,2005,2023,* [[Serge Letchimy]] du 14 juin 2005 au 26 novembre 2023,fr:Parti progressiste martiniquais
-Q944000,Johnny Hajjar,,Présidents,2023,en cours,"* Didier Laguerre depuis le 26 novembre 2023. Lors du 22ème Congrès du Parti Progressiste Martiniquais qui a eu lieu 26/11/2023, un poste de vice-président a été créé pour la première fois et c'est [[Johnny Hajjar]] qui a été élu.",fr:Parti progressiste martiniquais
+Q944000,Didier Laguerre,,Présidents,2023,en cours,"* Didier Laguerre depuis le 26 novembre 2023. Lors du 22ème Congrès du Parti Progressiste Martiniquais qui a eu lieu 26/11/2023, un poste de vice-président a été créé pour la première fois et c'est [[Johnny Hajjar]] qui a été élu.",fr:Parti progressiste martiniquais
 Q944000,Rodolphe Désiré,,Secrétaires-généraux,1967,1970,"* [[Rodolphe Désiré]], secrétaire général de 1967 à 1970.",fr:Parti progressiste martiniquais
 Q944000,Camille Darsières,,Secrétaires-généraux,1970,1999,"* [[Camille Darsières]], secrétaire général de 1970 à 1999.",fr:Parti progressiste martiniquais
 Q944000,Catherine Conconne,,Secrétaires-généraux,2004,2005,"* [[Catherine Conconne]], par intérim de 2004 à 2005.",fr:Parti progressiste martiniquais
 Q944000,Johnny Hajjar,,Secrétaires-généraux,2016,2023,"* [[Johnny Hajjar]], du 26/06/2016 au 26/11/2023.",fr:Parti progressiste martiniquais
-Q2236823,Michel Charasse,,Secrétaires généraux,1967,1981,* 1967-1981 : [[Michel Charasse]],fr:Groupe socialiste (Assemblée nationale)
-Q2236823,Marie-Christine Vergiat,,Secrétaires généraux,1991,1997,* 1991-1997 : [[Marie-Christine Vergiat]],fr:Groupe socialiste (Assemblée nationale)
-Q2236823,Olivier Faure,,Secrétaires généraux,2007,2012,* 2007-2012 : [[Olivier Faure (homme politique)|Olivier Faure]],fr:Groupe socialiste (Assemblée nationale)
 Q862828,Édouard Depreux,,Secrétaires nationaux du PSU,1960,1967,* [[1960]]-[[1967]] : [[Édouard Depreux]] ([[Gilles Martinet]] : Secrétaire général adjoint),fr:Parti socialiste unifié (France)
 Q862828,Michel Rocard,,Secrétaires nationaux du PSU,1967,1973,* [[1967]]-[[1973]] : [[Michel Rocard]] (du 25 juin 1967 au 26 novembre 1973),fr:Parti socialiste unifié (France)
 Q862828,Robert Chapuis,,Secrétaires nationaux du PSU,1973,1974,* [[1973]]-[[1974]] : [[Robert Chapuis (homme politique)|Robert Chapuis]] (du 26 novembre 1973 au 14 décembre 1974),fr:Parti socialiste unifié (France)
@@ -237,7 +235,6 @@ Q862828,Huguette Bouchardeau,,Secrétaires nationaux du PSU,1979,1983,* [[1979]]
 Q862828,Serge Depaquit,,Secrétaires nationaux du PSU,1983,1984,* [[1983]]-[[1984]] : [[Serge Depaquit]],fr:Parti socialiste unifié (France)
 Q862828,Jean-Claude Le Scornet,,Secrétaires nationaux du PSU,1984,1989,* [[1984]]-[[1989]] : [[Jean-Claude Le Scornet]],fr:Parti socialiste unifié (France)
 Q427965,Robert Fabre,,Présidents,1972,1978,[[Robert Fabre]] | 1972 | 1978 | {{Centrer|MGRS puis MRG}},fr:Parti radical de gauche
-Q427965,Michel Crépeau,,Présidents,1975,1981,[[Michel Crépeau]] | 1975 | 9 juillet 1981 | {{Centrer|MRG}},fr:Parti radical de gauche
 Q427965,Roger-Gérard Schwartzenberg,,Présidents,1981,1981,[[Roger-Gérard Schwartzenberg]] | 9 juillet 1981<br><small>(intérim)</small><br>5 octobre 1981<br><small>(élection)</small> | 12 octobre 1983,fr:Parti radical de gauche
 Q427965,Jean-Michel Baylet,,Présidents,1983,1985,[[Jean-Michel Baylet]] | 1983 | 1985,fr:Parti radical de gauche
 Q427965,François Doubin,,Présidents,1985,1988,[[François Doubin]] | 1985 | 1988,fr:Parti radical de gauche
@@ -251,6 +248,7 @@ Q427965,Guillaume Lacroix,,Présidents,2019,en cours,"[[Guillaume Lacroix (homme
 Q3550460,Edmond Nékiriaï,,Anciens présidents,1974,1996,# [[1974]]-[[1996]] : [[Edmond Nékiriaï]] ([[Poya (Nouvelle-Calédonie)|Poya]]),fr:Union progressiste en Mélanésie
 Q3550460,Victor Tutugoro,,Anciens présidents,1996,2001,# [[1996]]-[[2001]] : [[Victor Tutugoro]] ([[Ponérihouen]]),fr:Union progressiste en Mélanésie
 Q3550460,André Gopoea,,Anciens présidents,2001,2002,# [[2001]]-[[2002]] : [[André Gopoea]] ([[Ponérihouen]]),fr:Union progressiste en Mélanésie
+Q3550460,Guy Meureureu-Goin,,Anciens présidents,2002,2010,# [[2002]]-[[2010]] : Guy Meureureu-Goin ([[Poya (Nouvelle-Calédonie)|Poya]]),fr:Union progressiste en Mélanésie
 Q3550460,Victor Tutugoro,,Anciens présidents,2011,,# [[2011]]- : [[Victor Tutugoro]] ([[Ponérihouen]]),fr:Union progressiste en Mélanésie
 Q743390,Dominique Plancke,,Secrétaires nationaux,1993,1995,* [[Dominique Plancke]] (1993-1995),fr:Les Verts (France)
 Q743390,Jean-Luc Bennahmias,,Secrétaires nationaux,1997,2001,* [[Jean-Luc Bennahmias]] (1997-2001),fr:Les Verts (France)
@@ -261,12 +259,12 @@ Q743390,Cécile Duflot,,Secrétaires nationaux,2006,2010,* [[Cécile Duflot]] (2
 Q1153753,Brice Lalonde,,Liste des présidents,1991,2002,* 1991-2002 : [[Brice Lalonde]],fr:Génération écologie
 Q1153753,Yves Piétrasanta,,Liste des présidents,2011,2018,* 2011-2018 : [[Yves Piétrasanta]],fr:Génération écologie
 Q1153753,Delphine Batho,,Liste des présidents,2018,en cours,* depuis 2018 : [[Delphine Batho]],fr:Génération écologie
-Q1951112,Max Gallo,,Direction nationale du MDC,1992,1993,** 1992-1993 : [[Max Gallo]],fr:Mouvement des citoyens (France)
-Q1951112,Jean-Pierre Chevènement,,Direction nationale du MDC,1993,2001,** 1993-2001 : [[Jean-Pierre Chevènement]],fr:Mouvement des citoyens (France)
-Q1951112,Georges Sarre,,Direction nationale du MDC,2001,2003,** 2001-2003 : [[Georges Sarre]],fr:Mouvement des citoyens (France)
-Q1951112,Jean-Luc Laurent,,Direction nationale du MDC,1992,1995,** 1992-1995 : [[Jean-Luc Laurent]],fr:Mouvement des citoyens (France)
-Q1951112,Michel Suchod,,Direction nationale du MDC,1995,1998,** 1995-1998 : [[Michel Suchod]],fr:Mouvement des citoyens (France)
-Q1951112,Paul Loridant,,Direction nationale du MDC,1998,2003,** 1998-2003 : [[Paul Loridant]],fr:Mouvement des citoyens (France)
+Q1951112,Max Gallo,,Président,1992,1993,** 1992-1993 : [[Max Gallo]],fr:Mouvement des citoyens (France)
+Q1951112,Jean-Pierre Chevènement,,Président,1993,2001,** 1993-2001 : [[Jean-Pierre Chevènement]],fr:Mouvement des citoyens (France)
+Q1951112,Georges Sarre,,Président,2001,2003,** 2001-2003 : [[Georges Sarre]],fr:Mouvement des citoyens (France)
+Q1951112,Jean-Luc Laurent,,Secrétaire national,1992,1995,** 1992-1995 : [[Jean-Luc Laurent]],fr:Mouvement des citoyens (France)
+Q1951112,Michel Suchod,,Secrétaire national,1995,1998,** 1995-1998 : [[Michel Suchod]],fr:Mouvement des citoyens (France)
+Q1951112,Paul Loridant,,Secrétaire national,1998,2003,** 1998-2003 : [[Paul Loridant]],fr:Mouvement des citoyens (France)
 Q1321802,Jean-Pierre Chevènement,,Présidents,2008,2010,* [[Jean-Pierre Chevènement]] (2008-2010),fr:Mouvement républicain et citoyen
 Q1321802,Jean-Luc Laurent,,Présidents,2010,2024,* [[Jean-Luc Laurent]] (2010-2024),fr:Mouvement républicain et citoyen
 Q3326782,Huguette Bello,,Liste des présidents,2012,en cours,13 mai 2012 | ''En fonction'' | [[Huguette Bello]] | },fr:Pour La Réunion
@@ -292,3 +290,18 @@ Q613786,David Cormand,,Secrétaire national des Écologistes,2016,2019,"[[David 
 Q613786,Julien Bayou,,Secrétaire national des Écologistes,2019,2022,[[Julien Bayou]] | 30 novembre 2019 | 26 septembre 2022 | <small></small> | Démission le 26 septembre 2022 à la suite d'accusations de violences psychologiques par son ex-compagne.,fr:Secrétaire national des Écologistes
 Q613786,Léa Balage El Mariky,,Secrétaire national des Écologistes,2022,2022,"''[[Léa Balage El Mariky]]'' | 27 septembre 2022 | 10 décembre 2022 | <small></small> | Direction collégiale intérimaire jusqu'au congrès prévu en décembre 2022{{,}}{{,}}.",fr:Secrétaire national des Écologistes
 Q613786,Marine Tondelier,,Secrétaire national des Écologistes,2022,en cours,"[[Marine Tondelier]] | 10 décembre 2022 | ''En fonction'' | <small></small> | Réélue le 19 04 2025{{,}}.",fr:Secrétaire national des Écologistes
+Q2236823,Francis Leenhardt,,Présidents depuis 1958,1958,1962,'''[[Francis Leenhardt]]''' | 9 décembre 1958 | 9 octobre 1962,fr:Groupe socialiste (Assemblée nationale)
+Q2236823,Gaston Defferre,,Présidents depuis 1958,1962,1981,'''[[Gaston Defferre]]''' | 7 décembre 1962 | 22 mai 1981,fr:Groupe socialiste (Assemblée nationale)
+Q2236823,Pierre Joxe,,Présidents depuis 1958,1981,1984,'''[[Pierre Joxe]]''' | 30 juin 1981 | 19 juillet 1984,fr:Groupe socialiste (Assemblée nationale)
+Q2236823,André Billardon,,Présidents depuis 1958,1984,1986,"'''[[André Billardon]]''' | 24 juillet 1984 | 27 mars 1986 | Député de [[troisième circonscription de Saône-et-Loire|Saône-et-Loire]], il est élu président en 1984. Il quitte cette fonction en 1986.",fr:Groupe socialiste (Assemblée nationale)
+Q2236823,Pierre Joxe,,Présidents depuis 1958,1986,1988,'''[[Pierre Joxe]]''' | 27 mars 1986 | 14 mai 1988,fr:Groupe socialiste (Assemblée nationale)
+Q2236823,Louis Mermaz,,Présidents depuis 1958,1988,1990,'''[[Louis Mermaz]]''' | 23 juin 1988 | 2 octobre 1990,fr:Groupe socialiste (Assemblée nationale)
+Q2236823,Jean Auroux,,Présidents depuis 1958,1990,1993,'''[[Jean Auroux]]''' | 10 octobre 1990 | 1 avril 1993,fr:Groupe socialiste (Assemblée nationale)
+Q2236823,Martin Malvy,,Présidents depuis 1958,1993,1995,"'''[[Martin Malvy]]''' | 1 avril 1993 | 1 octobre 1995 | Député du [[deuxième circonscription du Lot|Lot]], il est élu président en 1993. Il quitte cette fonction en 1995.",fr:Groupe socialiste (Assemblée nationale)
+Q2236823,Laurent Fabius,,Présidents depuis 1958,1995,1997,'''[[Laurent Fabius]]''' | 3 octobre 1995 | 21 avril 1997,fr:Groupe socialiste (Assemblée nationale)
+Q2236823,Jean-Marc Ayrault,,Présidents depuis 1958,1997,2012,'''[[Jean-Marc Ayrault]]''' | 12 juin 1997 | 15 juin 2012,fr:Groupe socialiste (Assemblée nationale)
+Q2236823,Bruno Le Roux,,Présidents depuis 1958,2012,2016,'''[[Bruno Le Roux]]''' | 21 juin 2012 | 6 décembre 2016,fr:Groupe socialiste (Assemblée nationale)
+Q2236823,Seybah Dagoma,,Présidents depuis 1958,2016,2016,''[[Seybah Dagoma]]'' <br><small>(intérim)</small> | 6 décembre 2016 | 13 décembre 2016,fr:Groupe socialiste (Assemblée nationale)
+Q2236823,Olivier Faure,,Présidents depuis 1958,2016,2018,'''[[Olivier Faure (homme politique)|Olivier Faure]]''' | 13 décembre 2016 | 11 avril 2018,fr:Groupe socialiste (Assemblée nationale)
+Q2236823,Valérie Rabault,,Présidents depuis 1958,2018,2022,'''[[Valérie Rabault]]''' | 11 avril 2018 | 21 juin 2022,fr:Groupe socialiste (Assemblée nationale)
+Q2236823,Boris Vallaud,,Présidents depuis 1958,2022,en cours,'''[[Boris Vallaud]]''' | 28 juin 2022 | ''En fonction'' | },fr:Groupe socialiste (Assemblée nationale)
