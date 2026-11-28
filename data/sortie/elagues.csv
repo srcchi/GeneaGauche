@@ -107,7 +107,7 @@ Q3238003,Dynamique autochtone,a_dater,fin_inconnue,socialistes,
 Q7551533,Défi socialiste,etrangere,fin_inconnue,,hors de France
 Q97015296,Démocrates et progressistes,isolee,actif_valide,socialistes,
 Q7551545,Démocratie socialiste de Guinée,etrangere,fin_connue,,hors de France
-Q109023546,En commun,a_dater,fin_inconnue,écologistes,
+Q109023546,En commun,isolee,actif_valide,écologistes,
 Q16632068,Enbata,hors_perimetre,fin_connue,socialistes,
 Q3752213,Endavant,hors_perimetre,actif_valide,communistes,
 Q109023683,Entente des écologistes,coalition,fin_inconnue,écologistes,
@@ -158,7 +158,7 @@ Q116059218,Fédération libertaire unitaire ouverte,a_dater,fin_inconnue,anarchi
 Q3092073,Fédération nationale des élus socialistes et républicains,a_dater,actif_valide,socialistes,
 Q1399996,Fédération ouvrière régionale argentine,etrangere,fin_inconnue,,hors de France
 Q3092110,Fédération pour une gauche alternative,famille_non_determinee,fin_connue,à classer,
-Q126899229,Fédération progressiste,a_dater,fin_inconnue,socialistes,
+Q126899229,Fédération progressiste,isolee,actif_valide,socialistes,
 Q3092163,Fédération socialiste calédonienne,hors_perimetre,fin_connue,socialistes,
 Q3092166,Fédération socialiste de la Martinique,a_dater,fin_inconnue,socialistes,
 Q11506706,Fédération trotskyste japonaise,etrangere,fin_connue,,hors de France
@@ -220,7 +220,6 @@ Q115814626,Jeune Garde antifasciste,famille_non_determinee,fin_connue,à classer
 Q104290794,Jeunes communistes marxistes-léninistes d'Albi,a_dater,fin_inconnue,maoïstes,
 Q111610386,Jeunes pour la renaissance communiste en France,a_dater,fin_inconnue,communistes,
 Q3178104,Jeunes radicaux de gauche,satellite,fin_inconnue,radicaux,
-Q104186094,Jeunes révolutionnaires,a_dater,fin_inconnue,maoïstes,
 Q3178106,Jeunes écologistes,satellite,actif_valide,écologistes,
 Q111630824,Jeunesse Révolution,a_dater,fin_inconnue,trotskystes,
 Q3178135,Jeunesse communiste ibérique,etrangere,fin_connue,,hors de France
@@ -254,7 +253,6 @@ Q11509405,Ligue communiste révolutionnaire du Japon (Quatrième Internationale)
 Q6157818,Ligue communiste révolutionnaire du Japon (faction marxiste révolutionnaire),etrangere,fin_inconnue,,hors de France
 Q6157813,Ligue communiste révolutionnaire japonaise,etrangere,fin_inconnue,,hors de France
 Q2177298,Ligue de la Jeune République,famille_non_determinee,fin_connue,à classer,
-Q111610435,Ligue de la jeunesse révolutionnaire,a_dater,fin_inconnue,maoïstes,
 Q140287002,Ligue des anti-propriétaires,isolee,fin_connue,anarchistes et libertaires,
 Q642562,Ligue des communistes,etrangere,fin_connue,,hors de France
 Q5975788,Ligue ouvrière révolutionnaire pour la Quatrième Internationale,etrangere,fin_inconnue,,hors de France
@@ -296,7 +294,7 @@ Q8034747,Mouvement socialiste des travailleurs,etrangere,fin_inconnue,,hors de F
 Q122614151,Mouvement socialiste guadeloupéen,hors_perimetre,fin_connue,socialistes,
 Q3328091,Movement for Defence of the Land,hors_perimetre,fin_connue,communistes,
 Q115965582,NPA Jeunes,a_dater,fin_inconnue,communistes,
-Q115965646,NPA Jeunesses anticapitalistes,a_dater,fin_inconnue,communistes,
+Q115965646,NPA Jeunesses anticapitalistes,isolee,actif_valide,communistes,
 Q115729683,Nabard Group,etrangere,fin_inconnue,,hors de France
 Q139679864,Nationaal-Socialistische Beweging Vlaanderen,etrangere,fin_inconnue,,hors de France
 Q139679907,Nationaal-Socialistische Jeugd Vlaanderen,etrangere,fin_inconnue,,hors de France
@@ -310,7 +308,7 @@ Q3345132,Nouvel élan pour Mayotte,a_dater,fin_inconnue,à classer,
 Q252141,Nouvelle Gauche (Japon),etrangere,fin_inconnue,,hors de France
 Q21290708,Nouvelle Gauche socialiste,a_dater,fin_inconnue,socialistes,
 Q111799189,Nouvelle Union populaire écologique et sociale,coalition,fin_connue,écologistes,
-Q107366687,Nouvelle force de Guyane,a_dater,fin_inconnue,à classer,
+Q107366687,Nouvelle force de Guyane,hors_perimetre,actif_valide,à classer,
 Q15985227,Nouvelle Écologie démocrate,a_dater,fin_inconnue,écologistes,
 Q3345677,Noyaux armés pour l'autonomie populaire,satellite,fin_inconnue,maoïstes,
 Q111607481,Noyaux autonomes pour le communisme,isolee,fin_deduite,maoïstes,
@@ -322,7 +320,7 @@ Q111606200,Organisation communiste - Futur rouge,a_dater,fin_inconnue,maoïstes,
 Q4671756,Organisation communiste d'Espagne – Drapeau rouge,etrangere,fin_connue,,hors de France
 Q3355973,Organisation communiste des travailleurs,non_ancetre_d_une_active,fin_connue,communistes,
 Q123136121,Organisation communiste libertaire (1971-1976),non_ancetre_d_une_active,fin_connue,anarchistes et libertaires,
-Q111606177,Organisation des communistes de France,a_dater,fin_inconnue,communistes,
+Q111606177,Organisation des communistes de France,isolee,actif_valide,communistes,
 Q636947,Organisation des moudjahiddines du peuple iranien,etrangere,fin_inconnue,,hors de France
 Q3356023,Organisation des travailleurs révolutionnaires,etrangere,fin_inconnue,,hors de France
 Q12189962,Organisation des travailleurs tunisiens,etrangere,fin_inconnue,,hors de France
@@ -375,7 +373,7 @@ Q17152017,Parti communiste maoïste du Manipur,etrangere,fin_inconnue,,hors de F
 Q2088895,Parti communiste martiniquais,hors_perimetre,actif_valide,communistes,
 Q136716194,Parti communiste népalais,etrangere,fin_inconnue,,hors de France
 Q3366227,Parti communiste ouvrier (Canada),etrangere,fin_connue,,hors de France
-Q3366231,Parti communiste pour l'indépendance et le socialisme,a_dater,fin_inconnue,communistes,
+Q3366231,Parti communiste pour l'indépendance et le socialisme,hors_perimetre,actif_valide,communistes,
 Q2054444,Parti communiste réunionnais,hors_perimetre,actif_valide,communistes,
 Q131451896,Parti communiste révolutionnaire (Canada),etrangere,fin_inconnue,,hors de France
 Q3366237,Parti communiste révolutionnaire (marxiste-léniniste),non_ancetre_d_une_active,fin_connue,maoïstes,
@@ -566,7 +564,7 @@ Q46613924,"groupe Socialiste, écologiste et républicain",a_dater,fin_inconnue,
 Q2236823,groupe socialiste à l'Assemblée nationale,isolee,actif_valide,socialistes,
 Q3117954,groupe écologiste,coalition,fin_connue,écologistes,
 Q84366602,lutte ouvriere faire entendre le camp des travailleurs,a_dater,fin_inconnue,à classer,
-Q125731201,prolétaires pour le communisme,a_dater,fin_inconnue,communistes,
+Q125731201,prolétaires pour le communisme,isolee,fin_connue,communistes,
 Q115950346,section locale du PCF à Poissy,satellite,fin_inconnue,communistes,
 Q3576675,À gauche en Guyane,a_dater,fin_inconnue,à classer,
 Q16684301,Écologie Solidarité,a_dater,fin_inconnue,écologistes,

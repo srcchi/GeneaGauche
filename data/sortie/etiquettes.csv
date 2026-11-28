@@ -169,7 +169,7 @@ Q580377,IDG,sigles.csv,Initiative démocratique de gauche,
 Q115814626,JGA,acronyme du nom,Jeune Garde antifasciste,
 Q104290794,JCMLA,acronyme du nom,Jeunes communistes marxistes-léninistes d'Albi,
 Q111610386,JRCF,acronyme du nom,Jeunes pour la renaissance communiste en France,
-Q104186094,Jeunes révolutionnaires,nom court,Jeunes révolutionnaires,
+Q104186094,Jeunes révolutionnaires,nom court,Jeunes révolutionnaires,oui
 Q111630824,Jeunesse Révolution,nom court,Jeunesse Révolution,
 Q104245345,JCML,acronyme du nom,Jeunesse communiste marxiste-léniniste,
 Q3178133,JCR (1966),sigles.csv + année (homonyme),Jeunesse communiste révolutionnaire,oui
@@ -203,7 +203,7 @@ Q3240305,LC (1969),sigles.csv,Ligue communiste (1969),oui
 Q862627,LCR (1974),sigles.csv + année (homonyme),Ligue communiste révolutionnaire,oui
 fr:Ligue communiste révolutionnaire (Bangladesh),LCR (?),sigles.csv + année (homonyme),Ligue communiste révolutionnaire (Bangladesh),
 Q2177298,LJR (1912),acronyme du nom + année (homonyme),Ligue de la Jeune République,
-Q111610435,LJR (2021),acronyme du nom + année (homonyme),Ligue de la jeunesse révolutionnaire,
+Q111610435,LJR (2021),acronyme du nom + année (homonyme),Ligue de la jeunesse révolutionnaire,oui
 Q140287002,LAP,acronyme du nom,Ligue des anti-propriétaires,
 Q3240649,LOR,sigles.csv,Ligue ouvrière révolutionnaire,oui
 Q17008204,LTF,sigles.csv,Ligue trotskyste de France,oui
@@ -214,8 +214,8 @@ Q870667,LO,sigles.csv,Lutte ouvrière,oui
 Q3272709,MGR,acronyme du nom,MARS - Gauche républicaine,oui
 Q6733696,MSP,acronyme du nom,Mahe Socialist Party,
 Q6778654,MLCOOR,acronyme du nom,Marxist–Leninist Communist Organisation of Réunion,
-Q114441157,Maulets (1988),nom court + année (homonyme),Maulets,
 Q940739,Maulets (1999),nom court + année (homonyme),Maulets,
+Q114441157,Maulets (1988),nom court + année (homonyme),Maulets,
 Q3326471,MFC,article,Mouvement Franche-Comté,
 Q3326535,MCFml,sigles.csv,Mouvement communiste français marxiste-léniniste,oui
 Q125846976,MCL,sigles.csv,Mouvement communiste libertaire,
@@ -300,8 +300,8 @@ Q628594,PT (1991),sigles.csv + année (homonyme),"Parti des travailleurs (France
 Q24939885,PT (2023),sigles.csv + année (homonyme),"Parti des travailleurs (France, 2015)",oui
 Q3366460,Parti frontiste,nom court,Parti frontiste,
 Q111187255,Parti lorrain,nom court,Parti lorrain,
-Q3141006,PNB (1931),acronyme du nom + année (homonyme),Parti national breton,
 Q115925919,PNB (2021),acronyme du nom + année (homonyme),Parti national breton,
+Q3141006,PNB (1931),acronyme du nom + année (homonyme),Parti national breton,
 Q111210969,PNSF,acronyme du nom,Parti national-syndicaliste français,
 Q1539236,Parti occitan,nom court,Parti occitan,
 Q135902867,Parti ouvrier,nom court,Parti ouvrier (1914),
