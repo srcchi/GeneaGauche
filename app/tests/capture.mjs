@@ -22,6 +22,19 @@ if (vue === "app") {
   // q : un identifiant, « accueil », ou « comparer/Q…/Q… »
   await page.goto(`${serveur.resolvedUrls.local[0]}#${q === "accueil" ? "" : q}`, { waitUntil: "networkidle0" });
   await page.waitForSelector(".fiche h1, .accueil h2");
+  // SURVOL="1990/Parti socialiste (France)" : souris sur cette barre à cette année (curseur des dirigeants)
+  if (process.env.SURVOL) {
+    const [an, nom] = process.env.SURVOL.split("/");
+    const ou = await page.evaluate((an, nom) => {
+      const g = [...document.querySelectorAll("svg.axe text.annee")].find((t) => t.textContent === an);
+      const b = [...document.querySelectorAll("g.barre")].find((x) => x.getAttribute("aria-label").startsWith(nom));
+      g.scrollIntoView({ inline: "center", block: "nearest" });
+      const t = g.getBoundingClientRect(), r = b.querySelector("rect.corps").getBoundingClientRect();
+      return { x: t.x + t.width / 2 + 3, y: r.y + r.height / 2 };
+    }, an, nom);
+    await page.mouse.move(ou.x, ou.y);
+    await page.waitForSelector(".survol");
+  }
   await page.screenshot({ path: sortie, fullPage: q === "accueil" });
 } else {
   await page.goto(`${pathToFileURL(path.join(RACINE, "arbres", "arbre.html")).href}#${q}`, { waitUntil: "load" });

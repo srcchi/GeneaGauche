@@ -90,12 +90,78 @@ def main():
             courant=courant_de(q, o)[0], couleur_courant=courant_de(q, o)[1],
             noms=[dict(an=int(t), nom=n) for t, n, _c, _s in o.get("noms", [])],
             phrases=fiche.get("phrases", []), sources=fiche.get("sources", [])))
+    # Fondateurs (scripts/dirigeants.py : Wikidata P112 et phrases validées des articles), dans la fiche et
+    # sur les scissions, fusions et refondations dont l'organisation est issue (demande de l'utilisateur,
+    # 28 novembre 2026 : les dirigeants sur les scissions)
+    fondateurs = {}
+    chemin_f = os.path.join(sortie, "fondateurs.csv")
+    if os.path.exists(chemin_f):
+        with open(chemin_f, encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                deja = fondateurs.setdefault(r["id"], [])
+                if r["personne"] not in [x["nom"] for x in deja]:
+                    texte, url = ("Wikidata", f"https://www.wikidata.org/wiki/{r['id']}") if r["source"] == "wikidata" \
+                        else R.lien_source(r["source"])
+                    deja.append(dict(nom=r["personne"], citation=R.lisible(r["citation"]), source=texte, url=url))
+    for o in sortie_orgs:
+        fs = fondateurs.get(o["id"], [])
+        o["fondateurs"] = [x["nom"] for x in fs]
+        if fs:
+            noms = [x["nom"] for x in fs]
+            liste = noms[0] if len(noms) == 1 else ", ".join(noms[:-1]) + " et " + noms[-1]
+            notes = []
+            for x in fs:
+                src = dict(citation=x["citation"], texte=x["source"], url=x["url"])
+                if src not in o["sources"]:
+                    o["sources"].append(src)
+                notes.append(f"[{o['sources'].index(src) + 1}]")
+            o["phrases"].insert(1 if o["phrases"] else 0, f"Fondée par {liste} {''.join(dict.fromkeys(notes))}.")
+    # Dirigeants datés (scripts/dirigeants.py : Wikidata et listes validées des articles) : le curseur de
+    # l'application dit qui dirige à la date survolée. Une fin manquante = début du mandat suivant de même rôle.
+    mandats = {}
+    chemin_m = os.path.join(sortie, "dirigeants_dates.csv")
+    if os.path.exists(chemin_m):
+        with open(chemin_m, encoding="utf-8") as f:
+            # les listes des articles d'abord : leur intitulé (« premier secrétaire ») vaut mieux que P488 « président »
+            for r in sorted(csv.DictReader(f), key=lambda r: r["source"] == "wikidata"):
+                # titre de section trop vague (« Dirigeants ») : l'intitulé est souvent dans la ligne elle-même
+                role = r["role"].lower() if re.search(r"secrétaire|président|porte-parole", r["role"], re.I) \
+                    else r["citation"].lower()
+                role = next((n for m, n in [("premier secrétaire", "premier secrétaire"),
+                                            ("secrétaire général", "secrétaire général"),
+                                            ("secrétaires généraux", "secrétaire général"),
+                                            ("secrétaire", "secrétaire national"), ("porte-parole", "porte-parole"),
+                                            ("président", "président")] if m in role), "direction")
+                deja = mandats.setdefault(r["id"], [])
+                if not any(m["nom"] == r["personne"] and m["debut"] == int(r["debut"]) for m in deja):
+                    texte, url = ("Wikidata", f"https://www.wikidata.org/wiki/{r['id']}") if r["source"] == "wikidata" \
+                        else R.lien_source(r["source"])
+                    deja.append(dict(nom=r["personne"], role=role, debut=int(r["debut"]),
+                                     fin=int(r["fin"]) if r["fin"].isdigit() else r["fin"] or None,
+                                     source=texte, url=url))
+    for o in sortie_orgs:
+        ms = sorted(mandats.get(o["id"], []), key=lambda m: m["debut"])
+        for avant, m in zip(ms, ms[1:]):
+            if m["role"] == "direction" and avant["url"] == m["url"]:
+                m["role"] = avant["role"]    # cellule « rowspan » : l'intitulé vaut pour les rangées suivantes
+        for m in ms:
+            if m["fin"] == "en cours":
+                m["fin"] = None
+            elif m["fin"] is None:
+                m["fin"] = next((n["debut"] for n in ms if n["role"] == m["role"] and n["debut"] > m["debut"]),
+                                o["an_fin"] if isinstance(o["an_fin"], int) else None)
+        o["mandats"] = ms
+    debut_de = {o["id"]: o["debut"] for o in sortie_orgs}
     sortie_liens = []
     for l in liens:
         texte, url = R.lien_source(l.get("source_cit", ""))
         sortie_liens.append(dict(
             a=l["a"], b=l["b"], rel=l["rel"], t=an(l["t"]), nom=R.STYLE_LIEN.get(l["rel"], {}).get("nom", l["rel"]),
-            preuve=l["preuve"], citation=R.lisible(l["citation"]), source=texte, url=url))
+            preuve=l["preuve"], citation=R.lisible(l["citation"]), source=texte, url=url,
+            # qui mène la scission : les fondateurs de l'organisation qui en naît, fondée l'année de l'événement
+            dirigeants=[x["nom"] for x in fondateurs.get(l["b"], [])]
+            if l["rel"] in ("scission", "fusion", "refondation") and l["t"] is not None
+            and abs((debut_de.get(l["b"]) or 0) - l["t"]) <= 1 else []))
     sortie_inter = []
     for i, d in sorted(inter.items(), key=lambda kv: (kv[1]["debut"] or "9999", kv[1]["nom"])):
         membres = []
@@ -112,12 +178,19 @@ def main():
     # Filiations entre Internationales, avec leur citation (scénario « Internationale » de l'application) :
     # prédécesseurs et scissions (internationales.csv), filles (internationales_filles.csv)
     filiations_inter, vues = [], set()
+    dirigeants_inter = {}            # dessin de WikiRouge (scripts/wikirouge.py) : affichage seulement, attribué
+    chemin_d = os.path.join(sortie, "wikirouge_dirigeants.csv")
+    if os.path.exists(chemin_d):
+        with open(chemin_d, encoding="utf-8") as f:
+            dirigeants_inter = {(r["parente"], r["fille"]): [x.strip() for x in r["dirigeants"].split(",") if x.strip()]
+                                for r in csv.DictReader(f)}
 
     def filiation(a, b, rel, citation, source):
         if a in inter and b in inter and (a, b) not in vues and a != b:
             vues.add((a, b))
             texte, url = R.lien_source(source)
-            filiations_inter.append(dict(a=a, b=b, rel=rel or "filiation", t=an(R.t_de(inter[b]["debut"])) if
+            filiations_inter.append(dict(a=a, b=b, rel=rel or "filiation", dirigeants=dirigeants_inter.get((a, b), []),
+                                         t=an(R.t_de(inter[b]["debut"])) if
                                          str(inter[b]["debut"]).isdigit() else None,
                                          citation=R.lisible(citation or ""), source=texte, url=url))
     with open(os.path.join(sortie, "internationales.csv"), encoding="utf-8") as f:

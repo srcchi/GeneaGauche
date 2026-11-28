@@ -55,6 +55,41 @@ await essai("une adresse #Q ouvre la fiche (PS)", async () => {
   verifier((await page.$$("g.barre")).length > 5, "la frise n'a pas de barres");
 });
 
+await essai("dirigeants : pas de noms sur la frise d'une organisation, « Fondée par » dans la fiche", async () => {
+  await page.goto(`${base}#Q922707`, { waitUntil: "networkidle0" });
+  await page.waitForSelector(".fiche h1");
+  verifier((await page.$$(".etiquette-dirigeants")).length === 0, "des noms sur la frise d'une organisation");
+  const fiche = await page.$eval(".fiche", (f) => f.textContent);
+  verifier(fiche.includes("Fondée par Jean-Luc Mélenchon"), "pas de « Fondée par » dans la fiche");
+});
+
+await essai("dirigeants : « Mélenchon » sur la scission PS → PG dans la comparaison", async () => {
+  await page.goto(`${base}#comparer/Q170972/Q922707`, { waitUntil: "networkidle0" });
+  await page.waitForSelector("g.barre");
+  const etiquettes = await page.$$eval(".etiquette-dirigeants", (t) => t.map((x) => x.textContent));
+  verifier(etiquettes.includes("Mélenchon"), `étiquettes : ${etiquettes.join(" | ")}`);
+});
+
+await essai("curseur : survoler la barre du PS en 1990 nomme Pierre Mauroy, la fiche liste les dirigeants", async () => {
+  await page.goto(`${base}#Q170972`, { waitUntil: "networkidle0" });
+  await page.waitForSelector(".fiche h1");
+  const ou = await page.evaluate(() => {
+    const g = [...document.querySelectorAll("svg.axe text.annee")].find((t) => t.textContent === "1990");
+    const ps = [...document.querySelectorAll("g.barre")].find((b) => b.getAttribute("aria-label").startsWith("Parti socialiste (France)"));
+    g.scrollIntoView({ inline: "center", block: "nearest" });
+    const r = ps.querySelector("rect.corps").getBoundingClientRect();
+    const t = g.getBoundingClientRect();   // libellé centré sur sa graduation
+    return { x: t.x + t.width / 2 + 3, y: r.y + r.height / 2 };
+  });
+  await page.mouse.move(ou.x, ou.y);
+  await page.waitForSelector(".survol-dirigeants");
+  const texte = await page.$eval(".survol-dirigeants", (s) => s.textContent);
+  verifier(/En 1990 : Pierre Mauroy \(premier secrétaire\)/.test(texte), `survol : ${texte}`);
+  verifier((await page.$("line.curseur-date")) !== null, "pas de curseur");
+  const fiche = await page.$eval(".mandats", (f) => f.textContent);
+  verifier(fiche.includes("Lionel Jospin") && fiche.includes("Olivier Faure"), "liste des dirigeants incomplète");
+});
+
 await essai("recherche « lfi » puis Entrée", async () => {
   await page.type("input[type=search]", "lfi");
   await page.waitForSelector(".suggestions li");

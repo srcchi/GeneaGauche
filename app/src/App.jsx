@@ -325,7 +325,7 @@ function Internationale({ index, donnees, id, aller }) {
       <section className="frise">
         <h1 className="titre-vue">{inter.nom}</h1>
         {idx.orgs.has(id) ? (
-          <Frise index={idx} id={id} secondaires aller={choisir} couleurs="courant"
+          <Frise index={idx} id={id} secondaires aller={choisir} couleurs="courant" dirigeants
             resume="Les Internationales dont elle est issue et celles qui en sont issues." />
         ) : (
           <p className="resume">Pas de date de fondation dans les sources : pas de frise.</p>
@@ -344,7 +344,8 @@ function Internationale({ index, donnees, id, aller }) {
               <button className="lien-org" onClick={() => choisir(l.b === id ? l.a : l.b)}>
                 {nomDe(l.b === id ? l.a : l.b)}
               </button>{" "}
-              ({l.rel}{l.t ? `, ${Math.floor(l.t)}` : ""}){l.citation && <> : <q>{l.citation}</q></>}{" "}
+              ({l.rel}{l.t ? `, ${Math.floor(l.t)}` : ""}){l.dirigeants?.length > 0 &&
+                <>, menée par {l.dirigeants.join(", ")} (d'après l'arbre de WikiRouge)</>}{l.citation && <> : <q>{l.citation}</q></>}{" "}
               {l.url ? <a href={l.url} target="_blank" rel="noopener">{l.source}</a> : <span>{l.source}</span>}
             </li>
           ))}
@@ -538,7 +539,7 @@ function Comparaison({ index, donnees, a, b, aller }) {
         )}
         {c && (
           <>
-            <Frise index={index} id={a} genFixe={c} choisies={choisies} communs={communs} aller={aller}
+            <Frise index={index} id={a} genFixe={c} choisies={choisies} communs={communs} aller={aller} dirigeants
               resume={`${c.ids.size} organisations sur les chemins entre ${oa.sigle}, ${ob.sigle} et leur${pluriel} ancêtre${pluriel} commun${pluriel} (cerclé${pluriel} de rouge).`} />
             <Legende styles={index.styles} />
           </>
@@ -639,7 +640,8 @@ const REPETER = 520; // sur une barre longue, le sigle revient tous les REPETER 
 const AXE = 28; // hauteur de l'axe des années, collé en haut
 
 export function Frise({ index, id, secondaires, profondeur = Infinity, pxParAn = null, aller, mesure = mesurer,
-  largeurVue = null, genFixe = null, choisies = null, communs = null, resume = null, couleurs = "famille" }) {
+  largeurVue = null, genFixe = null, choisies = null, communs = null, resume = null, couleurs = "famille",
+  dirigeants = false }) {
   const genCalculee = useMemo(() => genealogie(index, id, { secondaires, profondeur }), [index, id, secondaires, profondeur]);
   const gen = genFixe || genCalculee;
   const conteneur = useRef(null);
@@ -745,7 +747,13 @@ export function Frise({ index, id, secondaires, profondeur = Infinity, pxParAn =
               }
               return (
                 <g key={o.id} className={`barre${(choisies ? choisies.has(o.id) : o.id === id) ? " choisie" : ""}${communs?.has(o.id) ? " commune" : ""}${estompe ? " estompe" : ""}`}
-                  onClick={() => aller(o.id)} onMouseMove={(e) => montrer(e, { type: "barre", o, dates: b.dates })}
+                  onClick={() => aller(o.id)}
+                  onMouseMove={(e) => {
+                    // curseur : l'année sous la souris (X est linéaire : MARGE_G + (t - tMin) * échelle)
+                    const xSvg = e.clientX - e.currentTarget.ownerSVGElement.getBoundingClientRect().left;
+                    const an = Math.floor(m.graduations[0].an + (xSvg - m.graduations[0].x) / echelle);
+                    montrer(e, { type: "barre", o, dates: b.dates, an, xSvg, yc: b.yc });
+                  }}
                   tabIndex={0} role="button" aria-label={`${o.nom}, ${b.dates}`}
                   onKeyDown={(e) => e.key === "Enter" && aller(o.id)}>
                   {o.actif && (
@@ -778,6 +786,17 @@ export function Frise({ index, id, secondaires, profondeur = Infinity, pxParAn =
                 </g>
               );
             })}
+            {/* qui mène la scission, au départ du lien (comme l'arbre de WikiRouge), par-dessus les barres */}
+            {survol?.type === "barre" && survol.o.mandats?.length > 0 && (
+              <line x1={survol.xSvg} x2={survol.xSvg} y1={survol.yc - BARRE_H / 2 - 4} y2={survol.yc + BARRE_H / 2 + 4}
+                className="curseur-date" />
+            )}
+            {dirigeants && placerDirigeants(m).map(({ t, x, y, texte }, i) => (
+              <text key={i} x={x} y={y}
+                className={`etiquette-dirigeants${proches && !(proches.has(t.l.a) && proches.has(t.l.b)) ? " estompe" : ""}`}>
+                {texte}
+              </text>
+            ))}
           </svg>
         </div>
         {survol && <Survol survol={survol} index={index} />}
@@ -805,6 +824,40 @@ function LegendeCourants({ boites }) {
   );
 }
 
+// « Jean-Luc Mélenchon » -> « Mélenchon », « François de Rugy » -> « de Rugy » ; trois noms au plus
+export function nomsCourts(noms) {
+  const courts = noms.map((n) => (n.includes(" ") ? n.slice(n.indexOf(" ") + 1) : n));
+  return courts.length > 3 ? `${courts.slice(0, 3).join(", ")}…` : courts.join(", ");
+}
+
+// Étiquettes des scissions et refondations : au milieu du premier segment du lien ; une étiquette qui
+// chevaucherait une barre ou une autre étiquette est omise (les noms restent dans le survol du lien)
+function placerDirigeants(m) {
+  // une barre courte a son sigle au-dessus, plus large qu'elle
+  const pris = m.boites.map((b) => [b.x0, b.yc - BARRE_H / 2 - 16,
+    Math.max(b.x1, b.dedans ? 0 : b.x0 + mesurer(b.o.sigle)), b.yc + BARRE_H / 2]);
+  const libre = (r) => r[0] >= 0 && r[2] <= m.largeur && !pris.some((p) => r[0] < p[2] && p[0] < r[2] && r[1] < p[3] && p[1] < r[3]);
+  const places = [];
+  for (const t of m.traits) {
+    if (t.continuation || !t.l.dirigeants?.length || !["scission", "refondation"].includes(t.l.rel)) continue;
+    const texte = nomsCourts(t.l.dirigeants);
+    const w = mesurer(texte, 11, false);
+    // chaque segment du lien, à droite puis à gauche : la première place libre
+    for (let i = 0; i < Math.max(1, t.pts.length - 1); i++) {
+      const [x0, y0] = t.pts[i], [x1, y1] = t.pts[i + 1] || t.pts[i];
+      const y = (y0 + y1) / 2 + 4;
+      const x = [(x0 + x1) / 2 + 5, (x0 + x1) / 2 - 5 - w].find((x) => libre([x - 2, y - 11, x + w + 2, y + 3]));
+      if (x !== undefined) { pris.push([x - 2, y - 11, x + w + 2, y + 3]); places.push({ t, x, y, texte }); break; }
+    }
+  }
+  return places;
+}
+
+// Mandats en cours une année donnée ; l'année d'une passation, c'est le successeur qui compte
+export function enFonction(mandats, an) {
+  return mandats.filter((m) => m.debut <= an && (m.fin == null || an < m.fin || (m.debut === m.fin && an === m.debut)));
+}
+
 // Fiche de survol : une organisation (nom, dates) ou un lien (relation, date, citation, source)
 function Survol({ survol, index }) {
   const gauche = survol.x + 300 > survol.w ? survol.x - 300 : survol.x + 16;
@@ -818,6 +871,16 @@ function Survol({ survol, index }) {
         {!o.dans_arbre && <span className="survol-note">hors de l'arbre complet</span>}
         {o.famille_indeterminee && <span className="survol-note">famille non déterminée</span>}
         {o.courant && <span className="survol-dates">courant : {o.courant}</span>}
+        {o.mandats?.length > 0 && (() => {
+          const en = enFonction(o.mandats, survol.an);
+          return (
+            <span className="survol-dirigeants">
+              <strong>En {survol.an}</strong> : {en.length
+                ? en.map((m) => `${m.nom} (${m.role})`).join(", ")
+                : "dirigeant non documenté"}
+            </span>
+          );
+        })()}
         <span className="survol-aide">Clic : sa généalogie et sa fiche</span>
       </div>
     );
@@ -827,6 +890,7 @@ function Survol({ survol, index }) {
     <div className="survol" style={pos}>
       <strong>{survol.nom}</strong>
       <span>{index.orgs.get(l.a).sigle} → {index.orgs.get(l.b).sigle}{l.t ? `, ${Math.floor(l.t)}` : ""}</span>
+      {l.dirigeants?.length > 0 && <span className="survol-dates">menée par {l.dirigeants.join(", ")}</span>}
       {l.citation && <q>{l.citation}</q>}
       {l.source && <span className="survol-source">{l.source}</span>}
     </div>
@@ -902,6 +966,19 @@ export function Fiche({ o, index, donnees, aller }) {
       {o.phrases.map((p, i) => (
         <Phrase key={i} texte={p} index={index} donnees={donnees} aller={aller} />
       ))}
+      {o.mandats?.length > 0 && (
+        <>
+          <h2>Dirigeants</h2>
+          <ul className="mandats">
+            {o.mandats.map((m, i) => (
+              <li key={i}>
+                {m.debut}–{m.fin ?? ""} : {m.nom}, {m.role}{" "}
+                <a href={m.url} target="_blank" rel="noopener" className="survol-source">{m.source}</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {o.sources.length > 0 && (
         <>
           <h2>Sources</h2>

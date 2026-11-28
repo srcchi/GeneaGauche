@@ -194,12 +194,13 @@ def main():
             for v in (x["etiquette"], re.sub(r" \(\d{4}\)$", "", x["etiquette"])):
                 sigles_fr.setdefault(norm(v), []).append(x["id"])
 
-    lignes = []
+    lignes, origine = [], {}
     for q in sorted(inter, key=lambda q: t.find(f"\n    {q} ")):
         n = noeuds[q]
         sigle = n["label"]
         nom, ligne_glossaire = glossaire.get(sigle, ("", ""))
         parent, annees, noms, chemin, courant = remonter(q)
+        origine[q] = (parent, annees, noms, chemin)
         annee = re.findall(r"\d{4}", n["annee"]) or annees
         secs = sections(q)
         francaises = [f"{p} ({' | '.join(dict.fromkeys(sigles_fr[norm(p)]))})" for s in secs for p in s["parties"]
@@ -274,6 +275,21 @@ def main():
         w.writerows(courants)
     print(f"courants : {sum(c[1] == 'internationale' for c in courants)} Internationales, "
           f"{sum(c[1] == 'organisation' for c in courants)} organisations -> data/sortie/wikirouge_courants.csv")
+
+    # Dirigeants écrits sur les flèches entre Internationales (« Lambert » en 1972, « Grant, Woods » en 1992) :
+    # pour les paires dont les deux bouts sont dans nos données. Affichage seulement, attribué à WikiRouge.
+    deja_de = {l[0]: l[9] for l in lignes if l[9]}
+    with open(os.path.join(SORTIE, "wikirouge_dirigeants.csv"), "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["parente", "fille", "annee", "dirigeants", "citation"])
+        n_dir = 0
+        for q, (parent, annees, noms, chemin) in origine.items():
+            noms = [x.strip() for x in noms if x.strip() and not re.fullmatch(r"\W*|Réunification|FB", x.strip())]
+            if parent in deja_de and q in deja_de and noms and deja_de[parent] != deja_de[q]:
+                w.writerow([deja_de[parent], deja_de[q], annees[0] if annees else "", ", ".join(dict.fromkeys(noms)),
+                            " ; ".join(chemin[:2])[:600]])
+                n_dir += 1
+    print(f"dirigeants : {n_dir} filiations entre Internationales -> data/sortie/wikirouge_dirigeants.csv")
 
     absentes = [l for l in lignes if not l[9]]
     print(f"{len(lignes)} Internationales sur le dessin : {len(lignes) - len(absentes)} déjà dans nos données, "
