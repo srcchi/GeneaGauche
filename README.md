@@ -30,7 +30,7 @@ sous CC0.
 |---|---|
 | [`arbres/`](arbres/) | tous les arbres : complet, par famille, version interactive, vue des Internationales |
 | [`data/`](data/) | données : brutes (racine), `manuel/` (à remplir à la main), `sortie/` (tables produites), `ancien/` |
-| [`scripts/`](scripts/) | la chaîne de traitement (Python) ; `scripts/ancien/` : l'ancienne version Graphviz |
+| [`scripts/`](scripts/) | la chaîne de traitement (Python) |
 
 ## Chaîne de traitement
 
@@ -101,12 +101,14 @@ les frises : l'entrisme a son propre scénario (`app/#entrisme`), vers quels par
 des lignes validées de `data/manuel/entrisme.csv` (colonnes `annee`, `fin`, `nature` : entrisme ou soutien). Scénario « Internationale » (`app/#internationale/Q…`) : la frise des Internationales (filiations citées
 de `internationales.csv` et `internationales_filles.csv`) et les sections françaises de celle choisie.
 
-Node.js (portable, `%LOCALAPPDATA%\Programs
-odejs`) : `cd app`, `npm install` une fois, puis `npm run dev`
+Node.js (portable, `%LOCALAPPDATA%\Programs\nodejs`) : `cd app`, `npm install` une fois, puis `npm run dev`
 (serveur local), `npm test` (généalogie et mise en page, sur les vraies données) ou `npm run build`.
 `npm run test:clics` (après `npm run build`) : tests de clics dans Chrome, piloté par puppeteer-core (aucun
 navigateur téléchargé ; variable `CHROME` pour un autre chemin) : application, arbre interactif et page d'accueil. En ligne,
 le workflow Pages construit l'application et la publie sous `https://srcchi.github.io/GeneaGauche/app/`.
+Code de l'application (`app/src/`) : `App.jsx` (adresses et routage), un fichier par vue (`Accueil.jsx`, `Frise.jsx`,
+`Fiche.jsx`, `Comparaison.jsx`, `Internationales.jsx`, `Entrisme.jsx`, `Recherche.jsx`), `communs.js` et `genealogie.js`
+(généalogie et mises en page, testées par `npm test`) ; `tests/navigateur.mjs` lance Chrome pour les clics et les captures.
 
 ### Fichiers à remplir à la main (`data/manuel/`, jamais écrasés)
 
@@ -133,20 +135,11 @@ du temps, avec une cause probable : c'est la liste des corrections à faire.
 **`data/manuel/sigles.csv`** : sigle et nom court affichés sur chaque barre. À compléter à la main ;
 `nettoyage.py` y ajoute les nouvelles organisations sans jamais modifier les lignes existantes.
 
-### Ancienne version (Graphviz)
+### Vider les caches
 
-Rangée à part : `scripts/ancien/arbre_orgs.py` et ses fichiers (`data/ancien/`), plus maintenue. `scripts/fusion.py` reste dans la chaîne : `nettoyage.py` s'en sert.
-
-### Options de l'ancienne version
-
-- `infobox.py --refresh`, `fusion.py --refresh` : vident les caches et retéléchargent tout.
-- `arbre_orgs.py --tout` : toutes les organisations, même disparues sans descendance actuelle.
-  Par défaut, l'arbre part des organisations françaises encore existantes et remonte leurs ancêtres.
-- `arbre_orgs.py --sans-internationales` : masque les Internationales.
-- `arbre_orgs.py --depuis 1900` : seulement les organisations fondées après cette année.
-- `arbre_orgs.py --min-taille 20000` : seulement les « grandes » organisations, celles dont l'article
-  Wikipédia fait au moins ce nombre de caractères (plus celles ajoutées dans les corrections).
-  Une lignée qui passe par des petites organisations est résumée par un lien gris en tirets.
+- `infobox.py --refresh`, `fusion.py --refresh` : vident leurs caches et retéléchargent tout.
+  `scripts/fusion.py` reste dans la chaîne : `nettoyage.py` s'en sert. (L'ancienne version Graphviz,
+  `scripts/ancien/arbre_orgs.py`, a été retirée ; elle reste dans l'historique git.)
 
 ## Caches
 

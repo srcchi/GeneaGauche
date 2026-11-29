@@ -1,23 +1,9 @@
 // Tests de clics dans un vrai navigateur (Chrome installé, piloté par puppeteer-core) :
 // l'application construite (app/dist), l'arbre interactif (arbres/arbre.html) et la page d'accueil.
 // Lancer : npm run build puis npm run test:clics (variable CHROME pour un autre chemin de Chrome).
-import puppeteer from "puppeteer-core";
-import { preview } from "vite";
-import { existsSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-
-const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const RACINE = path.resolve(APP, "..");
-const CHROME = [
-  process.env.CHROME,
-  "C:/Program Files/Google/Chrome/Application/chrome.exe",
-  "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
-  "/usr/bin/google-chrome",
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-].find((p) => p && existsSync(p));
-if (!CHROME) throw new Error("Chrome introuvable : donner son chemin dans la variable CHROME");
-if (!existsSync(path.join(APP, "dist", "index.html"))) throw new Error("Lancer d'abord npm run build");
+import { pathToFileURL } from "node:url";
+import { RACINE, ouvrir } from "./navigateur.mjs";
 
 const resultats = [];
 async function essai(nom, f) {
@@ -32,9 +18,7 @@ function verifier(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-const serveur = await preview({ root: APP, logLevel: "silent", preview: { port: 4174, strictPort: true } });
-const base = serveur.resolvedUrls.local[0];
-const navigateur = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--no-first-run"] });
+const { navigateur, base, fermer } = await ouvrir({ port: 4174 });
 const page = await navigateur.newPage();
 await page.setViewport({ width: 1400, height: 900 });
 const erreursJs = [];
@@ -329,8 +313,7 @@ await essai("aucune erreur JavaScript", async () => {
   verifier(erreursJs.length === 0, erreursJs.join(" ; "));
 });
 
-await navigateur.close();
-await serveur.close();
+await fermer();
 for (const [ok, nom] of resultats) console.log(`${ok ? "OK    " : "ÉCHEC "} ${nom}`);
 const echecs = resultats.filter(([ok]) => !ok).length;
 console.log(echecs ? `${echecs} échec(s) sur ${resultats.length}` : `Les ${resultats.length} tests de clics passent.`);

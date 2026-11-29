@@ -1,27 +1,18 @@
 // Capture d'écran pour contrôler un affichage (Chrome installé, puppeteer-core).
 //   node tests/capture.mjs app <Qid|accueil|comparer/Qa/Qb> <sortie.png>    l'application (app/dist, npm run build)
 //   node tests/capture.mjs arbre <Qid> <sortie.png>  l'arbre interactif, zoomé et centré sur une organisation
-import puppeteer from "puppeteer-core";
-import { preview } from "vite";
-import { existsSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
+import { RACINE, ouvrir } from "./navigateur.mjs";
 
-const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const RACINE = path.resolve(APP, "..");
 const [, , vue, q, sortie] = process.argv;
-const CHROME = [process.env.CHROME, "C:/Program Files/Google/Chrome/Application/chrome.exe",
-  "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe", "/usr/bin/google-chrome"].find((p) => p && existsSync(p));
-
-const navigateur = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--no-first-run"] });
+const { navigateur, base, fermer } = await ouvrir({ port: 4175, app: vue === "app" });
 const page = await navigateur.newPage();
 const [vl, vh] = (process.env.VUE || "1400x900").split("x").map(Number);  // VUE="3200x2400" : grande fenêtre
 await page.setViewport({ width: vl, height: vh, deviceScaleFactor: process.env.VUE ? 1 : 1.5 });
-let serveur;
 if (vue === "app") {
-  serveur = await preview({ root: APP, logLevel: "silent", preview: { port: 4175, strictPort: true } });
   // q : un identifiant, « accueil », ou « comparer/Q…/Q… »
-  await page.goto(`${serveur.resolvedUrls.local[0]}#${q === "accueil" ? "" : q}`, { waitUntil: "networkidle0" });
+  await page.goto(`${base}#${q === "accueil" ? "" : q}`, { waitUntil: "networkidle0" });
   await page.waitForSelector(".fiche h1, .accueil h2");
   // DEFILER="900" : fait défiler la frise de 900 px vers le bas (scénarios hauts, comme l'arbre des Internationales)
   if (process.env.DEFILER) await page.$eval(".defilement", (d, px) => { d.scrollTop = Number(px); }, process.env.DEFILER);
@@ -52,6 +43,5 @@ if (vue === "app") {
   if (!zone) throw new Error(`barre ${q} introuvable`);
   await page.screenshot({ path: sortie, clip: zone });
 }
-await navigateur.close();
-if (serveur) await serveur.close();
+await fermer();
 console.log(sortie);

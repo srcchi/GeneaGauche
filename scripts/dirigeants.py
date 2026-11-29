@@ -68,15 +68,15 @@ def wikidata(ids):
     # Les listes complètes sont plutôt sur les personnes : fonction occupée (P39) = un poste dont
     # « organisation dirigée » (P2389) est l'organisation (« Premier secrétaire du Parti socialiste »)
     if "_postes" not in cache:
-        import medias
+        import porte
         valeurs = " ".join(f"wd:{q}" for q in ids if q.startswith("Q"))
-        d = medias.sparql("SELECT ?org ?poste ?posteLabel ?p ?debut ?fin WHERE { VALUES ?org { %s } "
+        d = porte.sparql("SELECT ?org ?poste ?posteLabel ?p ?debut ?fin WHERE { VALUES ?org { %s } "
                           "?poste wdt:P2389 ?org . ?p p:P39 ?st . ?st ps:P39 ?poste . "
                           "OPTIONAL { ?st pq:P580 ?debut } OPTIONAL { ?st pq:P582 ?fin } "
                           "SERVICE wikibase:label { bd:serviceParam wikibase:language \"fr,en\". } }" % valeurs)
         cache["_postes"] = [[b["org"]["value"].rsplit("/", 1)[1], b["posteLabel"]["value"],
                              b["p"]["value"].rsplit("/", 1)[1], b.get("debut", {}).get("value", "")[:4],
-                             b.get("fin", {}).get("value", "")[:4]] for b in d]   # medias.sparql rend les « bindings »
+                             b.get("fin", {}).get("value", "")[:4]] for b in d]   # porte.sparql rend les « bindings »
         with open(CACHE, "w", encoding="utf-8") as f:
             json.dump(cache, f, ensure_ascii=False)
     lab = cache.setdefault("_labels", {})
@@ -179,10 +179,11 @@ def main():
     if os.path.exists(chemin_d):
         with open(chemin_d, encoding="utf-8") as f:
             for r in csv.DictReader(f):
-                deja_d.add((r["id"], r["page"], r["debut"]))
+                # le texte cité, pas la date : corriger une année à la main ne doit pas faire revenir la ligne
+                deja_d.add((r["id"], r["page"], r["citation"]))
                 if r["decision"].strip().lower() == "oui":
                     valides_d.append(r)
-    nouveaux_d = [c for c in cands if (c[0], c[4], c[5]) not in deja_d]
+    nouveaux_d = [c for c in cands if (c[0], c[4], c[8]) not in deja_d]
     neuf = not os.path.exists(chemin_d)
     with open(chemin_d, "a", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")

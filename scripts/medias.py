@@ -37,8 +37,6 @@ RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SORTIE = os.path.join(RACINE, "data", "sortie")
 MANUEL = os.path.join(RACINE, "data", "manuel")
 CACHE = os.path.join(SORTIE, "cache_medias.json")
-UA = {"User-Agent": "GeneaGauche/0.3 (https://github.com/srcchi/GeneaGauche) python-requests",
-      "Accept": "application/sparql-results+json"}
 
 PROP_VERS_MEDIA = {"P2813": "organe", "P1830": "propriété"}           # organisation -> média
 PROP_VERS_ORG = {"P123": "éditeur", "P127": "propriété", "P749": "organisation mère", "P361": "partie de",
@@ -92,19 +90,7 @@ def sauver(cache):
             time.sleep(0.5 * (essai + 1))
 
 
-def sparql(requete):
-    import requests
-    for essai in range(6):
-        r = requests.post("https://query.wikidata.org/sparql", data={"query": requete, "format": "json"},
-                          headers=UA, timeout=180)
-        if r.status_code == 429 or r.status_code >= 500:
-            attente = int(r.headers.get("Retry-After", 0) or 0) or 10 * (essai + 1)
-            print(f"  Wikidata {r.status_code}, nouvel essai dans {attente} s")
-            time.sleep(attente)
-            continue
-        r.raise_for_status()
-        return r.json()["results"]["bindings"]
-    raise SystemExit("Wikidata ne répond pas")
+from porte import sparql  # noqa: E402  la boucle commune (429, 5xx, délai dépassé, Retry-After)
 
 
 def q_de(uri):

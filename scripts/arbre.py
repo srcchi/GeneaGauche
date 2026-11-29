@@ -19,17 +19,10 @@ Usage : python arbre.py
 import csv
 import os
 import re
-import time
 
-import requests
 
 import porte
 
-ENDPOINT = "https://query.wikidata.org/sparql"
-HEADERS = {
-    "User-Agent": "arbre-gauche-fr/0.2 (https://github.com/srcchi/GeneaGauche) python-requests",
-    "Accept": "application/sparql-results+json",
-}
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # racine du dépôt
 DATA = os.path.join(RACINE, "data")
 PROFONDEUR = 3      # générations d'ancêtres remontées au-delà des organisations de départ
@@ -127,19 +120,7 @@ COURANTS = {
 }
 
 
-def sparql(query):
-    for essai in range(5):
-        r = requests.post(ENDPOINT, data={"query": query, "format": "json"},
-                          headers=HEADERS, timeout=180)
-        if r.status_code in (429, 500, 502, 503, 504):
-            attente = min(int(r.headers.get("Retry-After", 10 * (essai + 1)) or 10), 60)
-            print(f"  {r.status_code}, pause de {attente}s...")
-            time.sleep(attente)
-            continue
-        r.raise_for_status()
-        time.sleep(1)    # politesse envers le service
-        return r.json()["results"]["bindings"]
-    raise RuntimeError("Wikidata ne répond pas, réessaie plus tard.")
+sparql = porte.sparql      # la boucle commune (429, 5xx, délai dépassé, Retry-After)
 
 
 def qid(uri):

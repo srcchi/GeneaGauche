@@ -21,17 +21,11 @@ import json
 import os
 import re
 import sys
-import time
 
-import requests
+import porte
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # racine du dépôt
 DATA = os.path.join(RACINE, "data")
-ENDPOINT = "https://query.wikidata.org/sparql"
-HEADERS = {
-    "User-Agent": "arbre-gauche-fr/0.1 (https://github.com/srcchi/GeneaGauche) python-requests",
-    "Accept": "application/sparql-results+json",
-}
 CACHE = os.path.join(DATA, "cache_wikidata_orgs.json")
 HUMAIN = "Q5"
 # Types Wikidata d'organisations politiques : si l'un d'eux est présent, l'organisation est gardée
@@ -134,19 +128,10 @@ def wikidata(qids):
     for i in range(0, len(manquants), 100):
         lot = manquants[i:i + 100]
         print(f"  Wikidata {i + len(lot)}/{len(manquants)}")
-        for essai in range(4):
-            r = requests.post(ENDPOINT, headers=HEADERS, timeout=120, data={
-                "query": QUERY % " ".join(f"wd:{q}" for q in lot), "format": "json"})
-            if r.status_code in (429, 500, 502, 503, 504):
-                attente = min(int(r.headers.get("Retry-After", 10 * (essai + 1))), 60)
-                print(f"  {r.status_code}, pause de {attente}s...")
-                time.sleep(attente)
-                continue
-            break
-        r.raise_for_status()
+        reponses = porte.sparql(QUERY % " ".join(f"wd:{q}" for q in lot))
         for q in lot:
             cache[q] = {}
-        for row in r.json()["results"]["bindings"]:
+        for row in reponses:
             v = lambda k: row.get(k, {}).get("value", "")
             q = v("item").rsplit("/", 1)[-1]
             cache[q] = {
@@ -157,9 +142,8 @@ def wikidata(qids):
                 "debut": annee(v("debut")),
                 "fin": annee(v("fin")),
             }
-        time.sleep(1)
-    with open(CACHE, "w", encoding="utf-8") as f:
-        json.dump(cache, f, ensure_ascii=False)
+        with open(CACHE, "w", encoding="utf-8") as f:     # après chaque lot
+            json.dump(cache, f, ensure_ascii=False)
     return cache
 
 

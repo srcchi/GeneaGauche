@@ -79,10 +79,12 @@ def _lire(chemin):
     return {}
 
 
-def _sparql(requete):
+def sparql(requete):
+    """Requête SPARQL sur Wikidata, la seule boucle du dépôt (arbre, fusion, médias, nettoyage, dirigeants) :
+    attend et réessaie sur 429, 5xx et délai dépassé, lit Retry-After (nombre de secondes, sinon délai fixe)."""
     for essai in range(6):
         try:
-            r = requests.post(ENDPOINT, data={"query": requete, "format": "json"}, headers=HEADERS, timeout=90)
+            r = requests.post(ENDPOINT, data={"query": requete, "format": "json"}, headers=HEADERS, timeout=180)
         except requests.exceptions.Timeout:
             print(f"  délai dépassé, pause de {20 * (essai + 1)}s...")
             time.sleep(20 * (essai + 1))
@@ -119,7 +121,7 @@ def classes(qids, refresh=False):
         print(f"  porte politique : types de {i + len(lot)}/{len(sans)} entités")
         for q in lot:
             cache["p31"][q] = []
-        for row in _sparql(REQUETE_P31 % " ".join(f"wd:{q}" for q in lot)):
+        for row in sparql(REQUETE_P31 % " ".join(f"wd:{q}" for q in lot)):
             cache["p31"][row["x"]["value"].rsplit("/", 1)[-1]].append(row["t"]["value"].rsplit("/", 1)[-1])
     tous = sorted({t for q in qids for t in (types_de(q) or [])} - set(cache["types"]))
     for i in range(0, len(tous), 50):
@@ -127,7 +129,7 @@ def classes(qids, refresh=False):
         print(f"  porte politique : sur-classes de {i + len(lot)}/{len(tous)} types")
         for t in lot:
             cache["types"][t] = []
-        for row in _sparql(REQUETE_TYPES % (" ".join(f"wd:{t}" for t in lot), " ".join(f"wd:{c}" for c in CLASSES))):
+        for row in sparql(REQUETE_TYPES % (" ".join(f"wd:{t}" for t in lot), " ".join(f"wd:{c}" for c in CLASSES))):
             t, c = row["t"]["value"].rsplit("/", 1)[-1], row["cls"]["value"].rsplit("/", 1)[-1]
             if c not in cache["types"][t]:
                 cache["types"][t].append(c)

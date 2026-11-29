@@ -101,17 +101,8 @@ def wikidata_fiches(qids):
 
     def charger(ids, props):
         for i in range(0, len(ids), 50):
-            params = dict(action="wbgetentities", ids="|".join(ids[i:i + 50]), props=props, format="json",
-                          languages="fr|mul|en")
-            for essai in range(6):
-                r = requests.get(WIKIDATA, params=params, headers=HEADERS, timeout=60)
-                if r.status_code == 429:
-                    time.sleep(min(int(r.headers.get("Retry-After", 5) or 5), 60))
-                    continue
-                r.raise_for_status()
-                time.sleep(0.5)
-                yield from r.json().get("entities", {}).items()
-                break
+            yield from api(WIKIDATA, action="wbgetentities", ids="|".join(ids[i:i + 50]), props=props,
+                           languages="fr|mul|en").get("entities", {}).items()
     manque = sorted(q for q in qids if q not in cache)
     for q, e in charger(manque, "claims"):
         cache[q] = {}
@@ -151,11 +142,13 @@ EXCLUS = re.compile(
 )
 
 
-def api(**params):
-    params.update(action="query", format="json", formatversion=2)
+def api(url=API, **params):
+    """API MediaWiki (Wikipédia, ou Wikidata avec url=WIKIDATA) ; nouvel essai sur 429, 5xx et délai dépassé."""
+    params.setdefault("action", "query")
+    params.update(format="json", formatversion=2)
     for essai in range(6):
         try:
-            r = requests.get(API, params=params, headers=HEADERS, timeout=60)
+            r = requests.get(url, params=params, headers=HEADERS, timeout=60)
         except requests.exceptions.Timeout:
             print(f"  délai dépassé, pause de {10 * (essai + 1)}s...")
             time.sleep(10 * (essai + 1))

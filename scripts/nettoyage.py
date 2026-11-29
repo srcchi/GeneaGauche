@@ -312,8 +312,8 @@ def libelles_types(ids):
         print(f"  libellés des types Wikidata {k + len(lot)}/{len(manquants)}")
         q = ("SELECT ?t ?l WHERE { VALUES ?t { %s } OPTIONAL { ?t rdfs:label ?l . "
              "FILTER(LANG(?l) = 'fr') } }" % " ".join(f"wd:{i}" for i in lot))
-        # porte._sparql attend et réessaie (429, 5xx, délai dépassé, Retry-After) : un refus ne plante plus
-        reponses = porte._sparql(q)
+        # porte.sparql attend et réessaie (429, 5xx, délai dépassé, Retry-After) : un refus ne plante plus
+        reponses = porte.sparql(q)
         for i in lot:
             cache.setdefault(i, "")
         for b in reponses:
