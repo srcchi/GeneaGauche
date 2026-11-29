@@ -487,6 +487,53 @@ def verifier_donnees(cpt, err):
     for r in lire("incontournables.csv", MANUEL):
         if r["id"] not in affiches and r["nom"] not in expliques:
             faute("incontournables inexpliqués", r["nom"])
+    # Groupes parlementaires : hors du sujet (décision de l'utilisateur, 29 novembre 2026). Une règle de
+    # nettoyage placée avant le test du type les avait déjà laissés passer (le groupe socialiste).
+    types_org = lire_json(os.path.join(RACINE, "data", "cache_wikidata_orgs.json"))
+    libelle = lire_json(os.path.join(SORTIE, "cache_types.json"))
+    rx_groupe = re.compile(r"groupe parlementaire|groupe politique", re.I)
+    for r in lire("organisations.csv") + [dict(id=x["id"], label=x["name"]) for x in lire("internationales.csv")]:
+        l_ = next((libelle.get(t, "") for t in types_org.get(r["id"], {}).get("types", [])
+                   if rx_groupe.search(libelle.get(t, ""))), None)
+        if l_:
+            faute("groupes parlementaires", f"{r['label']} ({r['id']}) : type Wikidata « {l_} »")
+
+
+def lire_json(chemin):
+    import json
+    if not os.path.exists(chemin):
+        return {}
+    with open(chemin, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def changements_depuis_le_commit():
+    """Ce qui change dans l'arbre complet par rapport au dernier commit : organisations dessinées qui entrent
+    ou sortent, liens ajoutés, retirés ou de type changé. Signalé, pas bloquant (un changement voulu doit
+    pouvoir être commité), mais plus jamais invisible : ajouter des textes au cache de preuves avait changé
+    PRRRS -> PRG en « renommage » sans qu'aucune vérification le dise."""
+    import io
+    import subprocess
+
+    def au_commit(nom):
+        r = subprocess.run(["git", "show", f"HEAD:data/sortie/{nom}"], cwd=RACINE, capture_output=True)
+        return list(csv.DictReader(io.StringIO(r.stdout.decode("utf-8")))) if r.returncode == 0 else None
+    avant_o, avant_l = au_commit("organisations.csv"), au_commit("liens.csv")
+    if avant_o is None or avant_l is None:
+        return ["(pas de version commitée à comparer)"]
+    nom = {r["id"]: r["label"] for r in avant_o + lire("organisations.csv")}
+    garde = lambda rows: {r["id"] for r in rows if r.get("garde") == "oui"}
+    ga, gb = garde(avant_o), garde(lire("organisations.csv"))
+    rel = lambda rows: {(r["source"], r["cible"]): r["relation"] for r in rows
+                        if r["source"] in gb | ga and r["cible"] in gb | ga}
+    la, lb = rel(avant_l), rel(lire("liens.csv"))
+    lignes = [f"sort de l'arbre : {nom.get(q, q)}" for q in sorted(ga - gb)]
+    lignes += [f"entre dans l'arbre : {nom.get(q, q)}" for q in sorted(gb - ga)]
+    for k in sorted(set(la) | set(lb)):
+        if la.get(k) != lb.get(k):
+            lignes.append(f"lien {nom.get(k[0], k[0])} -> {nom.get(k[1], k[1])} : "
+                          f"{la.get(k, 'absent')} -> {lb.get(k, 'absent')}")
+    return lignes
 
 
 COMPTEURS = ["liens flottants", "barres sans lien", "barres non datées", "étiquettes en double", "croisements",
@@ -496,7 +543,7 @@ COMPTEURS = ["liens flottants", "barres sans lien", "barres non datées", "étiq
              "textes < 11 px", "légende",
              # Addendum 5, G
              "barres sans nom", "composantes en trait", "clé sans citation", "Internationales en double",
-             "texte sur hachures", "sans généalogie hors voie", "centre affiché"]
+             "texte sur hachures", "sans généalogie hors voie", "centre affiché", "groupes parlementaires"]
 
 
 def main():
@@ -514,6 +561,11 @@ def main():
         print("   ", e)
     if len(err) > 40:
         print(f"    ... et {len(err) - 40} autres")
+    changements = changements_depuis_le_commit()
+    print(f"\nChangements de l'arbre depuis le dernier commit : {len(changements) or 'aucun'}"
+          + (" (à confirmer avant de committer)" if changements else ""))
+    for c in changements[:40]:
+        print("   ", c)
     if total:
         print(f"\nÉCHEC : {total} problème(s).")
         sys.exit(1)

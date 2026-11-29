@@ -154,20 +154,26 @@ EXCLUS = re.compile(
 def api(**params):
     params.update(action="query", format="json", formatversion=2)
     for essai in range(6):
-        r = requests.get(API, params=params, headers=HEADERS, timeout=60)
-        if r.status_code == 429:
+        try:
+            r = requests.get(API, params=params, headers=HEADERS, timeout=60)
+        except requests.exceptions.Timeout:
+            print(f"  délai dépassé, pause de {10 * (essai + 1)}s...")
+            time.sleep(10 * (essai + 1))
+            continue
+        # 429 (trop de requêtes) et erreurs passagères du serveur (5xx) : on attend et on réessaie
+        if r.status_code in (429, 500, 502, 503, 504):
             try:
                 attente = int(r.headers.get("Retry-After", 5 * (essai + 1)))
             except ValueError:
                 attente = 5 * (essai + 1)
             attente = min(attente, 60)
-            print(f"  429 (trop de requêtes), pause de {attente}s...")
+            print(f"  {r.status_code}, pause de {attente}s...")
             time.sleep(attente)
             continue
         r.raise_for_status()
         time.sleep(0.5)  # politesse envers l'API
         return r.json()
-    raise RuntimeError("Trop de réponses 429 consécutives, réessaie plus tard.")
+    raise RuntimeError("Wikipédia : trop d'erreurs consécutives, réessaie plus tard.")
 
 
 def normaliser(nom):
@@ -259,8 +265,9 @@ def charger_wikitext(titres, chemin=os.path.join(DATA, "cache_wikitext.json")):
                 texte = p["revisions"][0]["slots"]["main"]["content"]
             qid = p.get("pageprops", {}).get("wikibase_item")
             cache[p["title"]] = {"text": texte, "qid": qid}
-    with open(chemin, "w", encoding="utf-8") as f:
-        json.dump(cache, f, ensure_ascii=False)
+        # écrit après chaque lot : une panne au lot suivant ne fait rien perdre de ce qui est déjà téléchargé
+        with open(chemin, "w", encoding="utf-8") as f:
+            json.dump(cache, f, ensure_ascii=False)
     return {t: cache[t] for t in titres if t in cache}
 
 

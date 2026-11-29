@@ -307,20 +307,16 @@ def libelles_types(ids):
     """Libellé français des types Wikidata (P31), avec cache (data/sortie/cache_types.json)."""
     cache = lire_json(os.path.join("sortie", "cache_types.json"))
     manquants = sorted(i for i in ids if i not in cache)
-    import requests
     for k in range(0, len(manquants), 200):
         lot = manquants[k:k + 200]
         print(f"  libellés des types Wikidata {k + len(lot)}/{len(manquants)}")
         q = ("SELECT ?t ?l WHERE { VALUES ?t { %s } OPTIONAL { ?t rdfs:label ?l . "
              "FILTER(LANG(?l) = 'fr') } }" % " ".join(f"wd:{i}" for i in lot))
-        r = requests.post("https://query.wikidata.org/sparql", data={"query": q, "format": "json"},
-                          headers={"User-Agent": "GeneaGauche/0.3 (https://github.com/srcchi/GeneaGauche) "
-                                                 "python-requests",
-                                   "Accept": "application/sparql-results+json"}, timeout=120)
-        r.raise_for_status()
+        # porte._sparql attend et réessaie (429, 5xx, délai dépassé, Retry-After) : un refus ne plante plus
+        reponses = porte._sparql(q)
         for i in lot:
             cache.setdefault(i, "")
-        for b in r.json()["results"]["bindings"]:
+        for b in reponses:
             cache[b["t"]["value"].rsplit("/", 1)[-1]] = b.get("l", {}).get("value", "")
         with open(CACHE_TYPES, "w", encoding="utf-8") as f:
             json.dump(cache, f, ensure_ascii=False)
@@ -2487,4 +2483,10 @@ syndicat, club_ou_cercle, media, etrangere.
 """
 
 if __name__ == "__main__":
+    # Sortie reproductible, comme rendu.py : l'ordre des ensembles (hachage des chaînes) fixait l'ordre des
+    # lignes des CSV, et le rendu plaçait alors autrement certaines étiquettes à données égales
+    if os.environ.get("PYTHONHASHSEED") != "0":
+        import subprocess
+        import sys
+        sys.exit(subprocess.call([sys.executable] + sys.argv, env=dict(os.environ, PYTHONHASHSEED="0")))
     main()
