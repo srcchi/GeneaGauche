@@ -96,13 +96,14 @@ def charger(url):
 
 
 def robots(base):
-    """robots.txt du site : None s'il est illisible (on n'en déduit aucune interdiction), sinon le parseur."""
+    """Parseur du robots.txt du site (RFC 9309) : absent (4xx) = tout permis ; injoignable (pas de réponse,
+    429, 5xx) ou refusé (401, 403) = tout interdit, la règle du projet étant de le respecter."""
     url = urllib.parse.urljoin(base, "/robots.txt")
     p = charger(url)
     rp = urllib.robotparser.RobotFileParser()
     if p["statut"] == 200:
         rp.parse(p["html"].splitlines())
-    elif p["statut"] in (401, 403):
+    elif p["statut"] in (0, 401, 403, 429) or p["statut"] >= 500:
         rp.disallow_all = True
     else:
         rp.allow_all = True
@@ -170,6 +171,11 @@ def main():
             bilan.append(f"{r['label']} : site injoignable ({p['statut']} {p.get('erreur', '')[:60]})")
             continue
         base = p["url"]
+        if urllib.parse.urlsplit(base).netloc != urllib.parse.urlsplit(accueil).netloc:
+            rp = robots(base)     # redirigé vers un autre domaine : c'est son robots.txt qui vaut pour la suite
+            if not rp.can_fetch(UA, base):
+                bilan.append(f"{r['label']} : robots.txt de {base} (après redirection) l'interdit")
+                continue
         pages = [(base, p)]
         candidats = [u for u, t in liens(p["html"], base) if RX_APROPOS.search(u) or RX_APROPOS.search(t)]
         legal = next((u for u, t in liens(p["html"], base) if RX_LEGAL.search(u) or RX_LEGAL.search(t)), None)

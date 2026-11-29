@@ -34,13 +34,6 @@ sous CC0.
 
 ## Chaîne de traitement
 
-> **À faire : tout relancer pour mettre à jour (état du 19 novembre 2026).** La recherche des médias
-> proches (`scripts/medias.py`, étape 3c) a été interrompue pendant la récupération des pages liées
-> (3 organisations sur 108). Les fichiers en sortie ne sont donc pas à jour : `data/manuel/medias.csv`
-> n'existe pas encore, et les arbres n'affichent pas encore les médias dans les infobulles. Relancer
-> toute la chaîne ci-dessous, dans l'ordre, de `medias.py` à `verifier.py` (`arbre_affiche.py` ensuite).
-> `medias.py` reprend où il s'est arrêté, rien de ce qui est en cache n'est retéléchargé.
-
 Dépendances : `pip install -r requirements.txt` (requests et mwparserfromhell pour la collecte, cairosvg pour
 l'affiche PDF, networkx facultatif). Les étapes 3 à 5 n'utilisent que Python et les caches (aucun réseau).
 Polices de l'affiche (licence libre OFL, fichier OFL.txt à côté de chaque famille) : `fonts/` (Fraunces,
@@ -77,8 +70,14 @@ python scripts/arbre.py && python scripts/infobox.py    # retéléchargement (ra
 python scripts/enrichissement.py                        # liens candidats à valider (réseau, mis en cache)
 python scripts/tableaux.py                              # adhésions lues dans les tableaux des Internationales (réseau, mis en cache)
 python scripts/medias.py                                # médias des organisations (réseau, mis en cache ; --sans-proches : sans la recherche des médias proches)
+python scripts/proximites.py                            # 3d : proximités (courants internes, alliances) pour le placement
+python scripts/entrisme.py                              # 3e : candidats d'entrisme (data/manuel/entrisme.csv)
+python scripts/sites.py --statut                        # 3f : sites officiels (robots.txt respecté, cache local)
+python scripts/fondations_texte.py                      # 3g : années de fondation lues dans le texte
+python scripts/wikirouge.py                             # 3h : dessin de WikiRouge (courants, arbre des Internationales)
+python scripts/dirigeants.py                            # 3i : fondateurs et dirigeants datés (après chaque validation)
 python scripts/nettoyage.py && python scripts/rendu.py && python scripts/verifier.py
-python scripts/arbre_affiche.py                          # affiche A0 portrait : arbres/affiche.svg et affiche.pdf
+python scripts/arbre_affiche.py                          # affiche A0 portrait : arbres/affiche.svg et affiche.pdf (Windows : depuis l'environnement conda « stats » activé, qui fournit cairo et cairosvg)
 python scripts/export.py                                # données de l'application : app/public/graphe.json
 ```
 

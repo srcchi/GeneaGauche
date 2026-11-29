@@ -1203,6 +1203,11 @@ def mise_en_page(orgs, liens, inter, T_AUJ, voies_voulues=None, titre=""):
             departs_de[l["a"]].append(ech.X(l["t"]))
             if l["rel"] == "scission":          # seule la scission porte une marque (losange) sur la barre
                 marques_de[l["a"]].append(ech.X(l["t"]))
+                # le trait part souvent juste avant la barre d'arrivée (xt - GOUTTIERE), pas à la date : le
+                # losange peut y être (Les Verts -> MEI sur l'affiche, 10 px plus tôt) ; on évite les deux
+                x_arrivee = items[l["b"]]["x0"] - GOUTTIERE
+                if items[l["a"]]["x0"] < x_arrivee < items[l["a"]]["x1"]:
+                    marques_de[l["a"]].append(x_arrivee)
     for q, a in items.items():
         a["departs_x"] = departs_de.get(q, [])     # aussi pour l'étiquette des rubans (etiquette_bande)
         a["tag_decal"] = 0.0

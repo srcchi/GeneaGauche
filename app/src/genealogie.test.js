@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { INTER, chercher, comparer, genealogie, indexer, placer, placerInternationales } from "./genealogie.js";
+import { COMPARAISONS, PARCOURS } from "./communs.js";
 
 const donnees = JSON.parse(readFileSync(new URL("../public/graphe.json", import.meta.url), "utf-8"));
 const index = indexer(donnees);
@@ -122,4 +123,21 @@ test("arbre des Internationales : boîtes sans chevauchement, chaque fille dans 
   }
   assert.ok(parId.get("Q206682").y > parId.get("Q163931").y, "la QI (1938) est plus bas que l'IC (1919)");
   assert.ok(m.boites.some((b) => b.n.id.startsWith("wr:")), "les Internationales du dessin de WikiRouge");
+});
+
+test("données exportées : chaque mandat tient dans la vie de son organisation ; les cartes de l'accueil existent", () => {
+  for (const o of donnees.organisations) {
+    for (const m of o.mandats || []) {
+      const ou = `${o.sigle} : ${m.nom} (${m.debut}–${m.fin ?? ""})`;
+      assert.ok(m.fin == null || m.fin >= m.debut, `fin avant le début, ${ou}`);
+      if (o.fin != null) {
+        // un parti disparu n'a ni dirigeant après sa fin, ni dirigeant « en fonction »
+        assert.ok(m.debut <= o.fin, `mandat après la fin de l'organisation (${Math.floor(o.fin)}), ${ou}`);
+        assert.ok(m.fin != null && m.fin <= Math.floor(o.fin), `mandat ouvert ou trop long, ${ou}`);
+      }
+    }
+  }
+  const sigles = new Set(donnees.organisations.map((o) => o.sigle));
+  for (const p of PARCOURS) assert.ok(sigles.has(p.sigle), `parcours de l'accueil sans organisation : ${p.sigle}`);
+  for (const [a, b] of COMPARAISONS) assert.ok(sigles.has(a) && sigles.has(b), `comparaison sans organisation : ${a} / ${b}`);
 });

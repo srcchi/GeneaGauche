@@ -499,6 +499,20 @@ def verifier_donnees(cpt, err):
             faute("groupes parlementaires", f"{r['label']} ({r['id']}) : type Wikidata « {l_} »")
 
 
+def affiche_perimee(cpt, err):
+    """L'affiche (arbre_affiche.py, publiée avec le site) doit dessiner les mêmes organisations que l'arbre :
+    elle était restée au 17 novembre (103 organisations au lieu de 122, le GGPE encore dessiné)."""
+    ids = lambda f: set(re.findall(r'<g class="org" data-id="([^"]+)"', open(f, encoding="utf-8").read()))
+    arbre, affiche = os.path.join(ARBRES, "arbre.svg"), os.path.join(ARBRES, "affiche_arbre.svg")
+    if not (os.path.exists(arbre) and os.path.exists(affiche)):
+        return
+    a, b = ids(arbre), ids(affiche)
+    if a != b:
+        cpt["affiche périmée"] += 1
+        err.append(f"[affiche] affiche périmée : {len(b)} organisations au lieu de {len(a)} "
+                   f"(relancer arbre_affiche.py) ; absentes : {sorted(a - b)[:5]} ; en trop : {sorted(b - a)[:5]}")
+
+
 def lire_json(chemin):
     import json
     if not os.path.exists(chemin):
@@ -543,7 +557,7 @@ COMPTEURS = ["liens flottants", "barres sans lien", "barres non datées", "étiq
              "textes < 11 px", "légende",
              # Addendum 5, G
              "barres sans nom", "composantes en trait", "clé sans citation", "Internationales en double",
-             "texte sur hachures", "sans généalogie hors voie", "centre affiché", "groupes parlementaires"]
+             "texte sur hachures", "sans généalogie hors voie", "centre affiché", "groupes parlementaires", "affiche périmée"]
 
 
 def main():
@@ -552,6 +566,8 @@ def main():
     for f in fichiers:
         verifier_svg(f, cpt, err)
     verifier_donnees(cpt, err)
+    if not sys.argv[1:]:          # vérification de l'arbre complet (arbre_affiche.py passe son propre fichier)
+        affiche_perimee(cpt, err)
     print("Rapport de vérification (" + ", ".join(os.path.basename(f) for f in fichiers) + ")")
     print(f"  barres dessinées (arbre complet) : {cpt['_barres']}")
     for c in COMPTEURS:

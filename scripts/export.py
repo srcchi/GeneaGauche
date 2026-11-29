@@ -192,7 +192,11 @@ def main():
                                      fin=int(r["fin"]) if r["fin"].isdigit() else r["fin"] or None,
                                      source=texte, url=url))
     for o in sortie_orgs:
-        ms = sorted(mandats.get(o["id"], []), key=lambda m: m["debut"])
+        # Mandats dans la vie de l'organisation : le PRRRS (1901-1972) partage l'article du Parti radical et
+        # recevait ses présidents jusqu'en 2024 ; un parti disparu n'a plus de dirigeant « en fonction »
+        fin_org = int(o["fin"]) if o["fin"] is not None else None       # o["fin"] : année (nombre)
+        ms = sorted((m for m in mandats.get(o["id"], []) if fin_org is None or m["debut"] <= fin_org),
+                    key=lambda m: m["debut"])
         for avant, m in zip(ms, ms[1:]):
             if m["role"] == "direction" and avant["url"] == m["url"]:
                 m["role"] = avant["role"]    # cellule « rowspan » : l'intitulé vaut pour les rangées suivantes
@@ -200,8 +204,9 @@ def main():
             if m["fin"] == "en cours":
                 m["fin"] = None
             elif m["fin"] is None:
-                m["fin"] = next((n["debut"] for n in ms if n["role"] == m["role"] and n["debut"] > m["debut"]),
-                                o["an_fin"] if isinstance(o["an_fin"], int) else None)
+                m["fin"] = next((n["debut"] for n in ms if n["role"] == m["role"] and n["debut"] > m["debut"]), None)
+            if fin_org is not None and (m["fin"] is None or m["fin"] > fin_org):
+                m["fin"] = fin_org
         o["mandats"] = ms
     # Infobox de l'article des organisations hors de l'arbre complet (scripts/infobox.py, data/sortie/
     # infobox_fiches.json) : affichée dans leur fiche seulement, sans rien changer à l'arbre (choix de
@@ -234,9 +239,10 @@ def main():
         sortie_liens.append(dict(
             a=l["a"], b=l["b"], rel=l["rel"], t=an(l["t"]), nom=R.STYLE_LIEN.get(l["rel"], {}).get("nom", l["rel"]),
             preuve=l["preuve"], citation=R.lisible(l["citation"]), source=texte, url=url,
-            # qui mène la scission : les fondateurs de l'organisation qui en naît, fondée l'année de l'événement
+            # qui mène la scission : les fondateurs de l'organisation qui en naît, fondée l'année de l'événement ;
+            # pas les fusions (les fondateurs de L'Après n'ont pas mené l'entrée de GDS ou d'Ensemble !)
             dirigeants=[x["nom"] for x in fondateurs.get(l["b"], [])]
-            if l["rel"] in ("scission", "fusion", "refondation") and l["t"] is not None
+            if l["rel"] in ("scission", "refondation") and l["t"] is not None
             and abs((debut_de.get(l["b"]) or 0) - l["t"]) <= 1 else []))
     sortie_inter = []
     for i, d in sorted(inter.items(), key=lambda kv: (kv[1]["debut"] or "9999", kv[1]["nom"])):
