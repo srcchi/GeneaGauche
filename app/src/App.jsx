@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { BARRE_H, MODES_COMPARAISON, chercher, comparer, genealogie, indexer, placer } from "./genealogie.js";
+import { BARRE_H, INTER, MODES_COMPARAISON, chercher, comparer, genealogie, indexer, placer,
+  placerInternationales } from "./genealogie.js";
 
 const DEPOT = "https://github.com/srcchi/GeneaGauche";
 const SIGNALER = `${DEPOT}/issues/new?template=erreur.yml`;
@@ -21,6 +22,7 @@ const COMPARAISONS = [["LFI", "PS"], ["PCF (1920)", "PSOP"], ["Les Écologistes"
 function lireAdresse() {
   const h = decodeURIComponent(window.location.hash.replace(/^#/, ""));
   if (h === "entrisme") return { mode: "entrisme", secondaires: false };
+  if (h === "internationales") return { mode: "internationales", secondaires: false };
   if (h.startsWith("internationale/")) return { mode: "internationale", id: h.slice(15), secondaires: false };
   if (h.startsWith("comparer/")) {
     const [, a, b] = h.split("/");
@@ -84,7 +86,9 @@ export default function App() {
           <a href={SIGNALER} target="_blank" rel="noopener">Signaler une erreur</a>
         </nav>
       </header>
-      {adresse.mode === "internationale" ? (
+      {adresse.mode === "internationales" ? (
+        <ArbreInternationales index={index} donnees={donnees} aller={aller} />
+      ) : adresse.mode === "internationale" ? (
         <Internationale index={index} donnees={donnees} id={adresse.id} aller={aller} />
       ) : adresse.mode === "entrisme" ? (
         <Entrisme index={index} donnees={donnees} aller={aller} />
@@ -308,6 +312,187 @@ function indexInternationales(donnees) {
   });
 }
 
+// Scénario « Arbre des Internationales » (#internationales), d'après l'arbre de la Quatrième Internationale de
+// WikiRouge : le temps descend, couleurs des courants, dirigeants sur les scissions, sections françaises sous
+// chaque Internationale, encadrés d'histoire. Nos données (citées) et le dessin (CC0, attribué) sont distingués.
+function ArbreInternationales({ index, donnees, aller }) {
+  const arbre = donnees.arbre_internationales;
+  const m = useMemo(() => placerInternationales(arbre, { aujourdhui: Math.floor(donnees.aujourdhui) }),
+    [arbre, donnees.aujourdhui]);
+  const conteneur = useRef(null);
+  const [survol, setSurvol] = useState(null);
+  const montrer = (e, info) => {
+    const c = conteneur.current.getBoundingClientRect();
+    setSurvol({ ...info, x: e.clientX - c.left + conteneur.current.scrollLeft, y: e.clientY - c.top + conteneur.current.scrollTop,
+      w: c.width + conteneur.current.scrollLeft });
+  };
+  const nomDe = (id) => arbre.internationales.find((n) => n.id === id)?.sigle || id;
+  const courants = new Map();
+  for (const n of arbre.internationales) if (n.courant) courants.set(n.courant, n.couleur);
+  const ouvrir = (n) => { if (n.page) window.location.hash = `internationale/${n.page}`; };
+  // deux « AIT » (1864 et 1922) : l'année les distingue
+  const doublons = new Set(arbre.internationales.map((n) => n.sigle)
+    .filter((s, i, t) => t.indexOf(s) !== i));
+  const etiquette = (n) => {
+    const s = doublons.has(n.sigle) ? `${n.sigle} (${n.debut})` : n.sigle;
+    return s.length > 15 ? `${s.slice(0, 14)}…` : s;
+  };
+  return (
+    <main>
+      <section className="frise">
+        <h1 className="titre-vue">L'arbre des Internationales</h1>
+        <p className="resume">
+          {arbre.internationales.length} Internationales, de l'Association internationale des travailleurs à
+          aujourd'hui. Le temps descend ; chaque filiation part du trait de l'Internationale mère, à l'année où la
+          fille apparaît. Cliquez sur une Internationale pour sa frise et ses sections françaises.
+        </p>
+        <div className="cadre-frise">
+          <div className="defilement arbre-inter" ref={conteneur} onMouseLeave={() => setSurvol(null)}>
+            <svg width={m.largeur} height={m.hauteur} role="img" aria-label="Arbre des Internationales" className="dessin">
+              {m.decennies.map((d) => (
+                <g key={d.an}>
+                  <line x1={0} x2={m.largeur} y1={d.y} y2={d.y} className="graduation" />
+                  <text x={6} y={d.y + 4} className="annee-axe">{d.an}</text>
+                </g>
+              ))}
+              {m.boites.filter((b) => b.trait).map((b) => (
+                <line key={`t-${b.n.id}`} x1={b.x + 10} x2={b.x + 10} y1={b.y + INTER.BOITE_H} y2={b.yFin}
+                  stroke={b.n.couleur} strokeWidth="3" strokeDasharray={b.trait === "pointille" ? "3 4" : undefined}
+                  opacity={b.trait === "pointille" ? 0.6 : 0.9} />
+              ))}
+              {m.traits.map((t, i) => {
+                const [[x0, y0], [x1, y1]] = t.pts;
+                const coul = arbre.internationales.find((n) => n.id === t.f.b).couleur;
+                const wr = t.f.source === "WikiRouge";
+                return (
+                  <g key={i} className="lien" onMouseMove={(e) => montrer(e, { type: "filiation", f: t.f })}>
+                    <path d={`M${x0},${y0} L${x1},${y1}`} stroke="transparent" strokeWidth="10" />
+                    <path d={`M${x0},${y0} L${x1},${y1}`} stroke={coul} strokeWidth={t.principale ? 2.2 : 1.4}
+                      strokeDasharray={t.principale ? undefined : "5 3"} opacity={wr ? 0.75 : 1} />
+                    <circle cx={x0} cy={y0} r="3.5" fill="#fff" stroke={coul} strokeWidth="2" />
+                    {t.f.t && <text x={x0 - 5} y={y0 - 5} className="annee-scission">{Math.floor(t.f.t)}</text>}
+                    {t.f.dirigeants?.length > 0 && y0 === y1 && (
+                      <text x={(x0 + x1) / 2} y={y0 - 5} className="etiquette-dirigeants" textAnchor="middle">
+                        {nomsCourts(t.f.dirigeants)}
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
+              {m.boites.map((b) => {
+                const n = b.n;
+                const encre = texteSur(n.couleur);
+                return (
+                  <g key={n.id} className={`boite-inter${n.page ? " cliquable" : ""}`}
+                    onMouseMove={(e) => montrer(e, { type: "inter", n })} onClick={() => ouvrir(n)}
+                    role={n.page ? "button" : undefined} tabIndex={n.page ? 0 : undefined} aria-label={n.nom}
+                    onKeyDown={(e) => e.key === "Enter" && ouvrir(n)}>
+                    <rect x={b.x} y={b.y} width={INTER.BOITE_L} height={INTER.BOITE_H} rx="11" fill={n.couleur}
+                      stroke={n.nous ? "none" : "#333"} strokeDasharray={n.nous ? undefined : "3 2"} />
+                    <text x={b.x + INTER.BOITE_L / 2} y={b.y + 15} className="sigle-inter" fill={encre} textAnchor="middle">
+                      {etiquette(n)}
+                    </text>
+                    {n.sections.length > 0 && (
+                      <text x={b.x + 18} y={b.y + INTER.BOITE_H + 12} className="sections-inter">
+                        FR :{" "}
+                        {sectionsCourtes(n.sections, index).map(({ s, texte }, i) => (
+                          <tspan key={s} className="lien-section" onClick={(e) => { e.stopPropagation(); aller(s); }}>
+                            {i ? ", " : ""}{texte}
+                          </tspan>
+                        ))}
+                        {sectionsCourtes(n.sections, index).length === 0
+                          ? `${n.sections.length} section${n.sections.length > 1 ? "s" : ""}`
+                          : sectionsCourtes(n.sections, index).length < n.sections.length ? "…" : ""}
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
+            </svg>
+            {survol && (
+              <div className="survol" style={{ left: Math.max(4, survol.x + 300 > survol.w ? survol.x - 300 : survol.x + 16), top: survol.y + 18 }}>
+                {survol.type === "inter" ? (
+                  <>
+                    <strong>{survol.n.nom}</strong>
+                    <span className="survol-dates">
+                      {survol.n.approx ? "vers " : ""}{survol.n.debut}–{survol.n.fin ?? (survol.n.fin_inconnue ? "?" : "")}
+                    </span>
+                    {survol.n.courant && <span className="survol-dates">courant : {survol.n.courant}</span>}
+                    {survol.n.sections.length > 0 && (
+                      <span>Sections françaises : {survol.n.sections.map((s) => index.orgs.get(s)?.sigle || s).join(", ")}</span>
+                    )}
+                    <span className="survol-note">
+                      {survol.n.nous ? "Dans nos données" : "D'après le dessin de WikiRouge seulement"}
+                    </span>
+                    {survol.n.page && <span className="survol-aide">Clic : sa frise et ses sections</span>}
+                  </>
+                ) : (
+                  <>
+                    <strong>{survol.f.rel}</strong>
+                    <span>{nomDe(survol.f.a)} → {nomDe(survol.f.b)}{survol.f.t ? `, ${Math.floor(survol.f.t)}` : ""}</span>
+                    {survol.f.dirigeants?.length > 0 && <span className="survol-dates">menée par {survol.f.dirigeants.join(", ")}</span>}
+                    {survol.f.source !== "WikiRouge" && survol.f.citation && <q>{survol.f.citation}</q>}
+                    <span className="survol-source">{survol.f.source === "WikiRouge" ? "d'après le dessin de WikiRouge" : survol.f.source}</span>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+      <aside className="fiche">
+        <h1>Lire l'arbre</h1>
+        <ul className="legende-arbre">
+          <li><svg width="34" height="14" aria-hidden="true"><rect width="34" height="14" rx="7" fill="#8a8790" /></svg>
+            Internationale de nos données (dates et filiations citées)</li>
+          <li><svg width="34" height="14" aria-hidden="true"><rect x="1" y="1" width="32" height="12" rx="6" fill="#8a8790"
+            stroke="#333" strokeDasharray="3 2" /></svg> d'après le dessin de WikiRouge seulement (« vers » : année lue sur son axe)</li>
+          <li>Trait plein : durée connue ; pointillé : jusqu'à sa dernière filiation connue.</li>
+          <li>Trait en tirets : filiation secondaire (fusion, « se réclame de »).</li>
+        </ul>
+        {courants.size > 0 && (
+          <>
+            <h2>Courants</h2>
+            <ul className="legende-arbre">
+              {[...courants].map(([nom, c]) => (
+                <li key={nom}><svg width="22" height="12" aria-hidden="true"><rect width="22" height="12" rx="3" fill={c} /></svg>{nom}</li>
+              ))}
+            </ul>
+          </>
+        )}
+        {arbre.notes.length > 0 && (
+          <>
+            <h2>Repères</h2>
+            <dl className="reperes">
+              {arbre.notes.map((n, i) => (
+                <React.Fragment key={i}><dt>vers {n.annee}</dt><dd>{n.texte}</dd></React.Fragment>
+              ))}
+            </dl>
+          </>
+        )}
+        <p className="source-courants">
+          Inspiré de l'<a href="https://wikirouge.net/nowiki/arbres/" target="_blank" rel="noopener">arbre de la Quatrième
+          Internationale de WikiRouge</a> (licence CC0) : la branche trotskyste, ses courants, ses dirigeants et ses
+          repères viennent de ce dessin, sans citation ; le reste vient de nos données.
+        </p>
+      </aside>
+    </main>
+  );
+}
+
+// Sections françaises sous une boîte : des sigles courts, dans la largeur d'une colonne (environ 20 signes)
+function sectionsCourtes(ids, index) {
+  const res = [];
+  let n = 4;
+  for (const s of ids) {
+    const texte = index.orgs.get(s)?.sigle || s;
+    if (texte.length > 14 || n + texte.length > 22) break;
+    res.push({ s, texte });
+    n += texte.length + 2;
+  }
+  return res;
+}
+
 function Internationale({ index, donnees, id, aller }) {
   const idx = useMemo(() => indexInternationales(donnees), [donnees]);
   const inter = donnees.internationales.find((i) => i.id === id);
@@ -424,6 +609,16 @@ function Accueil({ index, donnees, aller, inconnue }) {
       <section>
         <h2>Les Internationales</h2>
         <p>Leurs filiations, de l'Association internationale des travailleurs à aujourd'hui, et leurs sections françaises.</p>
+        {donnees.arbre_internationales && (
+          <a className="carte carte-large" href="#internationales" style={{ "--teinte": "#b03a2e" }}>
+            <span className="carte-titre">L'arbre des Internationales</span>
+            <span className="carte-texte">
+              Toutes les Internationales sur un même arbre, le temps qui descend, les scissions et leurs dirigeants,
+              d'après l'arbre de la Quatrième Internationale de WikiRouge.
+            </span>
+            <span className="carte-pied">{donnees.arbre_internationales.internationales.length} Internationales</span>
+          </a>
+        )}
         <ul className="puces">
           {donnees.internationales.filter((i) => i.debut).map((i) => (
             <li key={i.id}>
@@ -966,6 +1161,33 @@ export function Fiche({ o, index, donnees, aller }) {
       {o.phrases.map((p, i) => (
         <Phrase key={i} texte={p} index={index} donnees={donnees} aller={aller} />
       ))}
+      {o.infobox && (
+        <>
+          <h2>Infobox de son article</h2>
+          <dl className="infobox">
+            {o.infobox.champs.map((c) => (
+              <React.Fragment key={c.champ}>
+                <dt>{c.champ}</dt>
+                <dd>
+                  {c.valeurs.map((v, i) => (
+                    <span key={i}>
+                      {i ? " ; " : ""}{v.texte}
+                      {v.ids.map((q) => index.orgs.has(q) && (
+                        <React.Fragment key={q}>
+                          {" "}<button className="lien-org" onClick={() => aller(q)}>→ {index.orgs.get(q).sigle}</button>
+                        </React.Fragment>
+                      ))}
+                    </span>
+                  ))}
+                </dd>
+              </React.Fragment>
+            ))}
+          </dl>
+          <p className="survol-source">
+            Lue dans l'article : <a href={o.infobox.url} target="_blank" rel="noopener">{o.infobox.source}</a>
+          </p>
+        </>
+      )}
       {o.mandats?.length > 0 && (
         <>
           <h2>Dirigeants</h2>

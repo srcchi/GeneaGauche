@@ -289,3 +289,86 @@ export function comparer(index, a, b, { secondaires = false } = {}) {
   }
   return null;
 }
+
+// ---------- Arbre des Internationales (scénario « #internationales ») ----------
+// Le temps descend, comme l'arbre de la Quatrième Internationale de WikiRouge : chaque Internationale est une
+// boîte à son année de fondation, suivie d'un trait de vie ; une filiation part du trait de la mère à l'année de
+// la fille. Colonnes : parcours en profondeur depuis les racines, chaque fille dans la première colonne libre à
+// droite de sa mère (les colonnes se réutilisent quand une lignée s'arrête).
+export const INTER = { BOITE_L: 104, BOITE_H: 22, COL: 136, MARGE_G: 56, MARGE_H: 36, SECTIONS_H: 14 };
+const PRINCIPALES = ["scission", "issue de", "filiation", "fusion", "renommage", "filiation (fusion refusée)"];
+
+export function placerInternationales(arbre, { pxParAn = 8, aujourdhui = 2026 } = {}) {
+  const noeuds = new Map(arbre.internationales.map((n) => [n.id, n]));
+  const aretes = arbre.filiations.filter((f) => noeuds.has(f.a) && noeuds.has(f.b));
+  const an0 = Math.min(...arbre.internationales.map((n) => n.debut)) - 2;
+  const Y = (an) => INTER.MARGE_H + (an - an0) * pxParAn;
+  // mère principale : la plus ancienne parmi les filiations de lignée
+  const mere = new Map();
+  for (const f of [...aretes].sort((x, y) => noeuds.get(x.a).debut - noeuds.get(y.a).debut)) {
+    if (!mere.has(f.b) && PRINCIPALES.includes(f.rel) && noeuds.get(f.a).debut <= noeuds.get(f.b).debut) mere.set(f.b, f.a);
+  }
+  const filles = new Map();
+  for (const [b, a] of mere) filles.set(a, [...(filles.get(a) || []), b]);
+  // fin du trait : sa fin connue, sinon aujourd'hui (nos données) ou sa dernière filiation (dessin seulement)
+  const fin = new Map();
+  for (const n of noeuds.values()) {
+    const sorties = aretes.filter((f) => f.a === n.id).map((f) => noeuds.get(f.b).debut);
+    const propre = n.fin != null ? n.fin : n.fin_inconnue ? n.debut : aujourdhui;
+    fin.set(n.id, Math.max(propre, ...sorties));
+  }
+  const occupees = []; // par colonne : intervalles [y0, y1] en px
+  const libre = (c, y0, y1) => !(occupees[c] || []).some(([a, b]) => y0 < b && a < y1);
+  const colonne = new Map();
+  // Chaque lignée (une racine et ses descendantes) a son bloc de colonnes, côte à côte, comme les branches du
+  // dessin de WikiRouge ; dans un bloc, la fille va dans la colonne libre la plus proche de sa mère (à droite
+  // d'abord), jamais à gauche du bloc. Les Internationales sans filiation se rangent dans un dernier bloc.
+  const placerNoeud = (id, mereCol, base) => {
+    const n = noeuds.get(id);
+    const y0 = Y(n.debut) - 6;
+    const y1 = Math.max(Y(fin.get(id)), Y(n.debut) + INTER.BOITE_H) + INTER.BOITE_H + (n.sections.length ? INTER.SECTIONS_H : 0);
+    let c = base;
+    if (mereCol == null) {
+      while (!libre(c, y0, y1)) c += 1;
+    } else {
+      for (let d = 1; ; d += 1) {
+        if (libre(mereCol + d, y0, y1)) { c = mereCol + d; break; }
+        if (mereCol - d >= base && libre(mereCol - d, y0, y1)) { c = mereCol - d; break; }
+      }
+    }
+    (occupees[c] = occupees[c] || []).push([y0, y1]);
+    colonne.set(id, c);
+    for (const f of (filles.get(id) || []).sort((x, y) => noeuds.get(x).debut - noeuds.get(y).debut)) placerNoeud(f, c, base);
+  };
+  const racines = [...noeuds.values()].filter((n) => !mere.has(n.id)).sort((x, y) => x.debut - y.debut);
+  let base = 0;
+  const prochaine = () => Math.max(-1, ...colonne.values()) + 1;
+  for (const r of racines.filter((x) => filles.has(x.id))) {
+    placerNoeud(r.id, null, base);
+    base = prochaine();
+  }
+  for (const r of racines.filter((x) => !filles.has(x.id))) placerNoeud(r.id, null, base);
+
+  const X = (id) => INTER.MARGE_G + colonne.get(id) * INTER.COL;
+  const boites = [...noeuds.values()].map((n) => ({
+    n, x: X(n.id), y: Y(n.debut), yFin: Y(fin.get(n.id)) + INTER.BOITE_H / 2,
+    trait: n.fin_inconnue ? (fin.get(n.id) > n.debut ? "pointille" : null) : "plein",
+  }));
+  const traits = aretes.map((f) => {
+    const a = noeuds.get(f.a);
+    const b = noeuds.get(f.b);
+    const xa = X(a.id) + 10;                       // le trait de vie de la mère
+    const yb = Y(b.debut) + INTER.BOITE_H / 2;     // le milieu de la boîte de la fille
+    const xb = X(b.id) > xa ? X(b.id) : X(b.id) + INTER.BOITE_L;
+    const pts = colonne.get(a.id) === colonne.get(b.id) ? [[xa, Y(a.debut) + INTER.BOITE_H], [xa, Y(b.debut)]]
+      : [[xa, Math.max(yb, Y(a.debut) + INTER.BOITE_H)], [xb, yb]];
+    return { f, pts, principale: mere.get(b.id) === a.id };
+  });
+  const decennies = [];
+  for (let d = Math.ceil(an0 / 10) * 10; d <= aujourdhui; d += 10) decennies.push({ an: d, y: Y(d) });
+  return {
+    boites, traits, decennies, Y,
+    largeur: INTER.MARGE_G + (Math.max(...colonne.values()) + 1) * INTER.COL + 20,
+    hauteur: Y(aujourdhui) + 60,
+  };
+}

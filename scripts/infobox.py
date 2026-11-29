@@ -69,6 +69,14 @@ CHAMPS = {
     "affi nationale": "affiliation", "affi francaise": "affiliation",
     "coalition": "affiliation", "affiliation": "affiliation",
     "coalition de": "membres",  # sur la page de la coalition : liste de ses membres
+    # Fiche seulement (CHAMPS_FICHE) : le graphe n'utilise pas ces rôles
+    "fondateur": "fondateur", "fondateurs": "fondateur",
+    "chef": "dirigeant", "president": "dirigeant", "presidente": "dirigeant", "secretaire general": "dirigeant",
+    "secretaire national": "dirigeant", "dirigeant": "dirigeant", "dirigeants": "dirigeant", "porte-parole": "dirigeant",
+    "personnes cles": "dirigeant",
+    "journal": "publication", "journaux": "publication", "publication": "publication", "publications": "publication",
+    "organe de presse": "publication",
+    "domaine": "domaine", "secteur": "domaine", "objectif": "domaine",
 }
 
 COURANTS = {
@@ -184,8 +192,7 @@ def explorer(cat_racine):
 
 # ---------- 2. Wikitext (avec cache) ----------
 
-def charger_wikitext(titres):
-    chemin = os.path.join(DATA, "cache_wikitext.json")
+def charger_wikitext(titres, chemin=os.path.join(DATA, "cache_wikitext.json")):
     cache = {}
     if os.path.exists(chemin):
         with open(chemin, encoding="utf-8") as f:
@@ -245,8 +252,8 @@ def lire_infobox(texte, compteur_modeles, compteur_params):
 
 # ---------- 4. Résolution des redirections et des identifiants Wikidata ----------
 
-def resoudre(titres):
-    cache = cache_lire("cache_resolution.json")
+def resoudre(titres, nom="cache_resolution.json"):
+    cache = cache_lire(nom)
     res = {t: tuple(cache[t]) for t in titres if t in cache}
     titres = sorted(set(t for t in titres if t not in cache))
     for i in range(0, len(titres), 50):
@@ -261,7 +268,7 @@ def resoudre(titres):
             p = pages.get(t2, {})
             res[t] = (t2, p.get("pageprops", {}).get("wikibase_item"))
             cache[t] = list(res[t])
-    cache_ecrire("cache_resolution.json", cache)
+    cache_ecrire(nom, cache)
     return res
 
 
@@ -269,6 +276,79 @@ def resoudre(titres):
 
 def courants_de(texte):
     return [c for c, rx in COURANTS.items() if re.search(rx, texte, re.I)]
+
+
+
+
+def pages_affichees():
+    """Pages des organisations que l'application montre hors des catégories explorées : toutes celles de la
+    sortie précédente de nettoyage.py (l'arbre complet et ce qu'elle rattache) et les voisines directes des
+    organisations dessinées (demande de l'utilisateur, 29 novembre 2026 : sans cela leur fiche restait vide).
+    Lit la sortie du passage précédent ; au premier passage, rien n'est ajouté."""
+    sortie = os.path.join(DATA, "sortie")
+    chemin = os.path.join(sortie, "organisations.csv")
+    if not os.path.exists(chemin):
+        return set()
+    with open(chemin, encoding="utf-8") as f:
+        orgs = {r["id"]: r for r in csv.DictReader(f)}
+    ids = set(orgs)
+    dessinees = {q for q, r in orgs.items() if r.get("garde") == "oui"}
+    chemin_l = os.path.join(sortie, "liens.csv")
+    if os.path.exists(chemin_l):
+        with open(chemin_l, encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if r["source"] in dessinees or r["cible"] in dessinees:   # un degré autour de l'arbre
+                    ids |= {r["source"], r["cible"]}
+    # identifiant -> titre de l'article fr (« fr:Titre », ou Q… par les caches de résolution et d'enrichissement)
+    titre_de = {qid: t for t, (_, qid) in cache_lire("cache_resolution.json").items() if qid}
+    chemin_e = os.path.join(sortie, "cache_enrichissement.json")
+    if os.path.exists(chemin_e):
+        with open(chemin_e, encoding="utf-8") as f:
+            for q, e in json.load(f).get("entites", {}).items():
+                if e.get("liens", {}).get("fr"):
+                    titre_de[q] = e["liens"]["fr"]
+    return {(q[3:] if q.startswith("fr:") else titre_de[q]): q for q in ids if q.startswith("fr:") or q in titre_de}
+
+
+# Champs de l'infobox montrés dans la fiche d'une organisation affichée (libellé français)
+CHAMPS_FICHE = [("pred", "prédécesseur"), ("succ", "successeur"), ("scission_de", "scission de"),
+                ("scission_vers", "scissions"), ("international", "Internationale"), ("affiliation", "affiliation"),
+                ("membres", "membres"), ("ideologie", "idéologie"), ("positionnement", "positionnement"),
+                ("fondateur", "fondé par"), ("dirigeant", "direction"), ("publication", "publication"),
+                ("domaine", "domaine")]
+
+
+def ecrire_fiches(fiches):
+    """data/sortie/infobox_fiches.json : pour chaque organisation montrée par l'application, les champs de
+    l'infobox de son article, lus pour sa fiche seulement (choix de l'utilisateur, 29 novembre 2026 : l'arbre
+    complet, ses liens et son périmètre n'en dépendent pas). Chaque valeur garde le texte du champ (citation)
+    et les articles liés, résolus en identifiants quand c'est possible."""
+    cibles = {c for _, champs in fiches.values() for role, _ in CHAMPS_FICHE for v in champs.get(role, []) for c in liens(v)}
+    # même règle : les résolutions de la fiche ont leur cache (data/cache_resolution.json sert au nettoyage)
+    deja = cache_lire("cache_resolution.json")
+    resolues = {c: tuple(deja[c]) for c in cibles if c in deja}
+    resolues.update(resoudre(cibles - set(resolues), os.path.join("sortie", "cache_resolution_fiches.json")))
+    sortie = {}
+    for titre, (q, champs) in fiches.items():
+        valeurs = []
+        for role, libelle in CHAMPS_FICHE:
+            for v in champs.get(role, []):
+                # une valeur par ligne (<br />, listes) : séparées par des virgules, pas collées
+                brut = re.sub(r"(?i)<br\s*/?>|\n\s*[*#]?", ", ", str(v))
+                texte = re.sub(r"\s+", " ", mwparserfromhell.parse(brut).strip_code())
+                texte = re.sub(r"(?:\s*,\s*)+", ", ", texte).strip(" ,")
+                if not texte:
+                    continue
+                cibles_v = []
+                for c in liens(v):
+                    t2, qid = resolues.get(c, (c, None))
+                    cibles_v.append(dict(titre=t2, id=qid or f"fr:{t2}"))
+                valeurs.append(dict(champ=libelle, texte=texte, cibles=cibles_v, brut=str(v).strip()[:300]))
+        if valeurs:
+            sortie[q] = dict(titre=titre, valeurs=valeurs)
+    with open(os.path.join(DATA, "sortie", "infobox_fiches.json"), "w", encoding="utf-8") as f:
+        json.dump(sortie, f, ensure_ascii=False, indent=1)
+    print(f"fiches : infobox de {len(sortie)} organisations montrées -> data/sortie/infobox_fiches.json")
 
 
 def main():
@@ -287,15 +367,26 @@ def main():
         print(f" {c}")
         for titre, cs in explorer(c).items():
             pages[titre] |= cs
-    print(f"{len(pages)} pages candidates.")
+    affichees = pages_affichees()
+    autour = set(affichees) - set(pages)
+    print(f"{len(pages)} pages candidates ; {len(autour)} autres pages lues pour la fiche seulement "
+          f"(organisations montrées par l'application, hors des catégories).")
 
     print("Récupération du wikitext...")
     textes = charger_wikitext(sorted(pages))
+    # pages lues pour la fiche seulement : leur propre cache. data/cache_wikitext.json sert de preuve au
+    # nettoyage ; y ajouter ces textes changerait l'arbre (choix de l'utilisateur : la fiche seulement)
+    textes.update(charger_wikitext(sorted(autour), os.path.join(DATA, "sortie", "cache_infobox_fiches.json")))
 
     modeles, params = Counter(), Counter()
     infos, sans_infobox = {}, 0
+    fiches = {}
     for titre, d in textes.items():
         champs = lire_infobox(d["text"], modeles, params)
+        if champs is not None and titre in affichees:
+            fiches[titre] = (affichees[titre], champs)
+        if titre not in pages:
+            continue                  # page lue pour la fiche seulement : n'entre pas dans le graphe
         if champs is None:
             sans_infobox += 1
         else:
@@ -368,6 +459,8 @@ def main():
                     m = noeud(cible)
                     anc, desc = (m, n) if sens == "inverse" else (n, m)
                     aretes.add((anc, desc, type_arete, f"wikipedia:{role}"))
+
+    ecrire_fiches(fiches)
 
     with open(os.path.join(DATA, "wp_noeuds.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)

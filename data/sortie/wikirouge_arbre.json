@@ -1,0 +1,774 @@
+{
+ "source": "https://wikirouge.net/nowiki/arbres/Arbre%20QI%20FR%202025.dot",
+ "internationales": [
+  {
+   "id": "QI",
+   "sigle": "Quatrième Internationale",
+   "nom": "",
+   "annee": 1937,
+   "approx": true,
+   "parent": null,
+   "dirigeants": [],
+   "courant": "",
+   "couleur": null,
+   "sections_fr": [],
+   "equivalent": "Q206682",
+   "citation": "QI             [label=<<B>Quatrième Internationale</B>>, fontsize=24, penwidth=3, margin=\"0.25,0.12\", fillcolor=\"#b03a2e\", color=\"#7a2820\", fontcolor=\"#ffffff\"];  // fait office de titre"
+  },
+  {
+   "id": "SRG",
+   "sigle": "SRG",
+   "nom": "",
+   "annee": 1950,
+   "approx": false,
+   "parent": "QI",
+   "dirigeants": [
+    "Cliff"
+   ],
+   "courant": "Troisième camp (Shachtman, Cliff)",
+   "couleur": "#e67e22",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "SRG            [label=<SRG>, fontsize=9, margin=\"0.04,0.01\", height=0.2, fillcolor=\"#f3f3f3\", color=\"#999999\", fontcolor=\"#555555\"]; ; p_cliff -> SRG [color=\"#e67e22\", tailclip=false, label=<<FONT COLOR=\"#e67e22\">1950<BR/>Cliff</FONT>>]; ; QI -> p_barta -> p_shachtman -> p_sob -> p_cliff -> scission1953 [color=\"#000000\", penwidth=2.5, weight=50, arrowhead=none, headclip=false, tailclip=false];"
+  },
+  {
+   "id": "Majorite_QI",
+   "sigle": "Majo QI",
+   "nom": "",
+   "annee": 1957,
+   "approx": true,
+   "parent": "QI",
+   "dirigeants": [],
+   "courant": "SU / mandéliens",
+   "couleur": "#2e7d32",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "Majorite_QI    [label=<Majo QI>]; ; scission1953 -> Majorite_QI [color=\"#2e7d32\", penwidth=2.5, tailclip=false, xlabel=<<FONT COLOR=\"#7cb342\">Pablo</FONT><FONT COLOR=\"#2e7d32\">, Frank, Mandel,</FONT><FONT COLOR=\"#7cb342\"> Posadas</FONT>>]; ; QI -> p_barta -> p_shachtman -> p_sob -> p_cliff -> scission1953 [color=\"#000000\", penwidth=2.5, weight=50, arrowhead=none, headclip=false, tailclip=false];"
+  },
+  {
+   "id": "CIQI_1953",
+   "sigle": "CIQI",
+   "nom": "",
+   "annee": 1953,
+   "approx": false,
+   "parent": "QI",
+   "dirigeants": [
+    "Lambert",
+    "Healy",
+    "Moreno",
+    "Cannon",
+    "Lora"
+   ],
+   "courant": "",
+   "couleur": null,
+   "sections_fr": [],
+   "equivalent": "Q972773",
+   "citation": "CIQI_1953      [label=<CIQI>]; ; scission1953 -> CIQI_1953 [color=\"#000000\", penwidth=2.5, tailclip=false, label=<<FONT COLOR=\"#1f5fbf\">Lambert</FONT>,<FONT COLOR=\"#8d5524\"> Healy</FONT>,<FONT COLOR=\"#c62828\"> Moreno</FONT>,<FONT COLOR=\"#2e7d32\"> Cannon</FONT>,<FONT COLOR=\"#b8860b\"> Lora</FONT>>]; ; QI -> p_barta -> p_shachtman -> p_sob -> p_cliff -> scission1953 [color=\"#000000\", penwidth=2.5, weight=50, arrowhead=none, headclip=false, tailclip=false];"
+  },
+  {
+   "id": "IS",
+   "sigle": "IS",
+   "nom": "",
+   "annee": 1962,
+   "approx": false,
+   "parent": "SRG",
+   "dirigeants": [],
+   "courant": "Troisième camp (Shachtman, Cliff)",
+   "couleur": "#e67e22",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "IS             [label=<IS>]; ; SRG -> IS [color=\"#e67e22\", weight=10, label=<<FONT COLOR=\"#e67e22\">1962</FONT>>];"
+  },
+  {
+   "id": "SUQI",
+   "sigle": "SU-QI",
+   "nom": "",
+   "annee": 1965,
+   "approx": true,
+   "parent": "CIQI_1953",
+   "dirigeants": [
+    "Cannon",
+    "Moreno"
+   ],
+   "courant": "Morénistes",
+   "couleur": "#c62828",
+   "sections_fr": [],
+   "equivalent": "Q2634710",
+   "citation": "SUQI           [label=<SU-QI>, penwidth=2.5, fontsize=13]; ; reunif1963 -> SUQI [color=\"#000000\", penwidth=2.5, tailclip=false, weight=50, label=<Réunification>]; ; CIQI_1953 -> reunif1963 [color=\"#000000\", penwidth=2.5, arrowhead=none, headclip=false, label=<<FONT COLOR=\"#2e7d32\">Cannon</FONT>, <FONT COLOR=\"#c62828\">Moreno</FONT>>];"
+  },
+  {
+   "id": "CI_QI",
+   "sigle": "CI-QI",
+   "nom": "",
+   "annee": 2003,
+   "approx": false,
+   "parent": "SUQI",
+   "dirigeants": [
+    "Mandel"
+   ],
+   "courant": "SU / mandéliens",
+   "couleur": "#2e7d32",
+   "sections_fr": [],
+   "equivalent": "Q2634710",
+   "citation": "CI_QI          [label=<CI-QI>, penwidth=2.5, fontsize=13]; ; p_pathfinder -> CI_QI [color=\"#2e7d32\", penwidth=2.5, weight=20, tailclip=false, headlabel=<<FONT COLOR=\"#2e7d32\">2003</FONT>>]; ; SUQI -> p_pathfinder [color=\"#2e7d32\", penwidth=2.5, weight=20, arrowhead=none, headclip=false, taillabel=<<FONT COLOR=\"#2e7d32\">Mandel</FONT>>];"
+  },
+  {
+   "id": "Militant",
+   "sigle": "Militant",
+   "nom": "",
+   "annee": 1964,
+   "approx": false,
+   "parent": "SUQI",
+   "dirigeants": [
+    "Grant",
+    "Taaffe"
+   ],
+   "courant": "Militant / CIO / TMI (Grant, Taaffe)",
+   "couleur": "#00838f",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "Militant       [label=<Militant>]; ; SUQI -> Militant [color=\"#00838f\", label=<<FONT COLOR=\"#00838f\">1964<BR/>Grant, Taaffe</FONT>>];"
+  },
+  {
+   "id": "CIO",
+   "sigle": "CIO",
+   "nom": "Comité pour une Internationale Ouvrière",
+   "annee": 1974,
+   "approx": false,
+   "parent": "Militant",
+   "dirigeants": [],
+   "courant": "Militant / CIO / TMI (Grant, Taaffe)",
+   "couleur": "#00838f",
+   "sections_fr": [],
+   "equivalent": "Q158073",
+   "citation": "CIO            [label=<CIO>]; ; Militant -> CIO [color=\"#00838f\", headlabel=<<FONT COLOR=\"#00838f\">1974</FONT>>]; ; 1974 : CIO : Comité pour une Internationale Ouvrière"
+  },
+  {
+   "id": "CIO_1992",
+   "sigle": "CIO",
+   "nom": "Comité pour une Internationale Ouvrière",
+   "annee": 1992,
+   "approx": false,
+   "parent": "CIO",
+   "dirigeants": [
+    "Taaffe"
+   ],
+   "courant": "Militant / CIO / TMI (Grant, Taaffe)",
+   "couleur": "#00838f",
+   "sections_fr": [],
+   "equivalent": "Q158073",
+   "citation": "CIO_1992       [label=<CIO>]; ; scission1992 -> CIO_1992 [color=\"#00838f\", tailclip=false, label=<<FONT COLOR=\"#00838f\">Taaffe</FONT>>]; ; CIO -> scission1992 [color=\"#00838f\", arrowhead=none, headclip=false]; ; 1974 : CIO : Comité pour une Internationale Ouvrière"
+  },
+  {
+   "id": "CIO_2019",
+   "sigle": "CIO",
+   "nom": "Comité pour une Internationale Ouvrière",
+   "annee": 2019,
+   "approx": false,
+   "parent": "CIO_1992",
+   "dirigeants": [
+    "Taaffe"
+   ],
+   "courant": "Militant / CIO / TMI (Grant, Taaffe)",
+   "couleur": "#00838f",
+   "sections_fr": [],
+   "equivalent": "Q158073",
+   "citation": "CIO_2019       [label=<CIO>]; ; scission2019 -> CIO_2019 [color=\"#00838f\", tailclip=false, weight=100, label=<<FONT COLOR=\"#00838f\">Taaffe</FONT>>];  // le CIO maintenu, au milieu ; CIO_1992 -> scission2019 [color=\"#00838f\", tailport=s, weight=50, arrowhead=none, headclip=false]; ; 1974 : CIO : Comité pour une Internationale Ouvrière"
+  },
+  {
+   "id": "UCI",
+   "sigle": "UCI",
+   "nom": "Union Communiste Internationaliste, proclamée en 1992 autour de LO",
+   "annee": 1992,
+   "approx": false,
+   "parent": null,
+   "dirigeants": [],
+   "courant": "Barta / LO",
+   "couleur": "#c2185b",
+   "sections_fr": [
+    "Q870667"
+   ],
+   "equivalent": "Q1073391",
+   "citation": "UCI            [label=<UCI>]; ; LO -> UCI [style=dashed, penwidth=0.6, color=\"#c2185b\", arrowhead=none, label=<<FONT COLOR=\"#c2185b\">1992</FONT>>]; ; UCI : Union Communiste Internationaliste, proclamée en 1992 autour de LO"
+  },
+  {
+   "id": "IST",
+   "sigle": "IST",
+   "nom": "",
+   "annee": 1990,
+   "approx": false,
+   "parent": "IS",
+   "dirigeants": [],
+   "courant": "Troisième camp (Shachtman, Cliff)",
+   "couleur": "#e67e22",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "IST            [label=<IST>]; ; IS -> IST [color=\"#e67e22\", headlabel=<<FONT COLOR=\"#e67e22\">1990</FONT>>];"
+  },
+  {
+   "id": "CORQI",
+   "sigle": "CORQI",
+   "nom": "Comité d'organisation et de reconstruction de la QI",
+   "annee": 1972,
+   "approx": true,
+   "parent": "CIQI_1953",
+   "dirigeants": [
+    "Lambert"
+   ],
+   "courant": "Lambertistes",
+   "couleur": "#1f5fbf",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "CORQI          [label=<CORQI>]; ; scission1972 -> CORQI [color=\"#1f5fbf\", tailclip=false, label=<<FONT COLOR=\"#1f5fbf\">Lambert</FONT>>]; ; CIQI_1953 -> scission1972 [color=\"#000000\", arrowhead=none, headclip=false]; ; CORQI : Comité d'organisation et de reconstruction de la QI"
+  },
+  {
+   "id": "LIT_QI",
+   "sigle": "LIT-QI",
+   "nom": "Ligue internationale des travailleurs",
+   "annee": 1982,
+   "approx": true,
+   "parent": "CIQI_1979",
+   "dirigeants": [],
+   "courant": "Morénistes",
+   "couleur": "#c62828",
+   "sections_fr": [],
+   "equivalent": "Q599328",
+   "citation": "LIT_QI         [label=<LIT-QI>]; ; scission1982 -> LIT_QI [color=\"#c62828\", tailclip=false]; ; CIQI_1979 -> scission1982 [color=\"#000000\", arrowhead=none, headclip=false]; ; LIT-QI : Ligue internationale des travailleurs"
+  },
+  {
+   "id": "FT_QI",
+   "sigle": "FT-QI",
+   "nom": "Fraction Trotskiste (PTS Argentine, CCR France)",
+   "annee": 1988,
+   "approx": false,
+   "parent": "LIT_QI",
+   "dirigeants": [],
+   "courant": "Morénistes",
+   "couleur": "#c62828",
+   "sections_fr": [],
+   "equivalent": "Q2455815",
+   "citation": "FT_QI          [label=<FT-QI>]; ; LIT_QI -> FT_QI [color=\"#c62828\", headlabel=<<FONT COLOR=\"#c62828\">1988</FONT>>]; ; FT-QI : Fraction Trotskiste (PTS Argentine, CCR France)"
+  },
+  {
+   "id": "TMI",
+   "sigle": "TMI",
+   "nom": "Tendance Marxiste Internationale",
+   "annee": 1995,
+   "approx": true,
+   "parent": "CIO",
+   "dirigeants": [
+    "Grant",
+    "Woods"
+   ],
+   "courant": "Militant / CIO / TMI (Grant, Taaffe)",
+   "couleur": "#00838f",
+   "sections_fr": [],
+   "equivalent": "Q1631185",
+   "citation": "TMI            [label=<TMI>]; ; scission1992 -> TMI [color=\"#00838f\", tailclip=false, label=<<FONT COLOR=\"#00838f\">Grant, Woods</FONT>>]; ; CIO -> scission1992 [color=\"#00838f\", arrowhead=none, headclip=false]; ; TMI : Tendance Marxiste Internationale"
+  },
+  {
+   "id": "L5I",
+   "sigle": "L5I",
+   "nom": "Ligue pour la Cinquième Internationale",
+   "annee": 2003,
+   "approx": false,
+   "parent": "LRCI",
+   "dirigeants": [],
+   "courant": "Troisième camp (Shachtman, Cliff)",
+   "couleur": "#e67e22",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "L5I            [label=<L5I>]; ; LRCI -> L5I [color=\"#e67e22\", headlabel=<<FONT COLOR=\"#e67e22\">2003</FONT>>]; ; L5I : Ligue pour la Cinquième Internationale"
+  },
+  {
+   "id": "LRCI",
+   "sigle": "LRCI",
+   "nom": "League for a Revolutionary Communist International (Workers’ Power UK)",
+   "annee": 1989,
+   "approx": false,
+   "parent": "IS",
+   "dirigeants": [],
+   "courant": "Troisième camp (Shachtman, Cliff)",
+   "couleur": "#e67e22",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "LRCI           [label=<LRCI>, xlabel=<<FONT COLOR=\"#e67e22\">1989</FONT>>]; ; IS -> LRCI [color=\"#e67e22\", headlabel=<<FONT COLOR=\"#e67e22\">1974</FONT>>]; ; LRCI : League for a Revolutionary Communist International (Workers’ Power UK)"
+  },
+  {
+   "id": "PR",
+   "sigle": "PR",
+   "nom": "Permanent Revolution",
+   "annee": 2006,
+   "approx": false,
+   "parent": "L5I",
+   "dirigeants": [],
+   "courant": "Troisième camp (Shachtman, Cliff)",
+   "couleur": "#e67e22",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "PR             [label=<PR>, fontsize=9, margin=\"0.04,0.01\", height=0.2, fillcolor=\"#f3f3f3\", color=\"#999999\", fontcolor=\"#555555\"]; ; L5I -> PR [color=\"#e67e22\", label=<<FONT COLOR=\"#e67e22\">2006</FONT>>]; ; PR : Permanent Revolution"
+  },
+  {
+   "id": "TSI",
+   "sigle": "TSI",
+   "nom": "Tendance spartakiste internationale (exclusion de Bill Logan en 1979)",
+   "annee": 1974,
+   "approx": false,
+   "parent": "SUQI",
+   "dirigeants": [],
+   "courant": "Spartakistes",
+   "couleur": "#7b3fa0",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "TSI            [label=<TSI>]; ; SUQI -> TSI [color=\"#7b3fa0\", headlabel=<<FONT COLOR=\"#7b3fa0\">1974</FONT>>]; ; TSI : Tendance spartakiste internationale (exclusion de Bill Logan en 1979)"
+  },
+  {
+   "id": "LCI",
+   "sigle": "LCI",
+   "nom": "Ligue Communiste Internationale (spart.), LTF : Ligue trotsk. de France",
+   "annee": 1989,
+   "approx": false,
+   "parent": "TSI",
+   "dirigeants": [],
+   "courant": "Spartakistes",
+   "couleur": "#7b3fa0",
+   "sections_fr": [
+    "Q17008204"
+   ],
+   "equivalent": "Q3240310",
+   "citation": "LCI            [label=<LCI>]; ; TSI -> LCI [color=\"#7b3fa0\", headlabel=<<FONT COLOR=\"#7b3fa0\">1989</FONT>>]; ; LCI : Ligue Communiste Internationale (spart.), LTF : Ligue trotsk. de France"
+  },
+  {
+   "id": "TMR4",
+   "sigle": "TMR4",
+   "nom": "Tendance marxiste-révolutionnaire de la QI (Pablo)",
+   "annee": 1965,
+   "approx": false,
+   "parent": "SUQI",
+   "dirigeants": [
+    "Pablo"
+   ],
+   "courant": "Pablo, Posadas",
+   "couleur": "#7cb342",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "TMR4           [label=<TMR4>, fontsize=9, margin=\"0.04,0.01\", height=0.2, fillcolor=\"#f3f3f3\", color=\"#999999\", fontcolor=\"#555555\"]; ; SUQI -> TMR4 [color=\"#7cb342\", label=<<FONT COLOR=\"#7cb342\">1965<BR/>Pablo</FONT>>]; ; TMR4 : Tendance marxiste-révolutionnaire de la QI (Pablo)"
+  },
+  {
+   "id": "TMRI",
+   "sigle": "TMRI",
+   "nom": "",
+   "annee": 1972,
+   "approx": false,
+   "parent": "TMR4",
+   "dirigeants": [],
+   "courant": "Pablo, Posadas",
+   "couleur": "#7cb342",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "TMRI           [label=<TMRI>, fontsize=9, margin=\"0.04,0.01\", height=0.2, fillcolor=\"#f3f3f3\", color=\"#999999\", fontcolor=\"#555555\"]; ; TMR4 -> TMRI [color=\"#7cb342\", label=<<FONT COLOR=\"#7cb342\">1972</FONT>>];"
+  },
+  {
+   "id": "Pathfinder",
+   "sigle": "Pathfinder",
+   "nom": "",
+   "annee": 1990,
+   "approx": false,
+   "parent": "SUQI",
+   "dirigeants": [
+    "Mandel"
+   ],
+   "courant": "SU / mandéliens",
+   "couleur": "#2e7d32",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "Pathfinder     [label=<Pathfinder>, fontsize=9, margin=\"0.04,0.01\", height=0.2, fillcolor=\"#f3f3f3\", color=\"#999999\", fontcolor=\"#555555\"]; ; p_pathfinder -> Pathfinder [color=\"#2e7d32\", tailclip=false, headlabel=<<FONT COLOR=\"#2e7d32\">1990</FONT>>]; ; SUQI -> p_pathfinder [color=\"#2e7d32\", penwidth=2.5, weight=20, arrowhead=none, headclip=false, taillabel=<<FONT COLOR=\"#2e7d32\">Mandel</FONT>>];"
+  },
+  {
+   "id": "CIQI_1971",
+   "sigle": "CIQI",
+   "nom": "",
+   "annee": 1971,
+   "approx": false,
+   "parent": "CIQI_1953",
+   "dirigeants": [
+    "Healy"
+   ],
+   "courant": "Healy",
+   "couleur": "#8d5524",
+   "sections_fr": [],
+   "equivalent": "Q972773",
+   "citation": "CIQI_1971      [label=<CIQI>]; ; scission1972 -> CIQI_1971 [color=\"#8d5524\", tailclip=false, label=<<FONT COLOR=\"#8d5524\">Healy</FONT>>]; ; CIQI_1953 -> scission1972 [color=\"#000000\", arrowhead=none, headclip=false];"
+  },
+  {
+   "id": "CIQI_1985",
+   "sigle": "CIQI",
+   "nom": "",
+   "annee": 1985,
+   "approx": false,
+   "parent": "CIQI_1971",
+   "dirigeants": [
+    "North"
+   ],
+   "courant": "Healy",
+   "couleur": "#8d5524",
+   "sections_fr": [],
+   "equivalent": "Q972773",
+   "citation": "CIQI_1985      [label=<CIQI>]; ; scission1985 -> CIQI_1985 [color=\"#8d5524\", tailclip=false, label=<<FONT COLOR=\"#8d5524\">North</FONT>>]; ; CIQI_1971 -> scission1985 [color=\"#8d5524\", arrowhead=none, headclip=false];"
+  },
+  {
+   "id": "CIRQI",
+   "sigle": "CIRQI",
+   "nom": "Centre International de Reconstruction de la Quatrième Internationale",
+   "annee": 1982,
+   "approx": true,
+   "parent": "CIQI_1979",
+   "dirigeants": [],
+   "courant": "Lambertistes",
+   "couleur": "#1f5fbf",
+   "sections_fr": [
+    "Q1828329"
+   ],
+   "equivalent": "",
+   "citation": "CIRQI          [label=<CIRQI>]; ; scission1982 -> CIRQI [color=\"#1f5fbf\", tailclip=false]; ; CIQI_1979 -> scission1982 [color=\"#000000\", arrowhead=none, headclip=false]; ; CIRQI : Centre International de Reconstruction de la Quatrième Internationale"
+  },
+  {
+   "id": "EIT",
+   "sigle": "EIT",
+   "nom": "Entente internationale des travailleurs et des peuples",
+   "annee": 1991,
+   "approx": false,
+   "parent": null,
+   "dirigeants": [],
+   "courant": "Lambertistes",
+   "couleur": "#1f5fbf",
+   "sections_fr": [],
+   "equivalent": "Q3055019",
+   "citation": "EIT            [label=<EIT>]; ; OCI_PCI -> EIT [color=\"#1f5fbf\", headlabel=<<FONT COLOR=\"#1f5fbf\">1991</FONT>>]; ; EIT : Entente internationale des travailleurs et des peuples"
+  },
+  {
+   "id": "CIQI_1979",
+   "sigle": "CIQI",
+   "nom": "",
+   "annee": 1979,
+   "approx": false,
+   "parent": "SUQI",
+   "dirigeants": [
+    "Moreno"
+   ],
+   "courant": "Morénistes",
+   "couleur": "#c62828",
+   "sections_fr": [],
+   "equivalent": "Q972773",
+   "citation": "CIQI_1979      [label=<CIQI>]; ; SUQI -> CIQI_1979 [color=\"#c62828\", headlabel=<<FONT COLOR=\"#c62828\">1979</FONT><BR/><FONT COLOR=\"#c62828\">FB Moreno</FONT>>];"
+  },
+  {
+   "id": "LIT_QI_2010",
+   "sigle": "LIT-QI",
+   "nom": "Ligue internationale des travailleurs",
+   "annee": 2010,
+   "approx": false,
+   "parent": "LIT_QI",
+   "dirigeants": [],
+   "courant": "Morénistes",
+   "couleur": "#c62828",
+   "sections_fr": [],
+   "equivalent": "Q599328",
+   "citation": "LIT_QI_2010    [label=<LIT-QI>]; ; scission2025 -> LIT_QI_2010 [color=\"#c62828\", tailclip=false, weight=100]; ; LIT_QI -> scission2025 [color=\"#c62828\", arrowhead=none, headclip=false]; ; LIT-QI : Ligue internationale des travailleurs"
+  },
+  {
+   "id": "CRQI",
+   "sigle": "CRQI",
+   "nom": "Comité pour la Refondation de la Quatrième Internationale",
+   "annee": 2004,
+   "approx": false,
+   "parent": "MRQI",
+   "dirigeants": [],
+   "courant": "Lora (POR, CERCI, CRQI)",
+   "couleur": "#b8860b",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "CRQI           [label=<CRQI>]; ; MRQI -> CRQI [color=\"#b8860b\", headlabel=<<FONT COLOR=\"#b8860b\">2004</FONT>>]; ; CRQI : Comité pour la Refondation de la Quatrième Internationale"
+  },
+  {
+   "id": "TBI",
+   "sigle": "TBI",
+   "nom": "Tendance Bolchévique Internationale",
+   "annee": 1979,
+   "approx": false,
+   "parent": "TSI",
+   "dirigeants": [],
+   "courant": "Spartakistes",
+   "couleur": "#7b3fa0",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "TBI            [label=<TBI>, fontsize=9, margin=\"0.04,0.01\", height=0.2, fillcolor=\"#f3f3f3\", color=\"#999999\", fontcolor=\"#555555\"]; ; TSI -> TBI [color=\"#7b3fa0\", headlabel=<<FONT COLOR=\"#7b3fa0\">1979-1990</FONT>>]; ; TBI : Tendance Bolchévique Internationale"
+  },
+  {
+   "id": "MRQI",
+   "sigle": "MRQI",
+   "nom": "Mouvement pour refondation de la QI, rejoint par EEK (Grèce) et DIP (Turquie)",
+   "annee": 1997,
+   "approx": false,
+   "parent": "CERCI",
+   "dirigeants": [],
+   "courant": "Lora (POR, CERCI, CRQI)",
+   "couleur": "#b8860b",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "MRQI           [label=<MRQI>]; ; CERCI -> MRQI [color=\"#b8860b\", label=<<FONT COLOR=\"#b8860b\">1997</FONT>>]; ; MRQI : Mouvement pour refondation de la QI, rejoint par EEK (Grèce) et DIP (Turquie)"
+  },
+  {
+   "id": "CERCI",
+   "sigle": "CERCI",
+   "nom": "Comité de Enlace por la Reconstrucción de la CI. POR (Arg., Bol., Brés.)",
+   "annee": 1988,
+   "approx": false,
+   "parent": null,
+   "dirigeants": [],
+   "courant": "Lora (POR, CERCI, CRQI)",
+   "couleur": "#b8860b",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "CERCI          [label=<CERCI>, fontsize=9, margin=\"0.04,0.01\", height=0.2, fillcolor=\"#f3f3f3\", color=\"#999999\", fontcolor=\"#555555\"]; ; POR -> CERCI [color=\"#b8860b\", style=dashed, arrowhead=none, penwidth=0.6, headlabel=<<FONT COLOR=\"#b8860b\">1988</FONT>>]; ; CERCI : Comité de Enlace por la Reconstrucción de la CI. POR (Arg., Bol., Brés.)"
+  },
+  {
+   "id": "UIT_QI",
+   "sigle": "UIT-QI",
+   "nom": "Unité Internationale des Travailleurs",
+   "annee": 1995,
+   "approx": true,
+   "parent": "LIT_QI",
+   "dirigeants": [],
+   "courant": "Morénistes",
+   "couleur": "#c62828",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "UIT_QI         [label=<UIT-QI>]; ; fusion_UIT -> UIT_QI [color=\"#c62828\", tailclip=false, weight=50]; ; LIT_QI -> fusion_UIT [color=\"#c62828\", arrowhead=none, headclip=false]; ; UIT-QI : Unité Internationale des Travailleurs"
+  },
+  {
+   "id": "RCIT",
+   "sigle": "RCIT",
+   "nom": "Revolutionary Communist International Tendency",
+   "annee": 2012,
+   "approx": false,
+   "parent": "L5I",
+   "dirigeants": [],
+   "courant": "Troisième camp (Shachtman, Cliff)",
+   "couleur": "#e67e22",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "RCIT           [label=<RCIT>, fontsize=9, margin=\"0.04,0.01\", height=0.2, fillcolor=\"#f3f3f3\", color=\"#999999\", fontcolor=\"#555555\"]; ; L5I -> RCIT [color=\"#e67e22\", headlabel=<<FONT COLOR=\"#e67e22\">2012</FONT>>]; ; RCIT : Revolutionary Communist International Tendency"
+  },
+  {
+   "id": "IORQI",
+   "sigle": "IORQI",
+   "nom": "",
+   "annee": 1990,
+   "approx": false,
+   "parent": null,
+   "dirigeants": [],
+   "courant": "Healy",
+   "couleur": "#8d5524",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "IORQI          [label=<IORQI>, fontsize=9, margin=\"0.04,0.01\", height=0.2, fillcolor=\"#f3f3f3\", color=\"#999999\", fontcolor=\"#555555\"]; ; WRP -> IORQI [style=dashed, color=\"#8d5524\", minlen=1, weight=100, label=<<FONT COLOR=\"#8d5524\">1990</FONT>>];  // en dessous du WRP"
+  },
+  {
+   "id": "LQI",
+   "sigle": "LQI",
+   "nom": "Ligue pour la Quatrième internationale (J. Norden)",
+   "annee": 1996,
+   "approx": false,
+   "parent": "LCI",
+   "dirigeants": [],
+   "courant": "Spartakistes",
+   "couleur": "#7b3fa0",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "LQI            [label=<LQI>, fontsize=9, margin=\"0.04,0.01\", height=0.2, fillcolor=\"#f3f3f3\", color=\"#999999\", fontcolor=\"#555555\"]; ; LCI -> LQI [color=\"#7b3fa0\", headlabel=<<FONT COLOR=\"#7b3fa0\">1996</FONT>>]; ; LQI : Ligue pour la Quatrième internationale (J. Norden)"
+  },
+  {
+   "id": "LIRQI_LOR",
+   "sigle": "LIRQI",
+   "nom": "",
+   "annee": 1973,
+   "approx": false,
+   "parent": "CORQI",
+   "dirigeants": [
+    "Varga"
+   ],
+   "courant": "Lambertistes",
+   "couleur": "#1f5fbf",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "LIRQI_LOR      [label=<LIRQI>, fontsize=9, margin=\"0.04,0.01\", height=0.2, fillcolor=\"#f3f3f3\", color=\"#999999\", fontcolor=\"#555555\"]; ; CORQI -> LIRQI_LOR [color=\"#1f5fbf\", label=<<FONT COLOR=\"#1f5fbf\">1973<BR/>Varga</FONT>>];"
+  },
+  {
+   "id": "CRP_QI",
+   "sigle": "CRP-QI",
+   "nom": "Courant Révolution Permanente (ex FT-QI, 2025)",
+   "annee": 2025,
+   "approx": false,
+   "parent": "FT_QI",
+   "dirigeants": [],
+   "courant": "Morénistes",
+   "couleur": "#c62828",
+   "sections_fr": [
+    "Q22981822"
+   ],
+   "equivalent": "Q2455815",
+   "citation": "CRP_QI         [label=<CRP-QI>, penwidth=2.5, fontsize=13]; ; FT_QI -> CRP_QI [color=\"#c62828\", headlabel=<<FONT COLOR=\"#c62828\">2025</FONT>>]; ; CRP-QI : Courant Révolution Permanente (ex FT-QI, 2025)"
+  },
+  {
+   "id": "ICR",
+   "sigle": "ICR",
+   "nom": "Internationale communiste révolutionnaire",
+   "annee": 2024,
+   "approx": false,
+   "parent": "TMI",
+   "dirigeants": [],
+   "courant": "Militant / CIO / TMI (Grant, Taaffe)",
+   "couleur": "#00838f",
+   "sections_fr": [],
+   "equivalent": "fr:Internationale communiste révolutionnaire (2024)",
+   "citation": "ICR            [label=<ICR>, penwidth=2.5, fontsize=13]; ; TMI -> ICR [color=\"#00838f\", headlabel=<<FONT COLOR=\"#00838f\">2024</FONT>>]; ; ICR : Internationale communiste révolutionnaire"
+  },
+  {
+   "id": "ISA",
+   "sigle": "ISA",
+   "nom": "International Socialist Alternative",
+   "annee": 2020,
+   "approx": true,
+   "parent": "CIO_1992",
+   "dirigeants": [],
+   "courant": "Militant / CIO / TMI (Grant, Taaffe)",
+   "couleur": "#00838f",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "ISA            [label=<ISA>]; ; scission2019 -> ISA [color=\"#00838f\", tailclip=false]; ; CIO_1992 -> scission2019 [color=\"#00838f\", tailport=s, weight=50, arrowhead=none, headclip=false]; ; ISA : International Socialist Alternative"
+  },
+  {
+   "id": "IRI",
+   "sigle": "IRI",
+   "nom": "Izquierda Revolucionaria Internacional",
+   "annee": 2020,
+   "approx": true,
+   "parent": "CIO_1992",
+   "dirigeants": [],
+   "courant": "Militant / CIO / TMI (Grant, Taaffe)",
+   "couleur": "#00838f",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "IRI            [label=<IRI>]; ; scission2019 -> IRI [color=\"#00838f\", tailclip=false]; ; CIO_1992 -> scission2019 [color=\"#00838f\", tailport=s, weight=50, arrowhead=none, headclip=false]; ; IRI : Izquierda Revolucionaria Internacional"
+  },
+  {
+   "id": "CORI_QI",
+   "sigle": "CORI-QI",
+   "nom": "Courant ouvrier révolutionnaire international",
+   "annee": 2025,
+   "approx": true,
+   "parent": "LIT_QI",
+   "dirigeants": [],
+   "courant": "Morénistes",
+   "couleur": "#c62828",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "CORI_QI        [label=<CORI-QI>]; ; scission2025 -> CORI_QI [color=\"#c62828\", tailclip=false]; ; LIT_QI -> scission2025 [color=\"#c62828\", arrowhead=none, headclip=false]; ; CORI-QI : Courant ouvrier révolutionnaire international"
+  },
+  {
+   "id": "CIR",
+   "sigle": "CIR",
+   "nom": "Comité Internacional por la Reconstrucción",
+   "annee": 2025,
+   "approx": true,
+   "parent": "LIT_QI",
+   "dirigeants": [],
+   "courant": "Morénistes",
+   "couleur": "#c62828",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "CIR            [label=<CIR>]; ; scission2025 -> CIR [color=\"#c62828\", tailclip=false]; ; LIT_QI -> scission2025 [color=\"#c62828\", arrowhead=none, headclip=false]; ; CIR : Comité Internacional por la Reconstrucción"
+  },
+  {
+   "id": "LIS",
+   "sigle": "LIS",
+   "nom": "Liga internacional socialista",
+   "annee": 2019,
+   "approx": false,
+   "parent": "L5I",
+   "dirigeants": [],
+   "courant": "Morénistes",
+   "couleur": "#c62828",
+   "sections_fr": [],
+   "equivalent": "",
+   "citation": "LIS            [label=<LIS>]; ; MST_1992 -> LIS [color=\"#c62828\", style=dashed, arrowhead=none, penwidth=0.6, headlabel=<<FONT COLOR=\"#c62828\">2019</FONT>>]; ; L5I -> LIS [color=\"#e67e22\", headlabel=<<FONT COLOR=\"#e67e22\">2025</FONT>>]; ; LIS : Liga internacional socialista"
+  }
+ ],
+ "notes": [
+  {
+   "annee": 1940,
+   "texte": "FamillesSU / mandéliensPablo, PosadasLambertistesMorénistesTroisième camp (Shachtman, Cliff)SpartakistesMilitant / CIO / TMI (Grant, Taaffe)HealyLora (POR, CERCI, CRQI)Barta / LO - - -sections nationales"
+  },
+  {
+   "annee": 1957,
+   "texte": "Barta considère QI petite-bourgeoise, et chauvine pendant WW2\nVO : Voix ouvrière (1956), devenue LO : Lutte ouvrière (1968)\nUCI : Union Communiste Internationaliste, proclamée en 1992 autour de LO\nSoB : Socialisme ou barbarie, C. Castoriadis\nShachtman : URSS = Collectivisme bureaucratique, refuse sa défense\n› Workers Party (USA) exclu du SWP\nTony Cliff : URSS = Capitalisme d’État\n› Socialist Review Group > International Socialism > International Socialist Tendency\nWL : Workers' Liberty\nScission de 1953 : Pablo pense WW3 imminente, prône entrisme dans PC / PS\n› majorité du Secrétariat international de la QI (Posadas majo en Am. Lat.)\n› CIQI : Comité International de la QI\nmajo de la section fr. (Lambert), SWP US, Healy, section chinoise,\nSecrétariat Latino-Américain du Trotskisme Orthodoxe (Moreno)"
+  },
+  {
+   "annee": 1957,
+   "texte": ""
+  },
+  {
+   "annee": 1965,
+   "texte": "1959 : la révolution cubaine rebat les cartes\n› le SWP pense que Cuba est un État ouvrier (1961), le reste du CIQI non\n› Posadas refuse la réunif. et rompt (perd une partie des sections Am. Lat.)\n› Lambert et Healy refusent la réunif.\nRéunification de 1963 : Fin de l’entrisme, soutien à Cuba\nFrance : OCI (Organisation Communiste Internationaliste) fondée en 1965\nTMR4 : Tendance marxiste-révolutionnaire de la QI (Pablo)\n› TMRI : Tendance marxiste-révolutionnaire internationale\nLSSP : parti sri-lankais de masse, exclu après être entré au gouv. Bandaranaike\nMT : Militant Tendency (Ted Grant, Peter Taaffe)"
+  },
+  {
+   "annee": 1972,
+   "texte": "CORQI : Comité d'organisation et de reconstruction de la QI\n1974 : CIO : Comité pour une Internationale Ouvrière\nAnnées 1970 : la majorité du SU-QI soutient les guérillas et les sandinistes\n› la majo des sections d’Amérique sont critiques et forment la TLT et la FB\n› TLT : Tendance Léniniste-Trotskiste (Hansen), SWP US et 1/3 de la LCR fr.\n› FB : Fraction Bolchévique (Moreno)\n1979 : Rapprochement entre SU-QI et CIQI\n› échec / Nicaragua : le pouvoir sandiniste exclut brigade moréniste, le SU cautionne\n› scission de beaucoup de sections, et la FB forme un CIQI avec les lambertistes\nTSI : Tendance spartakiste internationale (exclusion de Bill Logan en 1979)"
+  },
+  {
+   "annee": 1972,
+   "texte": ""
+  },
+  {
+   "annee": 1980,
+   "texte": "1981-1982 : Lambert soutient Mitterrand au premier tour. Scission des morénistes.\nCIRQI : Centre International de Reconstruction de la Quatrième Internationale\nCRQI : Comité pour la Refondation de la Quatrième Internationale\nPOR : Partido Obrero Revolucionario, Bolivie, Guillermo Lora\nLRCI : League for a Revolutionary Communist International (Workers’ Power UK)\nL5I : Ligue pour la Cinquième Internationale\nPR : Permanent Revolution\n1985 : Crise du CIQI, Healy exclu pour VSS et corrupt. Khadhafi-Hussein\n› La Workers League de David North prend la tête du CIQI, le WRP rompt et éclate\n› une part rejoint la LIT, une part forme une Inter. ouvrière pour la reconst. QI (IORQI)\nCERCI : Comité de Enlace por la Reconstrucción de la CI. POR (Arg., Bol., Brés.)\nMRQI : Mouvement pour refondation de la QI, rejoint par EEK (Grèce) et DIP (Turquie)"
+  },
+  {
+   "annee": 1982,
+   "texte": ""
+  },
+  {
+   "annee": 1988,
+   "texte": "SWP (USA) : s’aligne sur Castro, rompt avec le trotskisme (1982)\n› Scission formalisée avec la Pathfinder tendency en 1990\n› Ruptures de Socialist Action et Solidarity (devenue section du SU-QI)\nTMI : Tendance Marxiste Internationale\nEIT : Entente internationale des travailleurs et des peuples\nSU-QI : stratégie des « partis larges » dans les années 1990-2000\n2003 : le SU est renommé en Comité international"
+  },
+  {
+   "annee": 1995,
+   "texte": ""
+  },
+  {
+   "annee": 2000,
+   "texte": "LIT-QI : Ligue internationale des travailleurs\nUIT-QI : Unité Internationale des Travailleurs\nFT-QI : Fraction Trotskiste (PTS Argentine, CCR France)\nPCI (lambertiste) : Parti Communiste Internationaliste\nCCI du PT : Courant Communiste Internationaliste du Parti des Travailleurs\nGTRQI : Groupe trotsk. pour reconst. QI, Omar Fernandez, Toute la Vérité\nLa Commune : Groupe fondé par P. Carrasquedo en 1992, ds NPA jusq. 2014\nGSI : Groupe Socialiste Internationaliste, autour de A. Guzman\nCPS : Combattre Pour le Socialisme (S. Just)\nCRI : Groupe Communiste Révolutionnaire Internationaliste\nCIQI : les SEP (Socialist Equality Party) et le site WSWS\nLCI : Ligue Communiste Internationale (spart.), LTF : Ligue trotsk. de France\nTBI : Tendance Bolchévique Internationale\nLQI : Ligue pour la Quatrième internationale (J. Norden)"
+  },
+  {
+   "annee": 2010,
+   "texte": ""
+  },
+  {
+   "annee": 2013,
+   "texte": "GR : Gauche Révolutionnaire (dans le NPA jusqu'en 2012)\nSFQI : Section Française de la QI = GA+GU+ ex LCR dans le NPA\nGA : Gauche anticapitaliste ➔ FdG en 2012, fusion ds Ensemble! en 2015\nRiposte (ds PCF). 2014 : scission Riposte / Révolution (➔ PCR en 2024)\nICR : Internationale communiste révolutionnaire\nISA : International Socialist Alternative\nIRI : Izquierda Revolucionaria Internacional\nCF : Counterfire\nRCIT : Revolutionary Communist International Tendency\nLIS : Liga internacional socialista\nCRP-QI : Courant Révolution Permanente (ex FT-QI, 2025)\nCORI-QI : Courant ouvrier révolutionnaire international\nCIR : Comité Internacional por la Reconstrucción"
+  },
+  {
+   "annee": 2013,
+   "texte": ""
+  },
+  {
+   "annee": 2017,
+   "texte": ""
+  },
+  {
+   "annee": 2023,
+   "texte": ""
+  }
+ ]
+}

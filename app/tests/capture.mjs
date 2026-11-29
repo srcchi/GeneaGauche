@@ -15,13 +15,16 @@ const CHROME = [process.env.CHROME, "C:/Program Files/Google/Chrome/Application/
 
 const navigateur = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--no-first-run"] });
 const page = await navigateur.newPage();
-await page.setViewport({ width: 1400, height: 900, deviceScaleFactor: 1.5 });
+const [vl, vh] = (process.env.VUE || "1400x900").split("x").map(Number);  // VUE="3200x2400" : grande fenêtre
+await page.setViewport({ width: vl, height: vh, deviceScaleFactor: process.env.VUE ? 1 : 1.5 });
 let serveur;
 if (vue === "app") {
   serveur = await preview({ root: APP, logLevel: "silent", preview: { port: 4175, strictPort: true } });
   // q : un identifiant, « accueil », ou « comparer/Q…/Q… »
   await page.goto(`${serveur.resolvedUrls.local[0]}#${q === "accueil" ? "" : q}`, { waitUntil: "networkidle0" });
   await page.waitForSelector(".fiche h1, .accueil h2");
+  // DEFILER="900" : fait défiler la frise de 900 px vers le bas (scénarios hauts, comme l'arbre des Internationales)
+  if (process.env.DEFILER) await page.$eval(".defilement", (d, px) => { d.scrollTop = Number(px); }, process.env.DEFILER);
   // SURVOL="1990/Parti socialiste (France)" : souris sur cette barre à cette année (curseur des dirigeants)
   if (process.env.SURVOL) {
     const [an, nom] = process.env.SURVOL.split("/");

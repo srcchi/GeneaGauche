@@ -115,6 +115,39 @@ def lire(t):
     return noeuds, aretes
 
 
+def annees_des_rangs(t):
+    """Année approchée de chaque nœud aligné sur l'axe du dessin ({ rank=same; t12; IS; … }) : l'axe est une
+    suite de jalons dont un sur trois porte une décennie (t12 = « 1960 ») ; les autres sont interpolés."""
+    axe = t[t.find("subgraph axe_temps"):]
+    axe = axe[:axe.find("}")]
+    jalons = re.findall(r"^\s*(\w+)\s*\[([^\]]*)\]", axe, re.M)
+    ordre = [j for j, _ in jalons if j not in ("node",)]
+    connus = {i: int(m.group(1)) for i, (j, a) in enumerate(jalons) if j != "node"
+              for m in [re.search(r'label="(\d{4})"', a)] if m}
+    connus = {ordre.index(jalons[i][0]): v for i, v in connus.items()}
+    cles = sorted(connus)
+    pente = (connus[cles[-1]] - connus[cles[0]]) / (cles[-1] - cles[0])
+
+    def annee(i):
+        avant = max((k for k in cles if k <= i), default=None)
+        apres = min((k for k in cles if k >= i), default=None)
+        if avant is None:
+            return round(connus[apres] - (apres - i) * pente)
+        if apres is None:
+            return round(connus[avant] + (i - avant) * pente)
+        if avant == apres:
+            return connus[avant]
+        return round(connus[avant] + (i - avant) * (connus[apres] - connus[avant]) / (apres - avant))
+    res = {}
+    for groupe in re.findall(r"\{\s*rank=same;([^}]*)\}", t):
+        ids = [x.strip() for x in groupe.split(";") if x.strip()]
+        jalon = next((x for x in ids if x in ordre), None)
+        if jalon:
+            for x in ids:
+                res.setdefault(x, annee(ordre.index(jalon)))
+    return res
+
+
 def main():
     t = dot()
     noeuds, aretes = lire(t)
@@ -290,6 +323,37 @@ def main():
                             " ; ".join(chemin[:2])[:600]])
                 n_dir += 1
     print(f"dirigeants : {n_dir} filiations entre Internationales -> data/sortie/wikirouge_dirigeants.csv")
+
+    # Arbre des Internationales (scénario de l'application, affichage seulement, attribué à WikiRouge) :
+    # chaque Internationale du dessin avec son année, son Internationale d'origine, les dirigeants de la flèche,
+    # son courant, ses sections françaises reconnues ; et les encadrés d'histoire, avec leur année.
+    annee_rang = annees_des_rangs(t)
+    arbre = dict(source=URL, internationales=[], notes=[])
+    for l in lignes:
+        q = l[0]
+        parent, annees, noms, chemin = origine[q]
+        explicite = re.findall(r"\d{4}", noeuds[q]["annee"]) or annees or re.findall(r"_(\d{4})$", q)
+        annee = explicite[0] if explicite else annee_rang.get(q)
+        _, _, _, _, col = remonter(q)
+        col = col or couleur_de(q)[0]
+        arbre["internationales"].append(dict(
+            id=q, sigle=l[1], nom=l[2], annee=int(annee) if annee else None, approx=not explicite,
+            parent=parent, dirigeants=[x.strip() for x in noms if x.strip() and not re.fullmatch(r"\W*|Réunification|FB", x.strip())],
+            courant=legende.get(col, "") if col else "", couleur=col if col in legende else None,
+            sections_fr=list(dict.fromkeys(i for s in sections(q) for p in s["parties"] for i in sigles_fr.get(norm(p), [])
+                                           if len(set(sigles_fr[norm(p)])) == 1)),
+            equivalent=l[9], citation=l[11][:600]))
+    for q, n in noeuds.items():
+        if n["genre"] == "note" and annee_rang.get(q):
+            # une ligne par repère (les <BR/> du dessin), pas un seul bloc
+            lignes_note = [texte(x) for x in re.split(r"(?i)<BR[^>]*>", valeur(n["attrs"], "label") or "")]
+            arbre["notes"].append(dict(annee=annee_rang[q], texte="\n".join(x for x in lignes_note if x)))
+    arbre["notes"].sort(key=lambda x: x["annee"])
+    import json
+    with open(os.path.join(SORTIE, "wikirouge_arbre.json"), "w", encoding="utf-8") as f:
+        json.dump(arbre, f, ensure_ascii=False, indent=1)
+    print(f"arbre : {len(arbre['internationales'])} Internationales ({sum(1 for x in arbre['internationales'] if x['approx'])} "
+          f"datées par leur rang seulement), {len(arbre['notes'])} encadrés -> data/sortie/wikirouge_arbre.json")
 
     absentes = [l for l in lignes if not l[9]]
     print(f"{len(lignes)} Internationales sur le dessin : {len(lignes) - len(absentes)} déjà dans nos données, "

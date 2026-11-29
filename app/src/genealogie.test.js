@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { chercher, comparer, genealogie, indexer, placer } from "./genealogie.js";
+import { INTER, chercher, comparer, genealogie, indexer, placer, placerInternationales } from "./genealogie.js";
 
 const donnees = JSON.parse(readFileSync(new URL("../public/graphe.json", import.meta.url), "utf-8"));
 const index = indexer(donnees);
@@ -104,4 +104,22 @@ test("entrisme : Révolution dans le PCF (2001-2016), puis soutien à LFI", () =
   const cas = donnees.entrismes.filter((e) => e.entriste === rev);
   assert.ok(cas.some((e) => e.hote === id("PCF (1920)") && e.nature === "entrisme" && e.debut === 2001 && e.fin === 2016));
   assert.ok(cas.some((e) => e.hote === id("LFI") && e.nature === "soutien"));
+});
+
+test("arbre des Internationales : boîtes sans chevauchement, chaque fille dans sa propre colonne, QI sous l'IC", () => {
+  const m = placerInternationales(donnees.arbre_internationales);
+  const parId = new Map(m.boites.map((b) => [b.n.id, b]));
+  for (const a of m.boites) {
+    for (const b of m.boites) {
+      if (a === b || a.x !== b.x) continue;
+      const fa = Math.max(a.yFin, a.y + INTER.BOITE_H);
+      const fb = Math.max(b.yFin, b.y + INTER.BOITE_H);
+      assert.ok(fa <= b.y || fb <= a.y, `${a.n.sigle} et ${b.n.sigle} se chevauchent`);
+    }
+  }
+  for (const t of m.traits.filter((x) => x.principale)) {
+    assert.notEqual(parId.get(t.f.b).x, parId.get(t.f.a).x, `${t.f.a} -> ${t.f.b} : la fille a sa propre colonne`);
+  }
+  assert.ok(parId.get("Q206682").y > parId.get("Q163931").y, "la QI (1938) est plus bas que l'IC (1919)");
+  assert.ok(m.boites.some((b) => b.n.id.startsWith("wr:")), "les Internationales du dessin de WikiRouge");
 });

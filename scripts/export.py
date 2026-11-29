@@ -37,6 +37,53 @@ def retenue(o, causes, douteux):
             and o["famille"] in R.FAMILLES and o["famille"] != R.VOIE_SANS_GEN)
 
 
+def arbre_internationales(inter, filiations, orgs, sortie):
+    """Scénario « Arbre des Internationales » : nos Internationales datées et leurs filiations citées, plus la
+    branche de la Quatrième Internationale du dessin de WikiRouge (CC0, affichage seulement, attribué) : ses
+    Internationales absentes de nos données et les flèches que nous n'avons pas. Nos dates l'emportent."""
+    noeuds = {}
+    for i in inter:
+        if not str(i["debut"] or "").isdigit():
+            continue
+        noeuds[i["id"]] = dict(id=i["id"], sigle=i["sigle"] or i["nom"], nom=i["nom"], debut=int(i["debut"]), approx=False,
+                               fin=int(i["fin"]) if str(i["fin"] or "").isdigit() else None,
+                               fin_inconnue=False, couleur=i["couleur_courant"] or i["couleur"], courant=i["courant"],
+                               sections=[m["id"] for m in i["membres"] if m["id"] in orgs],
+                               nous=True, wikirouge=False, page=i["id"])
+    toutes = {i["id"] for i in inter}
+    sigles_nous = {n["sigle"] for n in noeuds.values()}
+    aretes = [dict(a=f["a"], b=f["b"], t=f["t"], rel=f["rel"], dirigeants=f["dirigeants"], source=f["source"],
+                   url=f["url"], citation=f["citation"]) for f in filiations if f["a"] in noeuds and f["b"] in noeuds]
+    chemin = os.path.join(sortie, "wikirouge_arbre.json")
+    notes, url_wr = [], None
+    if os.path.exists(chemin):
+        with open(chemin, encoding="utf-8") as f:
+            wr = json.load(f)
+        url_wr = wr["source"]
+        # nœud du dessin -> notre identifiant, sinon « wr:SIGLE » (CIO, CIO_1992, CIO_2019 : une seule Internationale)
+        cle = {x["id"]: (x["equivalent"] if x["equivalent"] in noeuds else f"wr:{x['sigle']}") for x in wr["internationales"]}
+        for x in sorted(wr["internationales"], key=lambda x: x["annee"] or 9999):
+            k = cle[x["id"]]
+            n = noeuds.get(k)
+            if n is None:
+                # « IS » du dessin (Cliff) n'est pas l'Internationale socialiste : le courant les distingue
+                sigle = x["sigle"] if x["sigle"] not in sigles_nous else f"{x['sigle']} ({x['courant'].split(' (')[0]})"
+                n = noeuds[k] = dict(id=k, sigle=sigle, nom=x["nom"] or sigle, debut=x["annee"], approx=x["approx"],
+                                     fin=None, fin_inconnue=True, couleur=x["couleur"] or "#8a8790", courant=x["courant"],
+                                     sections=[], nous=False, wikirouge=True, citation=x["citation"],
+                                     page=x["equivalent"] if x["equivalent"] in toutes else None)
+            n["wikirouge"] = True
+            n["sections"] += [s for s in x["sections_fr"] if s in orgs and s not in n["sections"]]
+            p = cle.get(x["parent"])
+            if p and p != k and p in noeuds and not any({a["a"], a["b"]} == {p, k} for a in aretes):
+                aretes.append(dict(a=p, b=k, t=n["debut"] if n["nous"] else x["annee"], rel="issue de", dirigeants=x["dirigeants"], source="WikiRouge",
+                                   url=url_wr, citation=x["citation"]))
+        notes = [n for n in wr["notes"] if n["texte"] and not n["texte"].startswith("Familles")]
+    noeuds = {k: n for k, n in noeuds.items() if n["debut"]}
+    aretes = [a for a in aretes if a["a"] in noeuds and a["b"] in noeuds]
+    return dict(internationales=list(noeuds.values()), filiations=aretes, notes=notes, source_wikirouge=url_wr)
+
+
 def main():
     orgs, liens, inter, T_AUJ = R.charger(tous=True)
     sortie = os.path.join(RACINE, "data", "sortie")
@@ -155,6 +202,22 @@ def main():
                 m["fin"] = next((n["debut"] for n in ms if n["role"] == m["role"] and n["debut"] > m["debut"]),
                                 o["an_fin"] if isinstance(o["an_fin"], int) else None)
         o["mandats"] = ms
+    # Infobox de l'article des organisations hors de l'arbre complet (scripts/infobox.py, data/sortie/
+    # infobox_fiches.json) : affichée dans leur fiche seulement, sans rien changer à l'arbre (choix de
+    # l'utilisateur, 29 novembre 2026). Les organisations de l'arbre ont déjà ces faits dans leurs phrases.
+    chemin_ib = os.path.join(sortie, "infobox_fiches.json")
+    fiches_ib = json.load(open(chemin_ib, encoding="utf-8")) if os.path.exists(chemin_ib) else {}
+    ids_app = {o["id"] for o in sortie_orgs}
+    for o in sortie_orgs:
+        ib = fiches_ib.get(o["id"])
+        if o["dans_arbre"] or not ib:
+            continue
+        champs = {}
+        for v in ib["valeurs"]:
+            cibles = [c["id"] for c in v["cibles"] if c["id"] in ids_app and c["id"] != o["id"]]
+            champs.setdefault(v["champ"], []).append(dict(texte=v["texte"], ids=cibles))
+        texte, url = R.lien_source(f"fr:{ib['titre']}")
+        o["infobox"] = dict(champs=[dict(champ=k, valeurs=vs) for k, vs in champs.items()], source=texte, url=url)
     debut_de = {o["id"]: o["debut"] for o in sortie_orgs}
     sortie_liens = []
     for l in liens:
@@ -243,12 +306,13 @@ def main():
                     o["phrases"].append(f"{phrase} [{len(o['sources'])}].")
     styles = {k: dict(nom=v["nom"], couleur=v["couleur"], tirets=v.get("dash") or None, epaisseur=v["w"])
               for k, v in R.STYLE_LIEN.items()}
+    arbre_inter = arbre_internationales(sortie_inter, filiations_inter, {o["id"] for o in sortie_orgs}, sortie)
     donnees = dict(
         genere_le=R.datetime.date.today().isoformat(), aujourdhui=round(T_AUJ, 3),
         licence="Citations de Wikipédia (CC BY-SA 4.0, chaque citation renvoie à son article) et Wikidata (CC0)",
         familles=familles, styles_liens=styles,
         organisations=sortie_orgs, liens=sortie_liens, internationales=sortie_inter, entrismes=entrismes,
-        filiations_inter=filiations_inter,
+        filiations_inter=filiations_inter, arbre_internationales=arbre_inter,
         # citées dans une fiche mais hors du périmètre de l'application : leur sigle seulement
         autres_noms=ecartees)
     os.makedirs(os.path.dirname(SORTIE), exist_ok=True)

@@ -90,6 +90,31 @@ await essai("curseur : survoler la barre du PS en 1990 nomme Pierre Mauroy, la f
   verifier(fiche.includes("Lionel Jospin") && fiche.includes("Olivier Faure"), "liste des dirigeants incomplète");
 });
 
+await essai("arbre des Internationales : depuis l'accueil, le dessin, puis un clic sur la QI ouvre sa frise", async () => {
+  await page.goto(base, { waitUntil: "networkidle0" });
+  await page.click('a[href="#internationales"]');
+  await attendreHash("#internationales");
+  await page.waitForSelector("g.boite-inter");
+  verifier((await page.$$("g.boite-inter")).length > 60, "trop peu d'Internationales");
+  const texte = await page.$eval(".fiche", (f) => f.textContent);
+  verifier(texte.includes("WikiRouge") && texte.includes("Repères"), "attribution ou repères absents");
+  const qi = await page.$('g.boite-inter[aria-label="Quatrième Internationale"]');
+  await qi.evaluate((g) => g.scrollIntoView({ block: "center", inline: "center" }));
+  await qi.click();
+  await attendreHash("#internationale/Q206682");
+});
+
+await essai("hors de l'arbre complet : la fiche de l'ACA montre l'infobox de son article, avec un renvoi cliquable", async () => {
+  await page.goto(`${base}#Q18213920`, { waitUntil: "networkidle0" });
+  await page.waitForSelector(".fiche h1");
+  await page.waitForSelector("dl.infobox");
+  const texte = await page.$eval("dl.infobox", (d) => d.textContent);
+  verifier(texte.includes("successeur") && texte.includes("idéologie"), `infobox : ${texte}`);
+  const avant = await hash();
+  await page.click("dl.infobox button.lien-org");
+  await page.waitForFunction((h) => decodeURIComponent(location.hash) !== h, { timeout: 5000 }, avant);
+});
+
 await essai("recherche « lfi » puis Entrée", async () => {
   await page.type("input[type=search]", "lfi");
   await page.waitForSelector(".suggestions li");

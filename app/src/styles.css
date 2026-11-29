@@ -107,6 +107,23 @@ sup a { text-decoration: none; font-family: Arial, Helvetica, sans-serif; font-s
   border-radius: 10px; background: var(--carte); color: var(--texte); font: inherit;
   transition: transform .12s, box-shadow .12s; }
 .carte:hover, .carte:focus-visible { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.12); outline: none; }
+a.carte { color: inherit; text-decoration: none; }
+.carte-large { max-width: 560px; margin: 0 0 14px; height: auto; }
+/* Scénario « Arbre des Internationales » */
+.arbre-inter { max-height: 78vh; }
+.annee-axe { font-size: 11px; fill: #6b6872; font-variant-numeric: tabular-nums; }
+.annee-scission { font-size: 10px; font-weight: bold; fill: #1a1a1a; text-anchor: end; paint-order: stroke;
+  stroke: var(--frise); stroke-width: 3px; }
+.sigle-inter { font-size: 12px; font-weight: bold; pointer-events: none; }
+.boite-inter.cliquable { cursor: pointer; }
+.boite-inter.cliquable:hover rect, .boite-inter:focus-visible rect { filter: brightness(1.12); outline: none; }
+.sections-inter { font-size: 10px; fill: #55535c; paint-order: stroke; stroke: var(--frise); stroke-width: 3px; }
+.lien-section { fill: #9b1c1c; cursor: pointer; text-decoration: underline; }
+.legende-arbre { list-style: none; padding: 0; margin: 0 0 8px; font-size: 14px; line-height: 1.5; }
+.legende-arbre li { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
+.reperes { font-size: 14px; line-height: 1.45; margin: 0 0 12px; }
+.reperes dt { font-weight: bold; margin-top: 8px; }
+.reperes dd { margin: 2px 0 0; color: var(--doux); white-space: pre-line; }
 .carte-titre { font-family: Georgia, "Times New Roman", serif; font-size: 17px; font-weight: bold; }
 .carte-texte { font-size: 14px; color: var(--doux); flex: 1; }
 .carte-pied { font-size: 13px; color: var(--doux); }
@@ -144,6 +161,10 @@ footer { padding: 12px 16px 20px; border-top: 1px solid var(--bord); font-size: 
 .etiquette-dirigeants.estompe { opacity: .25; }
 .curseur-date { stroke: #1a1a1a; stroke-width: 2; pointer-events: none; }
 .survol-dirigeants { margin-top: 2px; }
+.infobox { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0 0 6px; font-size: 15px;
+  background: #fff; border: 1px solid #e2ddd3; border-radius: 6px; padding: 10px 12px; }
+.infobox dt { font-weight: bold; color: var(--doux); }
+.infobox dd { margin: 0; }
 .mandats { padding-left: 1.1em; font-size: 15px; line-height: 1.5; }
 .etiquette-cas.sans-date { font-style: italic; fill: #55535c; cursor: pointer; }
 

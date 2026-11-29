@@ -1718,7 +1718,8 @@ def main():
     sans_genealogie = set()
     derniere = {r.get("id", "").strip(): r for r in lire(os.path.join("manuel", "actifs_absents.csv"))}
     for q, r in derniere.items():         # le fichier ne fait que grandir : la dernière ligne l'emporte
-        if r.get("decision", "").strip() != "colonne" or q not in noeuds or not r.get("source", "").strip():
+        # q in graphe : une organisation sortie du périmètre (centre, d'après son infobox) n'a pas de colonne
+        if r.get("decision", "").strip() != "colonne" or q not in graphe or not r.get("source", "").strip():
             continue
         if not noeuds[q]["fondation"]:
             stats["sans_genealogie_sans_date"] += 1
