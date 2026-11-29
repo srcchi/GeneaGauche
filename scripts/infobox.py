@@ -77,7 +77,57 @@ CHAMPS = {
     "journal": "publication", "journaux": "publication", "publication": "publication", "publications": "publication",
     "organe de presse": "publication",
     "domaine": "domaine", "secteur": "domaine", "objectif": "domaine",
+    "chefs principaux": "dirigeant", "partis": "partis",
 }
+
+# Fiche seulement : d'autres modèles d'infobox (faction armée, groupe parlementaire) ; le graphe garde
+# INFOBOX_PREFIXES, l'arbre n'en dépend pas
+PREFIXES_FICHE = INFOBOX_PREFIXES + ("infobox faction", "infobox groupe parlementaire")
+# « {{Infobox Organisation2}} » sans paramètre affiche les données de Wikidata : pour ces pages, la fiche
+# reprend ces propriétés (source Wikidata), pour les champs que l'article ne remplit pas
+PROPS_FICHE = [("P1365", "pred"), ("P155", "pred"), ("P1366", "succ"), ("P156", "succ"), ("P807", "scission_de"),
+               ("P463", "affiliation"), ("P749", "affiliation"), ("P1142", "ideologie"), ("P1387", "positionnement"),
+               ("P112", "fondateur"), ("P488", "dirigeant"), ("P3975", "dirigeant"), ("P2813", "publication"),
+               ("P167", "succ"), ("P31", "type")]
+WIKIDATA = "https://www.wikidata.org/w/api.php"
+
+
+def wikidata_fiches(qids):
+    """Propriétés PROPS_FICHE des organisations et libellés de leurs valeurs ; un seul téléchargement, gardé
+    dans data/sortie/cache_wikidata_fiches.json (jamais refait)."""
+    chemin = os.path.join("sortie", "cache_wikidata_fiches.json")
+    cache = cache_lire(chemin)
+    cache.setdefault("_libelles", {})
+
+    def charger(ids, props):
+        for i in range(0, len(ids), 50):
+            params = dict(action="wbgetentities", ids="|".join(ids[i:i + 50]), props=props, format="json",
+                          languages="fr|mul|en")
+            for essai in range(6):
+                r = requests.get(WIKIDATA, params=params, headers=HEADERS, timeout=60)
+                if r.status_code == 429:
+                    time.sleep(min(int(r.headers.get("Retry-After", 5) or 5), 60))
+                    continue
+                r.raise_for_status()
+                time.sleep(0.5)
+                yield from r.json().get("entities", {}).items()
+                break
+    manque = sorted(q for q in qids if q not in cache)
+    for q, e in charger(manque, "claims"):
+        cache[q] = {}
+        for prop, cs in e.get("claims", {}).items():   # toutes les valeurs « élément » : pas de second téléchargement
+            for c in cs:
+                v = c.get("mainsnak", {}).get("datavalue", {}).get("value")
+                if isinstance(v, dict) and v.get("id"):
+                    cache[q].setdefault(prop, []).append(v["id"])
+    utiles = {p for p, _ in PROPS_FICHE}
+    valeurs = sorted({v for q in qids for p, vs in cache.get(q, {}).items() if p in utiles for v in vs}
+                     - set(cache["_libelles"]))
+    for v, e in charger(valeurs, "labels"):
+        lab = e.get("labels", {})
+        cache["_libelles"][v] = (lab.get("fr") or lab.get("mul") or lab.get("en") or {}).get("value", v)
+    cache_ecrire(chemin, cache)
+    return cache
 
 COURANTS = {
     "trotskyste": r"trotsk",
@@ -232,20 +282,32 @@ def annee(valeur):
     return int(m.group(1)) if m else None
 
 
-def lire_infobox(texte, compteur_modeles, compteur_params):
+def lire_infobox(texte, compteur_modeles, compteur_params, prefixes=INFOBOX_PREFIXES, fiche=False):
+    """fiche=True (fiche seulement, le graphe n'en dépend pas) : lit aussi les paires « option-1 = Président /
+    valeur-1 = [[…]] », et ignore le secrétaire général d'un groupe parlementaire (fonction administrative)."""
     code = mwparserfromhell.parse(texte)
     for tpl in code.filter_templates(recursive=False):
         nom = str(tpl.name).strip().lower()
         if nom.startswith("infobox"):
             compteur_modeles[nom] += 1
-        if nom.startswith(INFOBOX_PREFIXES):
+        if nom.startswith(prefixes):
             champs = defaultdict(list)
             for p in tpl.params:
                 cle = normaliser(p.name)
                 compteur_params[(nom, cle)] += 1
                 role = CHAMPS.get(cle)
+                if fiche and role == "dirigeant" and cle == "secretaire general" and "groupe parlementaire" in nom:
+                    continue
                 if role and str(p.value).strip():
                     champs[role].append(p.value)
+            if fiche:
+                for p in tpl.params:
+                    m = re.fullmatch(r"option[\s_-]*(\d+)", normaliser(p.name))
+                    if m and tpl.has(f"valeur-{m.group(1)}"):
+                        role = CHAMPS.get(normaliser(mwparserfromhell.parse(str(p.value)).strip_code()))
+                        valeur = tpl.get(f"valeur-{m.group(1)}").value
+                        if role and str(valeur).strip():
+                            champs[role].append(valeur)
             return champs
     return None
 
@@ -315,7 +377,7 @@ CHAMPS_FICHE = [("pred", "prédécesseur"), ("succ", "successeur"), ("scission_d
                 ("scission_vers", "scissions"), ("international", "Internationale"), ("affiliation", "affiliation"),
                 ("membres", "membres"), ("ideologie", "idéologie"), ("positionnement", "positionnement"),
                 ("fondateur", "fondé par"), ("dirigeant", "direction"), ("publication", "publication"),
-                ("domaine", "domaine")]
+                ("domaine", "domaine"), ("partis", "partis membres"), ("type", "type")]
 
 
 def ecrire_fiches(fiches):
@@ -323,13 +385,15 @@ def ecrire_fiches(fiches):
     l'infobox de son article, lus pour sa fiche seulement (choix de l'utilisateur, 29 novembre 2026 : l'arbre
     complet, ses liens et son périmètre n'en dépendent pas). Chaque valeur garde le texte du champ (citation)
     et les articles liés, résolus en identifiants quand c'est possible."""
-    cibles = {c for _, champs in fiches.values() for role, _ in CHAMPS_FICHE for v in champs.get(role, []) for c in liens(v)}
+    cibles = {c for _, champs, _ in fiches.values() for role, _ in CHAMPS_FICHE for v in champs.get(role, []) for c in liens(v)}
     # même règle : les résolutions de la fiche ont leur cache (data/cache_resolution.json sert au nettoyage)
     deja = cache_lire("cache_resolution.json")
     resolues = {c: tuple(deja[c]) for c in cibles if c in deja}
     resolues.update(resoudre(cibles - set(resolues), os.path.join("sortie", "cache_resolution_fiches.json")))
+    par_wikidata = sorted(q for _, (q, _, wd) in fiches.items() if wd and q.startswith("Q"))
+    wd = wikidata_fiches(par_wikidata) if par_wikidata else {"_libelles": {}}
     sortie = {}
-    for titre, (q, champs) in fiches.items():
+    for titre, (q, champs, organisation2) in fiches.items():
         valeurs = []
         for role, libelle in CHAMPS_FICHE:
             for v in champs.get(role, []):
@@ -343,7 +407,20 @@ def ecrire_fiches(fiches):
                 for c in liens(v):
                     t2, qid = resolues.get(c, (c, None))
                     cibles_v.append(dict(titre=t2, id=qid or f"fr:{t2}"))
-                valeurs.append(dict(champ=libelle, texte=texte, cibles=cibles_v, brut=str(v).strip()[:300]))
+                valeurs.append(dict(champ=libelle, texte=texte, cibles=cibles_v, brut=str(v).strip()[:300],
+                                    source="article"))
+        if organisation2 and q in wd:
+            remplis = {v["champ"] for v in valeurs}
+            libelle_de = dict(CHAMPS_FICHE)
+            for prop, role in PROPS_FICHE:
+                libelle = libelle_de[role]
+                if libelle in remplis:
+                    continue             # l'article remplit déjà ce champ : il l'emporte sur Wikidata
+                for v in wd[q].get(prop, []):
+                    nom = wd["_libelles"].get(v, v)
+                    if not any(x["champ"] == libelle and x["texte"] == nom for x in valeurs):
+                        valeurs.append(dict(champ=libelle, texte=nom, cibles=[dict(titre=nom, id=v)],
+                                            brut=f"Wikidata : {q} {prop} {v}", source="wikidata"))
         if valeurs:
             sortie[q] = dict(titre=titre, valeurs=valeurs)
     with open(os.path.join(DATA, "sortie", "infobox_fiches.json"), "w", encoding="utf-8") as f:
@@ -383,8 +460,11 @@ def main():
     fiches = {}
     for titre, d in textes.items():
         champs = lire_infobox(d["text"], modeles, params)
-        if champs is not None and titre in affichees:
-            fiches[titre] = (affichees[titre], champs)
+        if titre in affichees:
+            champs_fiche = lire_infobox(d["text"], Counter(), Counter(), PREFIXES_FICHE, fiche=True)
+            organisation2 = bool(re.search(r"\{\{\s*Infobox Organisation2", d["text"], re.I))
+            if champs_fiche is not None or organisation2:
+                fiches[titre] = (affichees[titre], champs_fiche or {}, organisation2)
         if titre not in pages:
             continue                  # page lue pour la fiche seulement : n'entre pas dans le graphe
         if champs is None:

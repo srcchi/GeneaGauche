@@ -248,6 +248,9 @@ INCONTOURNABLES = ["Parti communiste français", "Parti socialiste (France)",
 # ---------- Types d'organisation (étape 6) ----------
 # Types (1.1). Les anciens noms (première version de types.csv) sont convertis à la lecture.
 TYPES = ["parti", "coalition", "satellite", "internationale", "fondatrice", "étrangère"]
+# Groupes parlementaires (type Wikidata « groupe parlementaire ») : hors du sujet, ils vivent à l'intérieur du
+# parlement (décision de l'utilisateur, 29 novembre 2026). Jamais une fondatrice, jamais dans l'application.
+GROUPES_PARLEMENTAIRES = set()
 ANCIENS_TYPES = {"parti_ou_organisation": "parti", "international_ou_federation_europeenne": "internationale",
                  "etrangere": "étrangère", "groupe_arme": "satellite", "syndicat": "satellite",
                  "club_ou_cercle": "satellite", "media": "satellite"}
@@ -342,7 +345,16 @@ def classer_types(noeuds, classe, wikitext, stats, aretes=None):
     types_org, lignes = {}, []
     for q in a_classer:
         d = noeuds[q]
-        if classe[q] == "internationale":
+        # groupe parlementaire : avant toute autre règle (un « courant d'un parti » trouvé dans le texte ne doit
+        # pas le rattraper) ; aussi les groupes du Parlement européen, rangés jusque-là avec les Internationales
+        # (GGPE, Renew Europe, Alliance radicale européenne : décision de l'utilisateur, 29 novembre 2026)
+        l_groupe = next((l for l in (libs.get(x, "") for x in d["types"])
+                         if re.search(r"groupe parlementaire|groupe politique", l, re.I)), None)
+        if l_groupe and classe[q] in ("graphe", "internationale"):
+            GROUPES_PARLEMENTAIRES.add(q)
+        if q in GROUPES_PARLEMENTAIRES:
+            t, pourquoi = "coalition", f"type Wikidata : {l_groupe} (groupe d'élus, pas une organisation)"
+        elif classe[q] == "internationale":
             t, pourquoi = "international_ou_federation_europeenne", "type Wikidata ou nom d'Internationale"
         elif classe[q] == "etranger":
             t, pourquoi = "etrangere", "hors de France (voir perimetre_exclu.csv)"
@@ -371,6 +383,7 @@ def classer_types(noeuds, classe, wikitext, stats, aretes=None):
                 t, pourquoi = "satellite", f"type Wikidata : {l_sat}"
             elif l_grp:
                 t, pourquoi = "coalition", f"type Wikidata : {l_grp} (groupe d'élus, pas une organisation)"
+                GROUPES_PARLEMENTAIRES.add(q)
             elif any(re.search(r"parti politique|organisation politique|mouvement politique", l, re.I)
                      for l in libelles):
                 t, pourquoi = "parti_ou_organisation", "type Wikidata : " + ", ".join(l for l in libelles if l)
@@ -401,7 +414,8 @@ def classer_types(noeuds, classe, wikitext, stats, aretes=None):
         t = ANCIENS_TYPES.get(t, t)
         # Une coalition de la liste explicite reste une coalition (ex. le Front de gauche,
         # dont le seul « descendant » est le Front de gauche Réunion, lien vers la page nationale)
-        if t in ("satellite", "coalition") and q in ancetres_de_partis                 and normaliser(d["label"]) not in coalitions:
+        if t in ("satellite", "coalition") and q in ancetres_de_partis \
+                and normaliser(d["label"]) not in coalitions and q not in GROUPES_PARLEMENTAIRES:
             pourquoi = f"{t} ancêtre d'un parti (organisme fondateur) ; {pourquoi}"
             t = "fondatrice"
         drapeaux = []
@@ -964,6 +978,8 @@ def main():
             classe[q] = "graphe"        # une fondatrice est dessinée (exception de R6)
         elif t in ("coalition", "satellite") and classe[q] == "graphe":
             classe[q] = t
+    for q in GROUPES_PARLEMENTAIRES:
+        classe[q] = "coalition"         # ni boîte, ni Internationale : leurs affiliations sont écartées
     ecrire_manuel_types(lignes_types, stats)
 
     # ================= Tri des arêtes selon les ensembles =================
@@ -1808,6 +1824,9 @@ def main():
             else:
                 cause = "non_ancetre_d_une_active"
             lignes_elag.append([q, lab(q), cause, statut, d.get("famille", ""), ""])
+        elif q in GROUPES_PARLEMENTAIRES:
+            lignes_elag.append([q, lab(q), "groupe_parlementaire", statut, d.get("famille", ""),
+                                "groupe d'élus à l'intérieur du parlement : hors du sujet"])
         elif classe[q] in ("coalition", "satellite"):
             parent = next((p for p, sats in emanations.items() if q in sats), None)
             lignes_elag.append([q, lab(q), classe[q], statut, d.get("famille", ""),

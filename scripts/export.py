@@ -27,7 +27,8 @@ def an(t):
 
 # Hors de l'arbre principal, on garde les organisations écartées pour une raison de lisibilité (isolées,
 # sans descendance active, fin à dater) ; pas celles que la chaîne a jugées hors du sujet ou incertaines.
-CAUSES_EXCLUES = {"hors_perimetre", "famille_non_determinee", "rejet_porte"}
+# Groupes parlementaires : à l'intérieur du parlement, hors du sujet (décision de l'utilisateur, 29 novembre 2026)
+CAUSES_EXCLUES = {"hors_perimetre", "famille_non_determinee", "rejet_porte", "groupe_parlementaire"}
 
 
 def retenue(o, causes, douteux):
@@ -215,9 +216,17 @@ def main():
         champs = {}
         for v in ib["valeurs"]:
             cibles = [c["id"] for c in v["cibles"] if c["id"] in ids_app and c["id"] != o["id"]]
-            champs.setdefault(v["champ"], []).append(dict(texte=v["texte"], ids=cibles))
-        texte, url = R.lien_source(f"fr:{ib['titre']}")
-        o["infobox"] = dict(champs=[dict(champ=k, valeurs=vs) for k, vs in champs.items()], source=texte, url=url)
+            champs.setdefault(v["champ"], []).append(dict(texte=v["texte"], ids=cibles,
+                                                          wikidata=v.get("source") == "wikidata"))
+        sources = []
+        if any(v.get("source", "article") == "article" for v in ib["valeurs"]):
+            texte, url = R.lien_source(f"fr:{ib['titre']}")
+            sources.append(dict(texte=texte, url=url))
+        if any(v.get("source") == "wikidata" for v in ib["valeurs"]):
+            # « {{Infobox Organisation2}} » sans paramètre : l'infobox de l'article affiche ces données
+            sources.append(dict(texte="Wikidata, affichée par l'infobox de l'article",
+                                url=f"https://www.wikidata.org/wiki/{o['id']}"))
+        o["infobox"] = dict(champs=[dict(champ=k, valeurs=vs) for k, vs in champs.items()], sources=sources)
     debut_de = {o["id"]: o["debut"] for o in sortie_orgs}
     sortie_liens = []
     for l in liens:

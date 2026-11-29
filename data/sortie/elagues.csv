@@ -8,7 +8,7 @@ Q56310810,Action régionaliste corse,hors_perimetre,fin_connue,à classer,
 Q104186211,Action révolutionnaire LGBTI,a_dater,fin_inconnue,maoïstes,
 Q2826062,Affiche rouge,satellite,fin_connue,maoïstes,
 Q18213920,Alliance communiste-anarchiste,a_dater,fin_inconnue,anarchistes et libertaires,
-Q50867068,Alliance des Républicains de Gauche et des Radicaux Indépendants,coalition,fin_inconnue,radicaux,
+Q50867068,Alliance des Républicains de Gauche et des Radicaux Indépendants,groupe_parlementaire,fin_inconnue,radicaux,groupe d'élus à l'intérieur du parlement : hors du sujet
 Q111630714,Alliance des jeunes pour la révolution,a_dater,fin_inconnue,communistes,
 Q93219875,Alliance des jeunes pour le socialisme,isolee,fin_deduite,trotskystes,
 Q111630485,Alliance des jeunes révolutionnaires,a_dater,fin_inconnue,trotskystes,
@@ -18,6 +18,7 @@ Q2838199,Alliance marxiste révolutionnaire,isolee,fin_connue,trotskystes,
 Q2838215,Alliance nationaliste corse,hors_perimetre,fin_connue,à classer,
 Q141873557,Alliance ouvrière anarchiste,a_dater,fin_inconnue,anarchistes et libertaires,
 Q2838234,Alliance pour la liberté des travailleurs,etrangere,fin_connue,,hors de France
+Q1651405,Alliance radicale européenne,groupe_parlementaire,fin_connue,radicaux,groupe d'élus à l'intérieur du parlement : hors du sujet
 Q2800109,Alliance socialiste républicaine,isolee,fin_connue,socialistes,
 Q87070507,Allons enfants,famille_non_determinee,actif_valide,à classer,
 Q2840413,Alternative démocratie socialisme,a_dater,fin_inconnue,socialistes,
@@ -166,7 +167,7 @@ Q111630205,Féministes révolutionnaires,isolee,actif_valide,anarchistes et libe
 Q2655651,Gauche anticapitaliste (Belgique),etrangere,fin_inconnue,,hors de France
 Q2519605,Gauche communiste d'Espagne,etrangere,fin_connue,,hors de France
 Q1809637,Gauche critique,etrangere,fin_connue,,hors de France
-Q2299260,Gauche indépendante,coalition,fin_inconnue,à classer,
+Q2299260,Gauche indépendante,groupe_parlementaire,fin_inconnue,à classer,groupe d'élus à l'intérieur du parlement : hors du sujet
 Q97367255,Gauche ouvrière et paysanne,non_ancetre_d_une_active,fin_connue,maoïstes,
 Q2358911,Gauche ouvrière internationaliste,etrangere,fin_inconnue,,hors de France
 Q1495917,Gauche plurielle,coalition,fin_inconnue,à classer,
@@ -176,31 +177,32 @@ Q3099346,Gauche révolutionnaire (1935-1938),famille_non_determinee,fin_connue,�
 Q3099354,Gauche sociale et radicale,a_dater,fin_inconnue,radicaux,
 Q3099357,Gauche socialiste,satellite,fin_inconnue,socialistes,organisation liée à Ligue communiste révolutionnaire
 Q11684178,Gauche socialiste (Argentine),etrangere,fin_inconnue,,hors de France
-Q33769773,Groupe Gauche démocratique,a_dater,fin_inconnue,à classer,
-Q33770496,Groupe Gauche démocratique,coalition,fin_inconnue,à classer,
-Q33731745,Groupe Gauche républicaine démocratique,coalition,fin_inconnue,à classer,
+Q33769773,Groupe Gauche démocratique,groupe_parlementaire,fin_inconnue,à classer,groupe d'élus à l'intérieur du parlement : hors du sujet
+Q33770496,Groupe Gauche démocratique,groupe_parlementaire,fin_inconnue,à classer,groupe d'élus à l'intérieur du parlement : hors du sujet
+Q33731745,Groupe Gauche républicaine démocratique,groupe_parlementaire,fin_inconnue,à classer,groupe d'élus à l'intérieur du parlement : hors du sujet
 Q138635112,Groupe Louise Michel-Marie Ferré,satellite,fin_connue,anarchistes et libertaires,
-Q33732325,Groupe Républicain socialiste,coalition,fin_inconnue,socialistes,
-Q33731262,Groupe Républicain socialiste et socialiste français,coalition,fin_inconnue,socialistes,
-Q60327384,Groupe Union Socialiste,coalition,fin_inconnue,socialistes,
-Q33762583,Groupe Union des gauches,coalition,fin_inconnue,à classer,
+Q33732325,Groupe Républicain socialiste,groupe_parlementaire,fin_inconnue,socialistes,groupe d'élus à l'intérieur du parlement : hors du sujet
+Q33731262,Groupe Républicain socialiste et socialiste français,groupe_parlementaire,fin_inconnue,socialistes,groupe d'élus à l'intérieur du parlement : hors du sujet
+Q60327384,Groupe Union Socialiste,groupe_parlementaire,fin_inconnue,socialistes,groupe d'élus à l'intérieur du parlement : hors du sujet
+Q33762583,Groupe Union des gauches,groupe_parlementaire,fin_inconnue,à classer,groupe d'élus à l'intérieur du parlement : hors du sujet
 Q111440554,Groupe activiste trans,isolee,fin_connue,anarchistes et libertaires,
 Q17425770,Groupe anarchiste d'Aimargues,isolee,fin_connue,anarchistes et libertaires,
 Q136907445,Groupe antifasciste Lyon et environs,isolee,fin_connue,anarchistes et libertaires,
-Q32860010,Groupe de l'Extrême-Gauche,isolee,fin_connue,radicaux,
-Q36214467,Groupe de la Fédération de la gauche démocrate et socialiste,a_dater,fin_inconnue,socialistes,
-Q3099348,Groupe de la Gauche radicale,a_dater,fin_inconnue,radicaux,
-Q2657162,Groupe des Indépendants de gauche,coalition,fin_inconnue,à classer,
-Q45892674,Groupe des Indépendants de gauche,coalition,fin_inconnue,à classer,
-Q33770699,Groupe des Républicains de gauche,a_dater,fin_inconnue,à classer,
-Q33528256,Groupe des Républicains radicaux-socialistes,coalition,fin_inconnue,radicaux,
-Q36377550,Groupe du Parti républicain radical et radical socialiste,coalition,fin_inconnue,radicaux,
-Q36217209,Groupe du Parti socialiste et des radicaux de gauche,coalition,fin_inconnue,radicaux,
+Q32860010,Groupe de l'Extrême-Gauche,groupe_parlementaire,fin_connue,radicaux,groupe d'élus à l'intérieur du parlement : hors du sujet
+Q36214467,Groupe de la Fédération de la gauche démocrate et socialiste,groupe_parlementaire,fin_inconnue,socialistes,groupe d'élus à l'intérieur du parlement : hors du sujet
+Q753711,Groupe de la Gauche au Parlement européen,groupe_parlementaire,fin_inconnue,socialistes,groupe d'élus à l'intérieur du parlement : hors du sujet
+Q3099348,Groupe de la Gauche radicale,groupe_parlementaire,fin_inconnue,radicaux,groupe d'élus à l'intérieur du parlement : hors du sujet
+Q2657162,Groupe des Indépendants de gauche,groupe_parlementaire,fin_inconnue,à classer,groupe d'élus à l'intérieur du parlement : hors du sujet
+Q45892674,Groupe des Indépendants de gauche,groupe_parlementaire,fin_inconnue,à classer,groupe d'élus à l'intérieur du parlement : hors du sujet
+Q33770699,Groupe des Républicains de gauche,groupe_parlementaire,fin_inconnue,à classer,groupe d'élus à l'intérieur du parlement : hors du sujet
+Q33528256,Groupe des Républicains radicaux-socialistes,groupe_parlementaire,fin_inconnue,radicaux,groupe d'élus à l'intérieur du parlement : hors du sujet
+Q36377550,Groupe du Parti républicain radical et radical socialiste,groupe_parlementaire,fin_inconnue,radicaux,groupe d'élus à l'intérieur du parlement : hors du sujet
+Q36217209,Groupe du Parti socialiste et des radicaux de gauche,groupe_parlementaire,fin_inconnue,radicaux,groupe d'élus à l'intérieur du parlement : hors du sujet
 Q17002659,Groupe féministe socialiste,isolee,fin_connue,socialistes,
 Q3117878,Groupe libertaire Jules Durand,isolee,actif_valide,anarchistes et libertaires,
 Q123783299,Groupe maoïste révolutionnaire,a_dater,fin_inconnue,maoïstes,
 Q3117881,Groupe marxiste internationaliste,etrangere,fin_connue,,hors de France
-Q32860104,Groupe ouvrier,a_dater,fin_inconnue,socialistes,
+Q32860104,Groupe ouvrier,groupe_parlementaire,fin_inconnue,socialistes,groupe d'élus à l'intérieur du parlement : hors du sujet
 Q3117906,Groupe pour la construction du Parti ouvrier révolutionnaire,a_dater,fin_inconnue,trotskystes,
 Q3117913,Groupe régionaliste breton,hors_perimetre,fin_connue,à classer,
 Q3117914,Groupe révolution socialiste,hors_perimetre,actif_valide,trotskystes,
@@ -477,7 +479,7 @@ Q100989633,Péyi Guyane,hors_perimetre,actif_valide,écologistes,
 Q65143318,Péyi-A,hors_perimetre,actif_valide,à classer,
 Q108331267,Pôle écologiste,coalition,actif_valide,écologistes,
 Q112898155,RED Jeunes,a_dater,fin_inconnue,communistes,
-Q3416470,Radical-citoyen-vert,coalition,fin_inconnue,écologistes,
+Q3416470,Radical-citoyen-vert,groupe_parlementaire,fin_inconnue,écologistes,groupe d'élus à l'intérieur du parlement : hors du sujet
 Q2271578,Rassemblement des gauches républicaines,famille_non_determinee,fin_connue,à classer,
 Q959435,Rassemblement du peuple franc-comtois,a_dater,fin_inconnue,à classer,
 Q3419904,Rassemblement démocratique martiniquais,hors_perimetre,actif_valide,à classer,
@@ -485,6 +487,7 @@ Q3419905,Rassemblement démocratique océanien,a_dater,fin_inconnue,à classer,
 Q631576,Rassemblement démocratique révolutionnaire,isolee,fin_connue,socialistes,
 Q104245000,Rassemblement organisé des communistes - marxistes-léninistes,isolee,actif_valide,maoïstes,
 Q115977909,Reconstruction communiste,a_dater,fin_inconnue,communistes,
+Q64590185,Renew Europe,groupe_parlementaire,fin_inconnue,à classer,groupe d'élus à l'intérieur du parlement : hors du sujet
 Q3058074,Régions et peuples solidaires,hors_perimetre,actif_valide,à classer,
 Q3456455,République et socialisme,a_dater,fin_inconnue,socialistes,
 Q3458343,Révolution !,non_ancetre_d_une_active,fin_connue,communistes,
@@ -556,13 +559,13 @@ Q105104850,fédération des Français à l’étranger du Parti socialiste,satel
 Q105079499,fédération des Hauts-de-Seine du Parti socialiste,satellite,actif_valide,socialistes,
 Q123785860,fédération des Yvelines du Parti socialiste,satellite,actif_valide,socialistes,
 Q131784007,fédération du Doubs du Parti socialiste,satellite,actif_valide,socialistes,
-Q2450519,groupe Gauche démocrate et républicaine,coalition,actif_valide,à classer,
-Q57540493,"groupe Libertés, indépendance, outre-mer et territoires",coalition,actif_valide,à classer,
-Q46610404,"groupe Socialiste, radical et citoyen",a_dater,fin_inconnue,radicaux,
-Q46612837,"groupe Socialiste, républicain et citoyen",a_dater,fin_inconnue,socialistes,
-Q46613924,"groupe Socialiste, écologiste et républicain",a_dater,fin_inconnue,écologistes,
-Q2236823,groupe socialiste à l'Assemblée nationale,isolee,actif_valide,socialistes,
-Q3117954,groupe écologiste,coalition,fin_connue,écologistes,
+Q2450519,groupe Gauche démocrate et républicaine,groupe_parlementaire,actif_valide,à classer,groupe d'élus à l'intérieur du parlement : hors du sujet
+Q57540493,"groupe Libertés, indépendance, outre-mer et territoires",groupe_parlementaire,actif_valide,à classer,groupe d'élus à l'intérieur du parlement : hors du sujet
+Q46610404,"groupe Socialiste, radical et citoyen",groupe_parlementaire,fin_inconnue,radicaux,groupe d'élus à l'intérieur du parlement : hors du sujet
+Q46612837,"groupe Socialiste, républicain et citoyen",groupe_parlementaire,fin_inconnue,socialistes,groupe d'élus à l'intérieur du parlement : hors du sujet
+Q46613924,"groupe Socialiste, écologiste et républicain",groupe_parlementaire,fin_inconnue,écologistes,groupe d'élus à l'intérieur du parlement : hors du sujet
+Q2236823,groupe socialiste à l'Assemblée nationale,groupe_parlementaire,actif_valide,socialistes,groupe d'élus à l'intérieur du parlement : hors du sujet
+Q3117954,groupe écologiste,groupe_parlementaire,fin_connue,écologistes,groupe d'élus à l'intérieur du parlement : hors du sujet
 Q84366602,lutte ouvriere faire entendre le camp des travailleurs,a_dater,fin_inconnue,à classer,
 Q125731201,prolétaires pour le communisme,isolee,fin_connue,communistes,
 Q115950346,section locale du PCF à Poissy,satellite,fin_inconnue,communistes,

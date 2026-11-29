@@ -165,6 +165,7 @@ footer { padding: 12px 16px 20px; border-top: 1px solid var(--bord); font-size: 
   background: #fff; border: 1px solid #e2ddd3; border-radius: 6px; padding: 10px 12px; }
 .infobox dt { font-weight: bold; color: var(--doux); }
 .infobox dd { margin: 0; }
+.infobox .wd { font-size: 10px; color: var(--doux); margin-left: 2px; }
 .mandats { padding-left: 1.1em; font-size: 15px; line-height: 1.5; }
 .etiquette-cas.sans-date { font-style: italic; fill: #55535c; cursor: pointer; }
 

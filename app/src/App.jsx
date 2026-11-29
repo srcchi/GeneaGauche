@@ -1172,6 +1172,7 @@ export function Fiche({ o, index, donnees, aller }) {
                   {c.valeurs.map((v, i) => (
                     <span key={i}>
                       {i ? " ; " : ""}{v.texte}
+                      {v.wikidata && o.infobox.sources.length > 1 && <sup className="wd" title="Wikidata">WD</sup>}
                       {v.ids.map((q) => index.orgs.has(q) && (
                         <React.Fragment key={q}>
                           {" "}<button className="lien-org" onClick={() => aller(q)}>→ {index.orgs.get(q).sigle}</button>
@@ -1184,7 +1185,12 @@ export function Fiche({ o, index, donnees, aller }) {
             ))}
           </dl>
           <p className="survol-source">
-            Lue dans l'article : <a href={o.infobox.url} target="_blank" rel="noopener">{o.infobox.source}</a>
+            Source :{" "}
+            {o.infobox.sources.map((s, i) => (
+              <React.Fragment key={s.url}>
+                {i ? " ; " : ""}<a href={s.url} target="_blank" rel="noopener">{s.texte}</a>
+              </React.Fragment>
+            ))}
           </p>
         </>
       )}

@@ -32,13 +32,13 @@ Q119360125,Administration générale de l'Assistance publique à Paris,Q2867205,
 Q1235686,gouvernement François Fillon I,Q730456,gouvernement François Fillon II,filiation,exclu -> exclu
 Q124218594,gouvernement Gabriel Attal,Q130240199,gouvernement Michel Barnier,filiation,exclu -> exclu
 Q12962,Debout la France,Q110627877,L'Avenir français,scission,exclu -> exclu
-Q130219314,Alliance de la gauche européenne pour les peuples et la planète,Q753711,Groupe de la Gauche au Parlement européen,appartenance,internationale -> internationale
+Q753711,Groupe de la Gauche au Parlement européen,Q130219314,Alliance de la gauche européenne pour les peuples et la planète,appartenance,coalition -> internationale
 Q130240199,gouvernement Michel Barnier,Q131438240,gouvernement François Bayrou,filiation,exclu -> exclu
 Q130303159,Union de l'opposition pour l'Europe et la défense des libertés,Q133832366,L'Union UDF-RPR,filiation,exclu -> exclu
 Q131438240,gouvernement François Bayrou,Q136193450,gouvernement Sébastien Lecornu I,filiation,exclu -> exclu
 Q131451896,Parti communiste révolutionnaire (Canada),Q1631185,Tendance marxiste internationale,appartenance,etranger -> internationale
 Q131580147,Q131580147,Q138332469,Audace Lyon,filiation,exclu -> exclu
-Q131672928,groupe socialiste révolutionnaire,Q2236823,groupe socialiste à l'Assemblée nationale,filiation,exclu -> graphe
+Q131672928,groupe socialiste révolutionnaire,Q2236823,groupe socialiste à l'Assemblée nationale,filiation,exclu -> coalition
 Q1321802,Mouvement républicain et citoyen,Q3412220,Pôle républicain,appartenance,graphe -> exclu
 Q1332068,Section française de l'Internationale ouvrière,Q2364065,Bloc démocratique sénégalais,scission,graphe -> exclu
 Q1332068,Section française de l'Internationale ouvrière,Q3088581,Front républicain (1956),appartenance,graphe -> exclu
@@ -58,7 +58,7 @@ Q136193450,gouvernement Sébastien Lecornu I,Q136471473,gouvernement Sébastien 
 Q1367039,Euronat,Q368067,Alliance européenne des mouvements nationaux,filiation,exclu -> internationale
 Q137353779,Q137353779,Q137369019,National Union of North African Muslims,filiation,exclu -> graphe
 Q1376486,Jeunes socialistes européens,Q7248622,Alliance progressiste,appartenance,internationale -> internationale
-Q1377231,Gauche anticapitaliste européenne,Q753711,Groupe de la Gauche au Parlement européen,appartenance,internationale -> internationale
+Q753711,Groupe de la Gauche au Parlement européen,Q1377231,Gauche anticapitaliste européenne,appartenance,coalition -> internationale
 Q1399996,Fédération ouvrière régionale argentine,Q55078537,Confédération internationale du travail,appartenance,etranger -> internationale
 Q141861456,Le Poing Levé,Q2455815,Courant Révolution Permanente – Quatrième Internationale,appartenance,satellite -> internationale
 Q142,France,Q131720477,Conseil du CERN,appartenance,exclu -> exclu
@@ -84,7 +84,7 @@ Q1549074,Parti socialiste (Irlande),Q1377231,Gauche anticapitaliste européenne,
 Q1549074,Parti socialiste (Irlande),Q158073,Comité pour une Internationale ouvrière,appartenance,etranger -> internationale
 Q1549074,Parti socialiste (Irlande),Q16000050,Solidarity (parti politique irlandais),appartenance,etranger -> etranger
 Q1549074,Parti socialiste (Irlande),Q21218940,Solidarité – Le peuple avant le profit,appartenance,etranger -> etranger
-Q1549074,Parti socialiste (Irlande),Q753711,Groupe de la Gauche au Parlement européen,appartenance,etranger -> internationale
+Q1549074,Parti socialiste (Irlande),Q753711,Groupe de la Gauche au Parlement européen,appartenance,etranger -> coalition
 Q1568745,Unser Land,Q639383,Alliance libre européenne,appartenance,exclu -> internationale
 Q15991163,gouvernement Manuel Valls I,Q17606200,gouvernement Manuel Valls II,filiation,exclu -> exclu
 Q16000050,Solidarity (parti politique irlandais),Q21218940,Solidarité – Le peuple avant le profit,appartenance,etranger -> etranger
@@ -92,8 +92,8 @@ Q16215381,Initiative des partis communistes et ouvriers,Q123785828,Action Commun
 Q16215381,Initiative des partis communistes et ouvriers,Q2440449,Rencontre internationale des partis communistes et ouvriers,appartenance,etranger -> internationale
 Q1628816,Mouvement jeunes communistes de France,Q27396,Fédération mondiale de la jeunesse démocratique,appartenance,satellite -> internationale
 Q1639794,gouvernement Jean-Pierre Raffarin II,Q719544,gouvernement Jean-Pierre Raffarin III,filiation,exclu -> exclu
-Q166079,Groupe Union républicaine,Q3099348,Groupe de la Gauche radicale,scission,exclu -> graphe
-Q166079,Groupe Union républicaine,Q32860010,Groupe de l'Extrême-Gauche,scission,exclu -> graphe
+Q166079,Groupe Union républicaine,Q3099348,Groupe de la Gauche radicale,scission,exclu -> coalition
+Q166079,Groupe Union républicaine,Q32860010,Groupe de l'Extrême-Gauche,scission,exclu -> coalition
 Q166079,Groupe Union républicaine,Q33762583,Groupe Union des gauches,filiation,exclu -> coalition
 Q16644519,Université ouvrière de Paris,Q192821,Parti communiste français,appartenance,exclu -> graphe
 Q16682004,Union libérale républicaine,Q179456,Fédération républicaine,filiation,exclu -> exclu
@@ -144,7 +144,7 @@ Q20012759,Les Républicains,Q208242,Parti populaire européen,appartenance,exclu
 Q20012759,Les Républicains,Q43807777,"Agir, la droite constructive",filiation,exclu -> exclu
 Q2012835,Groupe de l'Union républicaine démocratique,Q47170586,Groupe de la Fédération républicaine,filiation,exclu -> exclu
 Q2026132,gouvernement Édith Cresson,Q385172,gouvernement Pierre Bérégovoy,filiation,exclu -> exclu
-Q202649,Parti de la gauche européenne,Q753711,Groupe de la Gauche au Parlement européen,appartenance,internationale -> internationale
+Q753711,Groupe de la Gauche au Parlement européen,Q202649,Parti de la gauche européenne,appartenance,coalition -> internationale
 Q2034798,Parti communiste des travailleurs (Italie),Q2393813,Comité de coordination pour la refondation de la Quatrième Internationale,appartenance,etranger -> internationale
 Q2037506,Centre démocrate (France),Q15985231,Objectif socialiste,scission,exclu -> graphe
 Q2044828,gouvernement Charles Floquet,Q3086877,gouvernement Pierre Tirard II,filiation,exclu -> exclu
@@ -186,7 +186,9 @@ Q220945,Parti socialiste européen,Q7248622,Alliance progressiste,appartenance,i
 Q2211955,gouvernement Jules Méline,Q3112113,gouvernement Henri Brisson II,filiation,exclu -> exclu
 Q2212125,gouvernement Gaëtan de Rochebouët,Q3112180,gouvernement Jules Dufaure V,filiation,exclu -> exclu
 Q22252055,Mouvement révolutionnaire des travailleurs,Q2455815,Courant Révolution Permanente – Quatrième Internationale,appartenance,etranger -> internationale
-Q2236823,groupe socialiste à l'Assemblée nationale,Q36217209,Groupe du Parti socialiste et des radicaux de gauche,filiation,graphe -> coalition
+Q2236823,groupe socialiste à l'Assemblée nationale,Q36214467,Groupe de la Fédération de la gauche démocrate et socialiste,filiation,coalition -> coalition
+Q2236823,groupe socialiste à l'Assemblée nationale,Q36217209,Groupe du Parti socialiste et des radicaux de gauche,filiation,coalition -> coalition
+Q2236823,groupe socialiste à l'Assemblée nationale,Q46610404,"groupe Socialiste, radical et citoyen",filiation,coalition -> coalition
 Q2239200,Républicains sociaux,Q7223378,Union pour la nouvelle République,filiation,exclu -> exclu
 Q2242207,gouvernement Charles Duclerc,Q2448325,gouvernement Armand Fallières,filiation,exclu -> exclu
 Q2268723,Gouvernement Darlan,Q2993746,Conseil de défense de l'Empire,filiation,exclu -> exclu
@@ -194,7 +196,7 @@ Q2268723,Gouvernement Darlan,Q3112384,gouvernement Pierre Laval (6),filiation,ex
 Q2272861,gouvernement Guy Mollet,Q1995502,Gouvernement Maurice Bourgès-Maunoury,filiation,exclu -> exclu
 Q229478,Bureau international des poids et mesures,Q18283219,Comité commun pour les guides en métrologie,appartenance,exclu -> exclu
 Q229478,Bureau international des poids et mesures,Q6269138,Joint Committee for Traceability in Laboratory Medicine,appartenance,exclu -> exclu
-Q2299068,Rassemblement démocratique,Q36214467,Groupe de la Fédération de la gauche démocrate et socialiste,filiation,exclu -> graphe
+Q2299068,Rassemblement démocratique,Q36214467,Groupe de la Fédération de la gauche démocrate et socialiste,filiation,exclu -> coalition
 Q2300622,républicains indépendants,Q3366676,Parti républicain,filiation,exclu -> exclu
 Q23020118,Républicains modérés,Q166079,Groupe Union républicaine,filiation,exclu -> exclu
 Q23020118,Républicains modérés,Q3318180,Républicains modérés,filiation,exclu -> exclu
@@ -221,7 +223,7 @@ Q24932926,Assemblée constituante de 1945,Q24932932,Assemblée constituante de 1
 Q24932932,Assemblée constituante de 1946,Q2867087,Assemblée nationale sous la Quatrième République,filiation,exclu -> exclu
 Q24932932,Assemblée constituante de 1946,Q3154305,première législature de la Quatrième République française,filiation,exclu -> exclu
 Q25079,Parti de l'Alliance des libéraux et des démocrates pour l'Europe,Q212712,Internationale libérale,appartenance,internationale -> internationale
-Q25079,Parti de l'Alliance des libéraux et des démocrates pour l'Europe,Q64590185,Renew Europe,appartenance,internationale -> internationale
+Q64590185,Renew Europe,Q25079,Parti de l'Alliance des libéraux et des démocrates pour l'Europe,appartenance,coalition -> internationale
 Q251300,Parti breton,Q111187242,Pays Unis,appartenance,exclu -> exclu
 Q2519605,Gauche communiste d'Espagne,Q1569985,Opposition de gauche,appartenance,etranger -> etranger
 Q25532384,Agence européenne pour l'énergie nucléaire,Q369760,Agence pour l'énergie nucléaire,filiation,exclu -> exclu
@@ -261,7 +263,7 @@ Q290503,Étoile nord-africaine,Q3366385,Parti du peuple algérien,filiation,excl
 Q2912866,gouvernement Pierre Waldeck-Rousseau,Q1829373,gouvernement Émile Combes,filiation,exclu -> exclu
 Q29348702,Front de gauche (France),Q202649,Parti de la gauche européenne,appartenance,coalition -> internationale
 Q29348702,Front de gauche (France),Q30741057,Rézistan's Égalité 974,filiation,coalition -> graphe
-Q29348702,Front de gauche (France),Q753711,Groupe de la Gauche au Parlement européen,appartenance,coalition -> internationale
+Q29348702,Front de gauche (France),Q753711,Groupe de la Gauche au Parlement européen,appartenance,coalition -> coalition
 Q2937151,Cap sur l'avenir,Q109929254,Ensemble pour la République (France),appartenance,graphe -> exclu
 Q2937151,Cap sur l'avenir,Q15991163,gouvernement Manuel Valls I,filiation,graphe -> exclu
 Q2937151,Cap sur l'avenir,Q27967567,gouvernement Bernard Cazeneuve,filiation,graphe -> exclu
@@ -297,7 +299,7 @@ Q3091561,Fédération de la Guyane du Parti socialiste,Q7248622,Alliance progres
 Q3091641,Walwari,Q15991163,gouvernement Manuel Valls I,filiation,graphe -> exclu
 Q3091641,Walwari,Q177522,gouvernement Jean-Marc Ayrault I,filiation,graphe -> exclu
 Q3091641,Walwari,Q736071,gouvernement Jean-Marc Ayrault II,filiation,graphe -> exclu
-Q3099348,Groupe de la Gauche radicale,Q36377550,Groupe du Parti républicain radical et radical socialiste,filiation,graphe -> coalition
+Q3099348,Groupe de la Gauche radicale,Q36377550,Groupe du Parti républicain radical et radical socialiste,filiation,coalition -> coalition
 Q3107400,Union du peuple alsacien,Q1568745,Unser Land,filiation,graphe -> exclu
 Q3111848,gouvernement Albert de Broglie I,Q3111849,gouvernement Albert de Broglie II,filiation,exclu -> exclu
 Q3111849,gouvernement Albert de Broglie II,Q1860688,gouvernement Ernest Courtot de Cissey,filiation,exclu -> exclu
@@ -394,8 +396,10 @@ Q3227199,Le Sillon,Q2177298,Ligue de la Jeune République,filiation,exclu -> gra
 Q3233417,Les Jeunes du RPR,Q104816306,Les Jeunes Populaires,filiation,exclu -> exclu
 Q324107,Parti communiste d'Allemagne/Marxistes-léninistes,Q589468,Hoxhaïsme,appartenance,etranger -> graphe
 Q3265141,Lucha de clase,Q1073391,Union communiste internationaliste,appartenance,etranger -> internationale
-Q32860104,Groupe ouvrier,Q131672928,groupe socialiste révolutionnaire,filiation,graphe -> exclu
-Q32860104,Groupe ouvrier,Q60327384,Groupe Union Socialiste,filiation,graphe -> coalition
+Q32860010,Groupe de l'Extrême-Gauche,Q3099348,Groupe de la Gauche radicale,scission,coalition -> coalition
+Q32860010,Groupe de l'Extrême-Gauche,Q32860104,Groupe ouvrier,scission,coalition -> coalition
+Q32860104,Groupe ouvrier,Q131672928,groupe socialiste révolutionnaire,filiation,coalition -> exclu
+Q32860104,Groupe ouvrier,Q60327384,Groupe Union Socialiste,filiation,coalition -> coalition
 Q3298265,Parti communiste du Pakistan,Q2177973,Parti communiste du Bangladesh,scission,etranger -> etranger
 Q3314191,Militant tendency,Q158073,Comité pour une Internationale ouvrière,appartenance,etranger -> internationale
 Q3314191,Militant tendency,Q1755592,Entrisme,appartenance,etranger -> exclu
@@ -433,9 +437,10 @@ Q33758518,Troisième législature du Corps législatif,Q33759105,Quatrième lég
 Q33759105,Quatrième législature du Corps législatif,Q2867086,Assemblée nationale,filiation,exclu -> exclu
 Q3376100,Perspectives tunisiennes,Q12189962,Organisation des travailleurs tunisiens,filiation,etranger -> etranger
 Q3376100,Perspectives tunisiennes,Q141127568,Groupement marxiste-léniniste tunisien,filiation,etranger -> etranger
-Q33768451,Groupe Union démocratique,Q33769773,Groupe Gauche démocratique,filiation,exclu -> graphe
-Q33769773,Groupe Gauche démocratique,Q33770496,Groupe Gauche démocratique,filiation,graphe -> coalition
-Q33770699,Groupe des Républicains de gauche,Q50867068,Alliance des Républicains de Gauche et des Radicaux Indépendants,filiation,graphe -> coalition
+Q33768451,Groupe Union démocratique,Q33769773,Groupe Gauche démocratique,filiation,exclu -> coalition
+Q33769773,Groupe Gauche démocratique,Q33770496,Groupe Gauche démocratique,filiation,coalition -> coalition
+Q33769773,Groupe Gauche démocratique,Q33770699,Groupe des Républicains de gauche,filiation,coalition -> coalition
+Q33770699,Groupe des Républicains de gauche,Q50867068,Alliance des Républicains de Gauche et des Radicaux Indépendants,filiation,coalition -> coalition
 Q3385657,Pierre Juquin,Q2840414,Alternative rouge et verte,filiation,exclu -> graphe
 Q344583,Parti des travailleurs (Turquie),Q19341987,Parti patriote (Turquie),filiation,etranger -> etranger
 Q3456896,"Réseau national de télécommunications pour la technologie, l'enseignement et la recherche",Q105077092,Shibboleth Consortium,appartenance,exclu -> exclu
@@ -457,7 +462,7 @@ Q3550666,Unir (association politique),Q1495924,Gauche unitaire,scission,exclu ->
 Q3550666,Unir (association politique),Q2996386,Convergences et alternative,filiation,exclu -> graphe
 Q356944,Parti de l'égalité socialiste (États-Unis),Q972773,Comité international de la Quatrième Internationale,appartenance,etranger -> internationale
 Q3569927,Workers' Fight,Q1073391,Union communiste internationaliste,appartenance,etranger -> internationale
-Q36214467,Groupe de la Fédération de la gauche démocrate et socialiste,Q36217209,Groupe du Parti socialiste et des radicaux de gauche,filiation,graphe -> coalition
+Q36214467,Groupe de la Fédération de la gauche démocrate et socialiste,Q36217209,Groupe du Parti socialiste et des radicaux de gauche,filiation,coalition -> coalition
 Q367894,Parti socialiste (Angleterre et pays de Galles),Q1377231,Gauche anticapitaliste européenne,appartenance,etranger -> internationale
 Q368621,Homosexualités et socialisme,Q170972,Parti socialiste (France),appartenance,exclu -> graphe
 Q3751896,ETA politico-militaire,Q93451279,ETA-pm (Huitième assemblée),filiation,exclu -> exclu
@@ -494,6 +499,9 @@ Q442612,Union populaire républicaine,Q2697626,Parti démocrate populaire,filiat
 Q45149423,Mouvement radical,Q427965,Parti radical de gauche,scission,exclu -> graphe
 Q458,Union européenne,Q922129,Quartet pour le Moyen-Orient,appartenance,exclu -> exclu
 Q461886,Parti communiste italien,Q3896697,Parti communiste d'Italie (marxiste-léniniste),scission,etranger -> etranger
+Q46610404,"groupe Socialiste, radical et citoyen",Q46612837,"groupe Socialiste, républicain et citoyen",filiation,coalition -> coalition
+Q46612837,"groupe Socialiste, républicain et citoyen",Q46613924,"groupe Socialiste, écologiste et républicain",filiation,coalition -> coalition
+Q46613924,"groupe Socialiste, écologiste et républicain",Q2236823,groupe socialiste à l'Assemblée nationale,filiation,coalition -> coalition
 Q47170389,Groupe de l'Entente républicaine démocratique,Q2012835,Groupe de l'Union républicaine démocratique,filiation,exclu -> exclu
 Q47170586,Groupe de la Fédération républicaine,Q50855610,Groupe de la Fédération républicaine de France,filiation,exclu -> exclu
 Q4895562,Party of Labour of Spain,Q7141094,Party of Labour of Catalonia,scission,etranger -> etranger
