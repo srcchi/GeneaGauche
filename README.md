@@ -83,6 +83,12 @@ python scripts/export.py                                # données de l'applicat
 
 ### Application (`app/`, React)
 
+Arbre complet (`app/#arbre`, `app/#arbre/Q…`, bouton principal de l'accueil) : le dessin de `scripts/rendu.py`
+(`app/public/arbre.svg`, même placement et même charte que l'affiche, validé par `verifier.py`), rendu
+interactif par `app/src/Arbre.jsx` : zoom à la molette et aux boutons, déplacement en glissant, lignée surlignée
+au survol, fiche dans le panneau de droite au clic, recherche qui choisit l'organisation sur place, filtre par
+famille. La page statique `arbres/arbre.html` reste publiée en secours (lien dans le panneau).
+
 Une organisation choisie (recherche par nom ou sigle) : sa généalogie sur une frise datée, ancêtres et
 descendants de proche en proche, y compris les petites organisations absentes de l'arbre complet (bord en
 tirets), et sa fiche rédigée avec ses sources. Adresse partageable : `app/#Q170972` (`+secondaires` pour les

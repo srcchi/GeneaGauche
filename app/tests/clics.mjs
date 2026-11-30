@@ -308,6 +308,50 @@ await essai("arbre : lien « Généalogie par organisation » dans l'en-tête", 
   verifier(await page.$('header a[href="../app/"]'), "lien absent");
 });
 
+// ---------- Arbre complet dans l'application (Arbre.jsx) ----------
+await essai("arbre complet : #arbre/Q… centre le PS, ouvre sa fiche et surligne sa lignée", async () => {
+  await page.goto(`${base}#arbre/Q170972`, { waitUntil: "networkidle0" });
+  await page.waitForFunction(() => document.querySelector(".fiche h1")?.textContent === "Parti socialiste (France)");
+  await page.waitForSelector(".arbre-toile svg.focus");
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 700)));   // fin du centrage animé
+  const n = await page.$$eval(".arbre-toile g.lien.dans-lignee", (l) => l.length);
+  verifier(n > 3, `${n} liens surlignés`);
+  const choisie = await page.$(".arbre-toile rect.barre.choisie[data-id='Q170972']");
+  verifier(choisie, "barre du PS non marquée");
+});
+
+await essai("arbre complet : un clic sur une barre la choisit, le survol montre une bulle", async () => {
+  const ou = await page.$eval(".arbre-toile rect.barre[data-id='Q170972']", (r) => {
+    const b = r.getBoundingClientRect();
+    return { x: b.left + Math.min(b.width / 2, 40), y: b.top + b.height / 2 };
+  });
+  await page.mouse.move(ou.x, ou.y);
+  await page.waitForSelector(".bulle-arbre");
+  const bulle = await page.$eval(".bulle-arbre", (b) => b.textContent);
+  verifier(bulle.includes("PS"), `bulle : ${bulle}`);
+  await page.evaluate(() => { location.hash = "arbre"; });     // même page : pas de rechargement
+  await attendreHash("#arbre");
+  const [toutVoir] = await page.$$("xpath/.//button[contains(., 'Tout voir')]");   // la vue reste sur le PS
+  await toutVoir.click();
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 700)));
+  const pt = await page.$eval(".arbre-toile rect.barre[data-id='Q192821']", (r) => {
+    const b = r.getBoundingClientRect();
+    return { x: b.left + Math.min(b.width / 2, 40), y: b.top + b.height / 2 };
+  });
+  await page.mouse.click(pt.x, pt.y);
+  await attendreHash("#arbre/Q192821");
+});
+
+await essai("arbre complet : la recherche choisit l'organisation dans l'arbre, le filtre estompe les autres familles", async () => {
+  await page.type(".recherche input", "Lutte ouvrière");
+  await page.waitForSelector(".suggestions li");
+  await page.keyboard.press("Enter");
+  await attendreHash("#arbre/Q870667");
+  const puce = await page.$$(".puce-famille");
+  await puce[0].click();
+  await page.waitForSelector(".arbre-toile g.contenu-voie.hors-filtre");
+});
+
 // ---------- Page d'accueil ----------
 await essai("accueil du site : bouton vers l'application", async () => {
   await page.goto(pathToFileURL(path.join(RACINE, "site", "index.html")).href, { waitUntil: "load" });

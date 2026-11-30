@@ -1510,14 +1510,13 @@ def renumeroter(items, voies_ordre, rangees):
         g += len(rangees[v]["rangees"])
 
 
-def repecher(items, orgs, voies_ordre, rangees, poly, renvois, ech, rang_voie, collages=(), continuations=(),
-             budget=150):
+def repecher(items, orgs, voies_ordre, rangees, poly, renvois, ech, rang_voie, collages=(), continuations=()):
     """Avant de laisser un lien en renvoi écrit, on essaie de le dessiner : tel quel, puis en
     déplaçant une de ses deux barres vers une rangée voisine de l'autre (dans une rangée où elle
     tient, ou une nouvelle rangée). Un essai n'est gardé que si tous les liens dessinés restent sans
-    croisement et sous le seuil de rangées. Les composantes (PG et LFI...) passent en premier."""
-    import time
-    debut = time.time()
+    croisement et sous le seuil de rangées. Les composantes (PG et LFI...) passent en premier.
+    Tous les candidats sont essayés : la limite de 150 s d'horloge rendait l'arbre dépendant de la charge de la
+    machine (90 ou 91 liens tracés selon le lancement, 30 novembre 2026) ; sans elle, environ 5 minutes."""
 
     suites = set(continuations)
     # Bandeau d'Internationale et sa section : ils bougent ensemble (la section n'est pas figée)
@@ -1561,8 +1560,6 @@ def repecher(items, orgs, voies_ordre, rangees, poly, renvois, ech, rang_voie, c
              and abs(rang_voie[items[r["a"]]["voie"]] - rang_voie[items[r["b"]]["voie"]]) <= SEUIL_VOIES]
     cands.sort(key=lambda r: (r["rel"] != "composante", abs(items[r["a"]]["rang_g"] - items[r["b"]]["rang_g"])))
     for l in cands:
-        if time.time() - debut > budget:
-            break
         p2 = poly + [dict(l, majeur=False)]
         r2 = [r for r in renvois if r is not l]
         def options_barre(q, autre):
@@ -1653,7 +1650,7 @@ def repecher(items, orgs, voies_ordre, rangees, poly, renvois, ech, rang_voie, c
         trouve = None
         avant = [None] + [b for q, autre in ((l["a"], l["b"]), (l["b"], l["a"])) for b in options_bloc(q, autre)]
         for pre in avant:
-            if trouve is not None or time.time() - debut > budget:
+            if trouve is not None:
                 break
             sauvegarde = {v: [list(c) for c in rangees[v]["rangees"]] for v in rangees}
             if pre:
@@ -3469,8 +3466,12 @@ def main():
     with open(os.path.join(ARBRES, "arbre.svg"), "w", encoding="utf-8") as f:
         f.write(dessiner(m))
     shutil.copyfile(os.path.join(ARBRES, "arbre.svg"), os.path.join(RACINE, "arbre.svg"))
+    svg_vue = dessiner(m, avec_cle=False)
     with open(os.path.join(ARBRES, "arbre.html"), "w", encoding="utf-8") as f:
-        f.write(page_html(m, dessiner(m, avec_cle=False)))
+        f.write(page_html(m, svg_vue))
+    # Vue « Arbre complet » de l'application (app/src/Arbre.jsx) : le même dessin, rendu interactif par React
+    with open(os.path.join(RACINE, "app", "public", "arbre.svg"), "w", encoding="utf-8") as f:
+        f.write(svg_vue)
     grand = m["hauteur"] > 3000 or m["largeur"] > 4000
     chemin_ap = os.path.join(ARBRES, "arbre_apercu.svg")
     if grand:

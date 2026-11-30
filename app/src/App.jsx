@@ -8,10 +8,12 @@ import { Recherche } from "./Recherche.jsx";
 import { Comparaison } from "./Comparaison.jsx";
 import { Frise, Legende } from "./Frise.jsx";
 import { Fiche } from "./Fiche.jsx";
+import { ArbreComplet } from "./Arbre.jsx";
 
-// Adresses partageables : #Q170972 (et « +secondaires ») ; #comparer/Q…/Q…
+// Adresses partageables : #Q170972 (et « +secondaires ») ; #comparer/Q…/Q… ; #arbre, #arbre/Q…
 function lireAdresse() {
   const h = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+  if (h === "arbre" || h.startsWith("arbre/")) return { mode: "arbre", id: h.slice(6) || null, secondaires: false };
   if (h === "entrisme") return { mode: "entrisme", secondaires: false };
   if (h === "internationales") return { mode: "internationales", secondaires: false };
   if (h.startsWith("internationale/")) return { mode: "internationale", id: h.slice(15), secondaires: false };
@@ -49,18 +51,23 @@ export default function App() {
   if (erreur) return <p className="message">Impossible de charger les données ({erreur}).</p>;
   if (!index) return <p className="message">Chargement…</p>;
   const choisie = adresse.id && index.orgs.get(adresse.id);
+  const allerArbre = (id) => { window.location.hash = id ? `arbre/${id}` : "arbre"; };
+  // Dans l'arbre complet, la recherche choisit l'organisation sur place si elle y est dessinée
+  const choisirRecherche = (o) => (adresse.mode === "arbre" && o.dans_arbre ? allerArbre(o.id) : aller(o.id));
 
   return (
     <div className="appli">
       <header>
         <a className="titre" href="../index.html">Généalogie de la gauche française</a>
-        <Recherche organisations={donnees.organisations} onChoisir={(o) => aller(o.id)} />
+        <Recherche organisations={donnees.organisations} onChoisir={choisirRecherche} />
         <nav>
-          <a href="../arbres/arbre.html">Arbre complet</a>
+          <a href="#arbre" aria-current={adresse.mode === "arbre" ? "page" : undefined}>Arbre complet</a>
           <a href={SIGNALER} target="_blank" rel="noopener">Signaler une erreur</a>
         </nav>
       </header>
-      {adresse.mode === "internationales" ? (
+      {adresse.mode === "arbre" ? (
+        <ArbreComplet index={index} donnees={donnees} id={adresse.id} aller={aller} allerArbre={allerArbre} />
+      ) : adresse.mode === "internationales" ? (
         <ArbreInternationales index={index} donnees={donnees} aller={aller} />
       ) : adresse.mode === "internationale" ? (
         <Internationale index={index} donnees={donnees} id={adresse.id} aller={aller} />

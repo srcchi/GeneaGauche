@@ -187,3 +187,39 @@ details.sources ol { padding-left: 22px; margin-top: 8px; }
 
 /* Couleurs par courant */
 .source-courants { flex-basis: 100%; font-size: 12px; }
+
+/* Arbre complet (Arbre.jsx) : le dessin de rendu.py, zoomable, lignée surlignée en douceur */
+.arbre-section { padding: 12px 16px; min-width: 0; position: relative; display: flex; flex-direction: column;
+  height: calc(100vh - 62px); box-sizing: border-box; }
+.arbre-reglages { align-items: center; margin-bottom: 8px; }
+.zoom { display: flex; gap: 4px; }
+.zoom button, .puce-famille { font: 13px Arial, Helvetica, sans-serif; padding: 4px 10px; border: 1px solid var(--bord);
+  border-radius: 999px; background: var(--carte); color: var(--texte); cursor: pointer; }
+.zoom button:hover, .puce-famille:hover { border-color: var(--doux); }
+.zoom button[aria-label] { width: 30px; padding: 4px 0; font-weight: bold; }
+.filtre-familles { display: flex; flex-wrap: wrap; gap: 6px; }
+.puce-famille { display: inline-flex; align-items: center; gap: 6px; }
+.puce-famille.active { border-color: var(--texte); box-shadow: inset 0 0 0 1px var(--texte); font-weight: bold; }
+.pastille { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.arbre-cadre { position: relative; overflow: clip; flex: 1; min-height: 360px; background: #fff;
+  border: 1px solid var(--bord); border-radius: 10px; cursor: grab; touch-action: none; user-select: none;
+  box-shadow: inset 0 1px 4px rgba(0,0,0,.06); }
+.arbre-cadre:active { cursor: grabbing; }
+.arbre-toile { transform-origin: 0 0; will-change: transform; width: max-content; }
+.arbre-toile.anime { transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
+.arbre-toile svg { display: block; }
+.arbre-toile g.org { cursor: pointer; }
+.arbre-toile g.org, .arbre-toile g.lien, .arbre-toile g.continuation, .arbre-toile g.marque-fusion,
+.arbre-toile g.contenu-voie, .arbre-toile g.voie { transition: opacity .3s ease; }
+.arbre-toile svg.focus g.org:not(.dans-lignee), .arbre-toile svg.focus g.lien:not(.dans-lignee),
+.arbre-toile svg.focus g.continuation:not(.dans-lignee), .arbre-toile svg.focus g.marque-fusion:not(.dans-lignee) { opacity: .16; }
+.arbre-toile svg.focus g.lien.dans-lignee path.trait { stroke-width: 3; }
+.arbre-toile .hors-filtre { opacity: .1; }
+.arbre-toile rect.barre.choisie { stroke: #111; stroke-width: 2.5; filter: drop-shadow(0 0 6px rgba(0,0,0,.35)); }
+.bulle-arbre { position: fixed; z-index: 30; pointer-events: none; max-width: 420px; background: var(--carte);
+  color: var(--texte); border: 1px solid var(--bord); border-radius: 8px; padding: 8px 10px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.15); font: 13px/1.4 Arial, Helvetica, sans-serif; display: flex;
+  flex-direction: column; gap: 4px; white-space: pre-line; }
+.bulle-arbre span { color: var(--doux); max-height: 9em; overflow: hidden; }
+header nav a[aria-current="page"] { font-weight: bold; }
+@media (max-width: 900px) { .arbre-section { height: auto; } .arbre-cadre { flex: none; height: 70vh; } }
