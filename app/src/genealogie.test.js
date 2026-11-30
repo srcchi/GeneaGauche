@@ -75,9 +75,10 @@ test("descendance dans le temps : le PS descend de la SFIO, mais pas les organis
   assert.ok(!g.descendants.has(id("FTSF")));
 });
 
-test("comparer le PCF et le PSOP : la SFIO est leur ancêtre commun le plus proche", () => {
+test("comparer le PCF et le PSOP : la SFIO d'avant Tours est leur ancêtre commun le plus proche", () => {
+  // issue n° 1 : à Tours, la majorité devient la SFIC, la minorité maintient la SFIO (scission)
   const c = comparer(index, id("PCF (1920)"), id("PSOP"));
-  assert.deepEqual(c.communs.map((q) => index.orgs.get(q).sigle), ["SFIO"]);
+  assert.deepEqual(c.communs.map((q) => index.orgs.get(q).sigle), ["SFIO (1905-1920)"]);
   assert.ok(c.ids.has(id("SFIO")) && c.ids.has(id("PSOP")) && c.ids.has(id("PCF (1920)")));
   assert.equal(c.mode, "principale");
 });

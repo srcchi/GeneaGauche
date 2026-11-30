@@ -289,6 +289,8 @@ await essai("accueil de l'application : une carte de parcours cliquable", async 
 // ---------- Arbre interactif ----------
 await essai("arbre : un clic sur le PS épingle sa fiche, avec le lien vers l'application", async () => {
   await page.goto(pathToFileURL(path.join(RACINE, "arbres", "arbre.html")).href, { waitUntil: "load" });
+  await page.click("#moins");     // « Ajuster » cadre la largeur : le PS (bas de l'arbre) sort de 1400 x 900
+  await new Promise((r) => setTimeout(r, 300));
   const cible = await page.evaluateHandle(() =>
     [...document.querySelectorAll("[data-info]")].find((x) => x.dataset.id === "Q170972")
     || document.querySelector('rect.barre[data-id="Q170972"]'));

@@ -138,6 +138,11 @@ def main():
             courant=courant_de(q, o)[0], couleur_courant=courant_de(q, o)[1],
             noms=[dict(an=int(t), nom=n) for t, n, _c, _s in o.get("noms", [])],
             phrases=fiche.get("phrases", []), sources=fiche.get("sources", [])))
+    # Élément Wikidata découpé en périodes (avant, après) : ses fondateurs et ses mandats d'avant la coupure vont
+    # au nœud d'avant. SFIO : à Tours, la majorité devient la SFIC, la minorité maintient la SFIO (issue n° 1)
+    org_de = {o["id"]: o for o in sortie_orgs}
+    coupes = [(a, b) for a, b in [("fr:Section française de l'Internationale ouvrière (1905-1920)", "Q1332068")]
+              if a in org_de and b in org_de]
     # Fondateurs (scripts/dirigeants.py : Wikidata P112 et phrases validées des articles), dans la fiche et
     # sur les scissions, fusions et refondations dont l'organisation est issue (demande de l'utilisateur,
     # 28 novembre 2026 : les dirigeants sur les scissions)
@@ -151,6 +156,9 @@ def main():
                     texte, url = ("Wikidata", f"https://www.wikidata.org/wiki/{r['id']}") if r["source"] == "wikidata" \
                         else R.lien_source(r["source"])
                     deja.append(dict(nom=r["personne"], citation=R.lisible(r["citation"]), source=texte, url=url))
+    for a, b in coupes:     # période découpée : les fondateurs ont fondé la première (Jaurès, Guesde : SFIO de 1905)
+        if b in fondateurs and a not in fondateurs:
+            fondateurs[a] = fondateurs.pop(b)
     for o in sortie_orgs:
         fs = fondateurs.get(o["id"], [])
         o["fondateurs"] = [x["nom"] for x in fs]
@@ -191,6 +199,13 @@ def main():
                     deja.append(dict(nom=r["personne"], role=role, debut=int(r["debut"]),
                                      fin=int(r["fin"]) if r["fin"].isdigit() else r["fin"] or None,
                                      source=texte, url=url))
+    # Période découpée : les mandats finis avant le début du nœud passent au nœud d'avant
+    for a, b in coupes:
+        debut_b = org_de[b]["an_debut"]
+        avant = [m for m in mandats.get(b, []) if isinstance(m["fin"], int) and m["fin"] <= debut_b and m["debut"] < debut_b]
+        if avant and a not in mandats:
+            mandats[a] = avant
+            mandats[b] = [m for m in mandats[b] if m not in avant]
     for o in sortie_orgs:
         # Mandats dans la vie de l'organisation : le PRRRS (1901-1972) partage l'article du Parti radical et
         # recevait ses présidents jusqu'en 2024 ; un parti disparu n'a plus de dirigeant « en fonction »
