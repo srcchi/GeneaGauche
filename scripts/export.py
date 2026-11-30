@@ -3,7 +3,7 @@
 Toutes les organisations datées de data/sortie/organisations.csv, y compris celles qui ne sont pas
 dessinées dans l'arbre principal (« hors de l'arbre principal », petits partis compris), les liens
 sourcés de liens.csv, les Internationales et leurs membres, et la fiche rédigée de chaque organisation.
-Les fiches sont construites par le même code que l'arbre (rendu.construire_fiches) : mêmes phrases,
+Les fiches sont construites par le même code que l'arbre (rendu.construire_fiches) : mêmes rubriques,
 mêmes citations, mêmes liens vers les articles.
 
 Aucune donnée n'est inventée ici : le script ne fait que réorganiser ce que produit la chaîne.
@@ -137,12 +137,12 @@ def main():
             famille_indeterminee=bool(o.get("famille_indeterminee")),
             courant=courant_de(q, o)[0], couleur_courant=courant_de(q, o)[1],
             noms=[dict(an=int(t), nom=n) for t, n, _c, _s in o.get("noms", [])],
-            phrases=fiche.get("phrases", []), sources=fiche.get("sources", [])))
-    # Élément Wikidata découpé en périodes (avant, après) : ses fondateurs et ses mandats d'avant la coupure vont
-    # au nœud d'avant. SFIO : à Tours, la majorité devient la SFIC, la minorité maintient la SFIO (issue n° 1)
+            famille_adj=fiche.get("famille", ""), periode=fiche.get("periode", ""),
+            faits=fiche.get("faits", []), sources=fiche.get("sources", [])))
+    # Élément Wikidata découpé en périodes (rendu.COUPES) : ses fondateurs et ses mandats d'avant la coupure vont
+    # au nœud d'avant (ses affiliations et ses médias y sont déjà passés dans rendu.charger)
     org_de = {o["id"]: o for o in sortie_orgs}
-    coupes = [(a, b) for a, b in [("fr:Section française de l'Internationale ouvrière (1905-1920)", "Q1332068")]
-              if a in org_de and b in org_de]
+    coupes = [(a, b) for a, b, _ in R.COUPES if a in org_de and b in org_de]
     # Fondateurs (scripts/dirigeants.py : Wikidata P112 et phrases validées des articles), dans la fiche et
     # sur les scissions, fusions et refondations dont l'organisation est issue (demande de l'utilisateur,
     # 28 novembre 2026 : les dirigeants sur les scissions)
@@ -171,7 +171,7 @@ def main():
                 if src not in o["sources"]:
                     o["sources"].append(src)
                 notes.append(f"[{o['sources'].index(src) + 1}]")
-            o["phrases"].insert(1 if o["phrases"] else 0, f"Fondée par {liste} {''.join(dict.fromkeys(notes))}.")
+            o["faits"].insert(0, dict(r="Fondateurs", t=f"{liste} {''.join(dict.fromkeys(notes))}", n=len(noms)))
     # Dirigeants datés (scripts/dirigeants.py : Wikidata et listes validées des articles) : le curseur de
     # l'application dit qui dirige à la date survolée. Une fin manquante = début du mandat suivant de même rôle.
     mandats = {}
@@ -225,7 +225,7 @@ def main():
         o["mandats"] = ms
     # Infobox de l'article des organisations hors de l'arbre complet (scripts/infobox.py, data/sortie/
     # infobox_fiches.json) : affichée dans leur fiche seulement, sans rien changer à l'arbre (choix de
-    # l'utilisateur, 29 novembre 2026). Les organisations de l'arbre ont déjà ces faits dans leurs phrases.
+    # l'utilisateur, 29 novembre 2026). Les organisations de l'arbre ont déjà ces faits dans leurs rubriques.
     chemin_ib = os.path.join(sortie, "infobox_fiches.json")
     fiches_ib = json.load(open(chemin_ib, encoding="utf-8")) if os.path.exists(chemin_ib) else {}
     ids_app = {o["id"] for o in sortie_orgs}
@@ -326,14 +326,14 @@ def main():
                 per = (f" de {debut} à {fin}" if debut and fin else f" depuis {debut}" if debut and nature == "soutien"
                        else f" ({debut})" if debut else "")
                 if nature == "soutien":
-                    phrases = ((e, f"Soutient {{{{org:{h}}}}}{per}, sans y entrer"),
-                               (h, f"Soutenue par {{{{org:{e}}}}}{per}"))
+                    faits = ((e, "Soutient", f"{{{{org:{h}}}}}{per}, sans y entrer"),
+                             (h, "Soutenue par", f"{{{{org:{e}}}}}{per}"))
                 else:
-                    phrases = ((e, f"Entrisme dans {{{{org:{h}}}}}{per}"), (h, f"Entrisme de militants de {{{{org:{e}}}}}{per}"))
-                for q, phrase in phrases:
+                    faits = ((e, "Entrisme dans", f"{{{{org:{h}}}}}{per}"), (h, "Entrisme de", f"{{{{org:{e}}}}}{per}"))
+                for q, rubrique, texte_f in faits:
                     o = par_id[q]
                     o["sources"].append(dict(citation=citation, texte=texte, url=url))
-                    o["phrases"].append(f"{phrase} [{len(o['sources'])}].")
+                    o["faits"].append(dict(r=rubrique, t=f"{texte_f} [{len(o['sources'])}]", n=1))
     styles = {k: dict(nom=v["nom"], couleur=v["couleur"], tirets=v.get("dash") or None, epaisseur=v["w"])
               for k, v in R.STYLE_LIEN.items()}
     arbre_inter = arbre_internationales(sortie_inter, filiations_inter, {o["id"] for o in sortie_orgs}, sortie)

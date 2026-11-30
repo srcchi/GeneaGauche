@@ -39,12 +39,15 @@ await essai("une adresse #Q ouvre la fiche (PS)", async () => {
   verifier((await page.$$("g.barre")).length > 5, "la frise n'a pas de barres");
 });
 
-await essai("dirigeants : pas de noms sur la frise d'une organisation, « Fondée par » dans la fiche", async () => {
+await essai("dirigeants : pas de noms sur la frise d'une organisation, « Fondateurs » dans la fiche", async () => {
   await page.goto(`${base}#Q922707`, { waitUntil: "networkidle0" });
   await page.waitForSelector(".fiche h1");
   verifier((await page.$$(".etiquette-dirigeants")).length === 0, "des noms sur la frise d'une organisation");
-  const fiche = await page.$eval(".fiche", (f) => f.textContent);
-  verifier(fiche.includes("Fondée par Jean-Luc Mélenchon"), "pas de « Fondée par » dans la fiche");
+  const rubrique = await page.$$eval(".fiche dl.faits dt", (dts) => {
+    const dt = dts.find((d) => d.textContent === "Fondateurs");
+    return dt ? dt.nextElementSibling.textContent : "";
+  });
+  verifier(rubrique.includes("Jean-Luc Mélenchon"), `rubrique « Fondateurs » : ${rubrique}`);
 });
 
 await essai("dirigeants : « Mélenchon » sur la scission PS → PG dans la comparaison", async () => {
@@ -91,11 +94,11 @@ await essai("arbre des Internationales : depuis l'accueil, le dessin, puis un cl
 await essai("hors de l'arbre complet : la fiche de l'ACA montre l'infobox de son article, avec un renvoi cliquable", async () => {
   await page.goto(`${base}#Q18213920`, { waitUntil: "networkidle0" });
   await page.waitForSelector(".fiche h1");
-  await page.waitForSelector("dl.infobox");
-  const texte = await page.$eval("dl.infobox", (d) => d.textContent);
-  verifier(texte.includes("successeur") && texte.includes("idéologie"), `infobox : ${texte}`);
+  await page.waitForSelector("dl.infobox-wp");
+  const texte = await page.$eval("dl.infobox-wp", (d) => d.textContent);
+  verifier(texte.includes("Successeur") && texte.includes("Idéologie"), `infobox : ${texte}`);
   const avant = await hash();
-  await page.click("dl.infobox button.lien-org");
+  await page.click("dl.infobox-wp button.lien-org");
   await page.waitForFunction((h) => decodeURIComponent(location.hash) !== h, { timeout: 5000 }, avant);
 });
 
@@ -170,7 +173,7 @@ await essai("Ensemble ! : mise en garde contre la coalition macroniste", async (
   await page.waitForSelector(".fiche h1");
   const texte = await page.$eval(".fiche", (f) => f.textContent);
   verifier(texte.includes("Ensemble !"), "sigle « Ensemble ! » absent");
-  verifier(texte.includes("À ne pas confondre avec Ensemble pour la République"), "mise en garde absente");
+  verifier(texte.includes("À ne pas confondre avecEnsemble pour la République"), "mise en garde absente");  // dt puis dd
   verifier(texte.includes("gauche radicale"), "positionnement absent");
 });
 

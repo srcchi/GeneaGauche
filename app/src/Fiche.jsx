@@ -1,61 +1,90 @@
 import React from "react";
 import { SIGNALER, adresseComparer } from "./communs.js";
 
-// Phrase de fiche : {{org:Q…}} devient un bouton vers cette organisation, [n] un renvoi à la source n
-function Phrase({ texte, index, donnees, aller }) {
+const LISTE_LONGUE = 8;   // au-delà, une liste (médias, scissions, dirigeants) est repliée
+
+const majuscule = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// Texte d'une rubrique : {{org:Q…}} devient un bouton vers cette organisation, [n] un renvoi à la source n
+function Texte({ texte, index, donnees, aller }) {
   const morceaux = texte.split(/(\{\{org:[^}]+\}\}|\[\d+\])/g);
-  return (
-    <p>
-      {morceaux.map((m, i) => {
-        const org = m.match(/^\{\{org:([^}]+)\}\}$/);
-        if (org) {
-          const o = index.orgs.get(org[1]);
-          if (!o) return <span key={i}>{donnees.autres_noms[org[1]] || org[1]}</span>;
-          return (
-            <button key={i} className="lien-org" onClick={() => aller(o.id)} title={o.nom}>{o.sigle}</button>
-          );
-        }
-        const note = m.match(/^\[(\d+)\]$/);
-        if (note) return <sup key={i}><a href={`#source-${note[1]}`} onClick={(e) => {
-          e.preventDefault();
-          document.getElementById(`source-${note[1]}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }}>{note[1]}</a></sup>;
-        return <span key={i}>{m}</span>;
-      })}
-    </p>
-  );
+  return morceaux.map((m, i) => {
+    const org = m.match(/^\{\{org:([^}]+)\}\}$/);
+    if (org) {
+      const o = index.orgs.get(org[1]);
+      if (!o) return <span key={i}>{donnees.autres_noms[org[1]] || org[1]}</span>;
+      return <button key={i} className="lien-org" onClick={() => aller(o.id)} title={o.nom}>{o.sigle}</button>;
+    }
+    const note = m.match(/^\[(\d+)\]$/);
+    if (note) return <sup key={i}><a href={`#source-${note[1]}`} onClick={(e) => {
+      e.preventDefault();
+      const d = document.querySelector("details.sources");
+      if (d) d.open = true;
+      document.getElementById(`source-${note[1]}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }}>{note[1]}</a></sup>;
+    return <span key={i}>{m}</span>;
+  });
+}
+
+// Liste repliée quand elle est longue : « 36 éléments, afficher »
+function Repliable({ n, children }) {
+  if (n <= LISTE_LONGUE) return children;
+  return <details><summary>{n} éléments, afficher</summary>{children}</details>;
 }
 
 export function Fiche({ o, index, donnees, aller }) {
+  const sous = [o.sigle !== o.nom && o.sigle, o.famille_adj, o.periode].filter(Boolean);
+  // une seule source pour tous les dirigeants (la liste de l'article) : donnée une fois, sous la liste
+  const sourceUnique = o.mandats?.length && o.mandats.every((m) => m.url === o.mandats[0].url) ? o.mandats[0] : null;
   return (
     <aside className="fiche">
       <h1>{o.nom}</h1>
-      <p className="sous-titre">
-        {o.sigle !== o.nom && <strong>{o.sigle}</strong>}{" "}
-        {o.approx ? "vers " : ""}{o.an_debut}–{o.actif ? "aujourd'hui" : o.an_fin || "?"}
-      </p>
+      <p className="sous-titre">{sous.join(" · ")}</p>
       {!o.dans_arbre && (
-        <p className="avertissement">
-          Absente de l'arbre complet, qui ne garde que les lignées menant aux organisations actives ou les plus
-          documentées. Ses liens ci-dessous sont sourcés comme les autres.
-        </p>
+        <p className="note-fiche">Pas sur l'arbre complet, qui suit seulement les lignées des organisations actuelles.</p>
       )}
       {o.famille_indeterminee && (
-        <p className="avertissement">
-          Famille politique non déterminée par les sources (barre grise) : présente ici pour sa place dans une
-          généalogie, par un lien cité ci-dessous.
-        </p>
+        <p className="note-fiche">Famille politique non précisée par les sources (barre grise).</p>
       )}
-      {o.phrases.map((p, i) => (
-        <Phrase key={i} texte={p} index={index} donnees={donnees} aller={aller} />
-      ))}
+      {o.faits.length > 0 && (
+        <dl className="faits">
+          {o.faits.map((f, i) => (
+            <React.Fragment key={i}>
+              {(i === 0 || o.faits[i - 1].r !== f.r) && <dt>{f.r}</dt>}
+              <dd>
+                <Repliable n={f.n}><Texte texte={f.t} index={index} donnees={donnees} aller={aller} /></Repliable>
+              </dd>
+            </React.Fragment>
+          ))}
+        </dl>
+      )}
+      {o.mandats?.length > 0 && (
+        <>
+          <h2>Dirigeants</h2>
+          <Repliable n={o.mandats.length}>
+            <ul className="mandats">
+              {o.mandats.map((m, i) => (
+                <li key={i}>
+                  <span className="mandat-dates">{m.debut}–{m.fin ?? ""}</span> {m.nom}, {m.role}
+                  {!sourceUnique && <>{" "}<a href={m.url} target="_blank" rel="noopener" className="survol-source">{m.source}</a></>}
+                </li>
+              ))}
+            </ul>
+          </Repliable>
+          {sourceUnique && (
+            <p className="survol-source">
+              Source : <a href={sourceUnique.url} target="_blank" rel="noopener">{sourceUnique.source}</a>
+            </p>
+          )}
+        </>
+      )}
       {o.infobox && (
         <>
-          <h2>Infobox de son article</h2>
-          <dl className="infobox">
+          <h2>D'après Wikipédia</h2>
+          <dl className="faits infobox-wp">
             {o.infobox.champs.map((c) => (
               <React.Fragment key={c.champ}>
-                <dt>{c.champ}</dt>
+                <dt>{majuscule(c.champ)}</dt>
                 <dd>
                   {c.valeurs.map((v, i) => (
                     <span key={i}>
@@ -82,23 +111,10 @@ export function Fiche({ o, index, donnees, aller }) {
           </p>
         </>
       )}
-      {o.mandats?.length > 0 && (
-        <>
-          <h2>Dirigeants</h2>
-          <ul className="mandats">
-            {o.mandats.map((m, i) => (
-              <li key={i}>
-                {m.debut}–{m.fin ?? ""} : {m.nom}, {m.role}{" "}
-                <a href={m.url} target="_blank" rel="noopener" className="survol-source">{m.source}</a>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
       {o.sources.length > 0 && (
-        <>
-          <h2>Sources</h2>
-          <ol className="sources">
+        <details className="sources">
+          <summary>Sources ({o.sources.length})</summary>
+          <ol>
             {o.sources.map((s, i) => (
               <li key={i} id={`source-${i + 1}`}>
                 <q>{s.citation}</q>{" "}
@@ -106,7 +122,7 @@ export function Fiche({ o, index, donnees, aller }) {
               </li>
             ))}
           </ol>
-        </>
+        </details>
       )}
       <p className="vers-comparer">
         <a href={`#${adresseComparer(o.id, "")}`}>Comparer avec une autre organisation →</a>

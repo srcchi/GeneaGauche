@@ -322,6 +322,20 @@ def simplifier(pts):
 # Données
 # ======================================================================
 
+# Élément Wikidata découpé en périodes : (nœud d'avant, élément, année de la coupure). Ce qui finit au plus tard
+# l'année de la coupure (affiliations, médias ; dans export.py, fondateurs et mandats) va au nœud d'avant.
+# SFIO : à Tours, la majorité devient la SFIC, la minorité maintient la SFIO (issue GitHub n° 1)
+COUPES = [("fr:Section française de l'Internationale ouvrière (1905-1920)", "Q1332068", 1920)]
+
+
+def selon_coupe(q, fin):
+    """Nœud qui porte un fait de q fini l'année `fin` : le nœud d'avant si q est découpé et fin <= coupure."""
+    for avant, apres, an_ in COUPES:
+        if q == apres and str(fin or "")[:4].isdigit() and int(str(fin)[:4]) <= an_:
+            return avant
+    return q
+
+
 def charger(tous=False):
     """tous=True (scripts/export.py, application) : aussi les organisations hors de l'arbre principal
     (garde != oui), si leur fondation est connue ; o["dans_arbre"] dit lesquelles sont dessinées."""
@@ -344,6 +358,7 @@ def charger(tous=False):
     # (data/manuel/medias.csv, decision = oui) ; à défaut, les journaux de Wikidata (organisations.csv)
     medias_de, medias_lignes = defaultdict(list), defaultdict(list)
     for r in lire("medias.csv") + [x for x in lire_manuel("medias.csv") if x.get("decision", "").strip().lower() == "oui"]:
+        r["org_id"] = selon_coupe(r["org_id"], r.get("fin"))
         medias_lignes[r["org_id"]].append(r)
         per = f", {r['debut']}–{'' if r.get('fin') in ('', 'toujours') else r['fin']}" if r.get("debut") else ""
         rel = "" if r["relation"] in ("organe", "éditeur", "propriété") else f", {r['relation']}"
@@ -400,6 +415,7 @@ def charger(tous=False):
             o["details"].append("noms successifs : " + ", ".join(f"{n} ({int(t)})" for t, n, _, _ in o["noms"])
                                 + " ; preuve : " + " ; ".join(f"« {c} »" for _, _, c, _ in o["noms"]) + mention_source(o["noms"][0][3]))
     for r in lire("affiliations.csv"):
+        r["party_id"] = selon_coupe(r["party_id"], r.get("end") if r.get("date_certainty") == "known" else "")
         if r["party_id"] in orgs and r["international_id"] in inter:
             orgs[r["party_id"]]["affil"].append(r)
             inter[r["international_id"]]["membres"].append(r["party_id"])
@@ -595,9 +611,6 @@ def construire_fiches(orgs, liens, inter, composantes, medias_lignes):
         sig = orgs[q_]["etiquette"]
         return ("d'" if re.match(r"[AEIOUYÉÈÊaeiouyéèê]", sig) else "de ") + ref(q_)
 
-    def a_(q_):
-        return ("au " if masculin(q_) else "à ") + ref(q_)
-
     def an(t):
         return str(int(t)) if t else ""
 
@@ -615,7 +628,7 @@ def construire_fiches(orgs, liens, inter, composantes, medias_lignes):
     for r in lire_manuel("homonymes.csv"):
         homonymes[r["id"]].append(r)
     for q, o in orgs.items():
-        sources, phrases = [], []
+        sources, faits = [], []
 
         def note(citation, source):
             """Numéro de la citation dans les sources de la fiche (chacune une seule fois)."""
@@ -633,27 +646,29 @@ def construire_fiches(orgs, liens, inter, composantes, medias_lignes):
             sources.append(dict(c=citation, s=source, citation=vue, texte=texte, url=url))
             return f"[{len(sources)}]"
 
-        def dire(texte, notes=""):
-            notes = "".join(dict.fromkeys(re.findall(r"\[\d+\]", notes)))     # chaque numéro une fois
-            phrases.append(texte + (" " + notes if notes else "") + ".")
+        def dire(rubrique, texte, notes="", n=1):
+            """Une ligne de fiche : rubrique courte, texte, numéros des sources (chacun une fois) ; n : nombre
+            d'éléments d'une liste (les longues listes sont repliées à l'affichage)."""
+            notes = "".join(dict.fromkeys(re.findall(r"\[\d+\]", notes)))
+            faits.append(dict(r=rubrique, t=texte + (" " + notes if notes else ""), n=n))
 
-        # Présentation : famille, fondation, fin
-        fam = FAMILLE_ADJ.get(o["famille"], "")
+        def annee_de(l):
+            return f" ({an(l['t'])})" if l.get("t") else ""
+
+        # Sous-titre : famille et période (« octobre 1880 – 1885 », « 1920 – aujourd'hui »)
         fond = f"{MOIS_FR[int(o['mois0']) - 1]} {o['an0']}" if o.get("mois0") else str(o["an0"])
         if o.get("approx"):
-            fond = f"vers {o['an0']} (date approchée)"
-        fin = ("toujours active" if o["statut"].startswith("actif") else
-               f"disparue en {o['fin_txt']}" if o["fin_txt"] else "")
-        dire(f"Organisation{' ' + fam if fam else ''} fondée en {fond}" + (f", {fin}" if fin else ""))
+            fond = f"vers {o['an0']}"
+        fin = "aujourd'hui" if o["statut"].startswith("actif") else (o["fin_txt"] or "?")
         # Homonymes (data/manuel/homonymes.csv) : Ensemble ! (gauche radicale, 2013-2025) n'est pas la
         # coalition macroniste Ensemble ; positionnement et mise en garde, chacun avec sa citation
         for h in homonymes.get(q, []):
             if h.get("positionnement"):
-                dire(f"Positionnement : {h['positionnement']}",
+                dire("Positionnement", h["positionnement"],
                      note(h.get("citation_positionnement", ""), h.get("source_positionnement", "")))
             if h.get("ne_pas_confondre_avec"):
-                dire(f"À ne pas confondre avec {h['ne_pas_confondre_avec']}, "
-                     + (f"{h['precision']}" if h.get("precision") else "une autre organisation"),
+                dire("À ne pas confondre avec", h["ne_pas_confondre_avec"]
+                     + (f", {h['precision']}" if h.get("precision") else ""),
                      note(h.get("citation", ""), h.get("source", "")))
         # Origines
         entrants = par_cible.get(q, [])
@@ -664,83 +679,94 @@ def construire_fiches(orgs, liens, inter, composantes, medias_lignes):
             fusions = suite + fusions
             entrants = [l for l in entrants if l not in suite]
             noms = [ref(l["a"]) for l in fusions] + sorted(set(composantes.get(q, [])))
-            dire(f"Née en {an(min(l['t'] for l in fusions))} de la fusion de {liste(noms)}",
+            dire("Origine", f"fusion de {liste(noms)} ({an(min(l['t'] for l in fusions))})",
                  "".join(note(l["citation"], l["source_cit"]) for l in fusions))
         for l in entrants:
             r_, n_ = l["rel"], note(l["citation"], l["source_cit"])
             if r_ == "renommage":
-                dire(f"Succède en {an(l['t'])} {a_(l['a'])}", n_)
+                dire("Origine", f"suite {de(l['a'])}{annee_de(l)}", n_)
             elif r_ == "scission":
-                dire(f"Issue en {an(l['t'])} d'une scission {de(l['a'])}", n_)
+                dire("Origine", f"scission {de(l['a'])}{annee_de(l)}", n_)
             elif r_ == "refondation":
-                dire(f"Refondation, en {an(l['t'])}, {de(l['a'])}", n_)
+                dire("Origine", f"refondation {de(l['a'])}{annee_de(l)}", n_)
             elif r_ == "absorption":
-                dire(f"Absorbe {ref(l['a'])} en {an(l['t'])}", n_)
+                dire("Absorbe", f"{ref(l['a'])}{annee_de(l)}", n_)
             elif r_ == "filiation_idéologique":
-                dire(f"S'inspire {de(l['a'])}", n_)
+                dire("S'inspire de", ref(l["a"]), n_)
             elif r_ == "passage":
-                dire(f"Reçoit en {an(l['t'])} des militants {de(l['a'])}", n_)
+                dire("Militants venus de", f"{ref(l['a'])}{annee_de(l)}", n_)
             elif r_ == "indirect":
-                dire(f"Liée {a_(l['a'])}, par l'intermédiaire {de_nom(l['inter_nom'])} ({an(l['t'])})",
+                dire("Liée à", f"{ref(l['a'])}, par l'intermédiaire {de_nom(l['inter_nom'])}{annee_de(l)}",
                      n_ + note(l.get("citation2", ""), l.get("source_cit2", "")))
         membres = sorted((l for l in entrants if l["rel"] == "composante"), key=lambda l: l["t"] or 0)
         if membres:
-            dire("Compte parmi ses membres " + liste([f"{ref(l['a'])} ({an(l['t'])})" for l in membres]),
-                 "".join(note(l["citation"], l["source_cit"]) for l in membres))
+            dire("Membres", ", ".join(f"{ref(l['a'])}{annee_de(l)}" for l in membres),
+                 "".join(note(l["citation"], l["source_cit"]) for l in membres), n=len(membres))
+        if o.get("sans_gen"):
+            dire("Origine", "aucun ancêtre connu")
         # Descendance
         sortants = sorted(par_source.get(q, []), key=lambda l: l["t"] or 0)
-        scissions = [l for l in sortants if l["rel"] == "scission"]
-        if scissions:
-            dire("Scissions : " + ", ".join(
-                f"{ref(l['b'])} ({an(l['t'])}) {note(l['citation'], l['source_cit'])}".strip() for l in scissions))
         for l in sortants:
             r_ = l["rel"]
             if r_ == "scission":
                 continue
             n_ = note(l["citation"], l["source_cit"])
             if r_ == "renommage":
-                dire(f"Devient {ref(l['b'])} en {an(l['t'])}", n_)
+                dire("Devenir", f"devient {ref(l['b'])}{annee_de(l)}", n_)
             elif r_ == "fusion":
-                dire(f"Fusionne en {an(l['t'])} dans {ref(l['b'])}", n_)
+                dire("Devenir", f"fusionne dans {ref(l['b'])}{annee_de(l)}", n_)
             elif r_ == "absorption":
-                dire(f"Absorbée en {an(l['t'])} par {ref(l['b'])}", n_)
+                dire("Devenir", f"absorbée par {ref(l['b'])}{annee_de(l)}", n_)
             elif r_ == "refondation":
-                dire(f"Refondée en {an(l['t'])} sous le nom de {ref(l['b'])}", n_)
+                dire("Devenir", f"refondée en {ref(l['b'])}{annee_de(l)}", n_)
             elif r_ == "filiation_idéologique":
-                dire(f"Inspire {ref(l['b'])}", n_)
+                dire("Inspire", ref(l["b"]), n_)
             elif r_ == "passage":
-                dire(f"Des militants rejoignent {ref(l['b'])} en {an(l['t'])}", n_)
+                dire("Militants partis vers", f"{ref(l['b'])}{annee_de(l)}", n_)
             elif r_ == "indirect":
-                dire(f"Liée {a_(l['b'])}, par l'intermédiaire {de_nom(l['inter_nom'])} ({an(l['t'])})",
+                dire("Liée à", f"{ref(l['b'])}, par l'intermédiaire {de_nom(l['inter_nom'])}{annee_de(l)}",
                      n_ + note(l.get("citation2", ""), l.get("source_cit2", "")))
             elif r_ == "composante":
-                dire(f"Membre {de(l['b'])} depuis {an(l['t'])}", n_)
+                dire("Membre de", f"{ref(l['b'])}" + (f" (depuis {an(l['t'])})" if l.get("t") else ""), n_)
+        scissions = [l for l in sortants if l["rel"] == "scission"]
+        if scissions:
+            dire("Scissions", ", ".join(f"{ref(l['b'])}{annee_de(l)}" for l in scissions),
+                 "".join(note(l["citation"], l["source_cit"]) for l in scissions), n=len(scissions))
         # Noms successifs
         if o.get("noms") and len(o["noms"]) > 1:
-            dire("Noms successifs : " + ", puis ".join(f"{n} ({int(t)})" for t, n, _, _ in o["noms"]),
+            dire("Noms successifs", ", ".join(f"{n} ({int(t)})" for t, n, _, _ in o["noms"]),
                  "".join(note(c, s_) for _, _, c, s_ in o["noms"]))
-        # Internationales
+        # Internationales : une ligne, nom complet s'il est court, sinon le sigle
+        morceaux, notes_i = [], ""
         for a in sorted(o["affil"], key=lambda a: a.get("start") or "9999"):
             d = inter[a["international_id"]]
             sig = re.sub(r"\s*\(\d{4}\)$", "", d["sigle"] or "")
-            nom = f"{d['nom']} ({sig})" if len(sig) >= 2 and sig != d["nom"] else d["nom"]
+            nom = d["nom"] if len(d["nom"]) <= 32 or len(sig) < 2 else sig
             if a["date_certainty"] == "known" and a.get("start"):
                 fin_a = a.get("end", "")
-                per = f"depuis {a['start']}" if fin_a in ("", "toujours membre") else f"de {a['start']} à {fin_a}"
+                per = f"depuis {a['start']}" if fin_a in ("", "toujours membre") else f"{a['start']}–{fin_a}"
+                morceaux.append(f"{nom} ({per})")
             else:
-                per = "(dates à préciser)"
-            dire(f"Membre {de_nom(nom)} {per}", note(a.get("citation", ""), a.get("source_citation", "")))
-        # Médias
-        morceaux = []
-        for r in medias_lignes.get(q, []):
-            per = f", {r['debut']}–{'' if r.get('fin') in ('', 'toujours') else r['fin']}" if r.get("debut") else ""
-            n_ = note(r.get("citation", ""), r.get("source", "")) if r.get("preuve") == "explicite" else ""
-            morceaux.append(f"{r['media_nom']} ({r['type_media']}{per}) {n_}".strip())
+                morceaux.append(nom)
+            notes_i += note(a.get("citation", ""), a.get("source_citation", ""))
         if morceaux:
-            dire("Médias : " + ", ".join(morceaux))
-        if o.get("sans_gen"):
-            dire("Aucun ancêtre documenté dans les sources (crochet ouvert au début de la barre)")
-        o["fiche"] = dict(titre=o["label"], sigle=o["etiquette"], phrases=phrases,
+            dire("Internationales", ", ".join(morceaux), notes_i, n=len(morceaux))
+        # Médias : le type seulement s'il n'est pas « journal »
+        morceaux, notes_m = [], ""
+        for r in medias_lignes.get(q, []):
+            per = f"{r['debut']}–{'' if r.get('fin') in ('', 'toujours') else r['fin']}" if r.get("debut") else ""
+            precis = ", ".join(x for x in (r["type_media"] if r["type_media"] != "journal" else "", per) if x)
+            morceaux.append(r["media_nom"] + (f" ({precis})" if precis else ""))
+            if r.get("preuve") == "explicite":
+                notes_m += note(r.get("citation", ""), r.get("source", ""))
+        if morceaux:
+            dire("Médias", ", ".join(morceaux), notes_m, n=len(morceaux))
+        premiere = {}
+        for i, f_ in enumerate(faits):
+            premiere.setdefault(f_["r"], i)
+        faits.sort(key=lambda f_: premiere[f_["r"]])       # les lignes d'une rubrique ensemble (deux « Absorbe »)
+        fam = FAMILLE_ADJ.get(o["famille"], "")
+        o["fiche"] = dict(titre=o["label"], sigle=o["etiquette"], famille=fam, periode=f"{fond} – {fin}", faits=faits,
                           sources=[{k: s_[k] for k in ("citation", "texte", "url")} for s_ in sources])
 
 
@@ -2731,9 +2757,10 @@ def dessiner(m, avec_cle=True, apercu=False):
         fl = [(xt, yt), (xt - FLECHE_L, yt - FLECHE_DEMI), (xt - FLECHE_L, yt + FLECHE_DEMI)]
         vb = m["voie_index"][items[t["b"]]["voie"]]
         va = m["voie_index"][items[t["a"]]["voie"]]
-        infob = (f'{st["nom"]} : {items[t["a"]]["label"]} vers {items[t["b"]]["label"]} ; preuve {t["preuve"]} : '
-                 f'« {t["citation"]} »' + mention_source(t.get("source_cit", ""))
-                 + (f' puis « {t["citation2"]} »{mention_source(t.get("source_cit2", ""))} (par {t["inter_nom"]})'
+        # infobulle lisible : « Scission : PCF → PSC », puis la citation sans wikitexte et sa source
+        infob = (f'{st["nom"][:1].upper()}{st["nom"][1:]} : {items[t["a"]]["label"]} → {items[t["b"]]["label"]}\n'
+                 + lisible(f'« {t["citation"]} »') + mention_source(t.get("source_cit", ""))
+                 + (f'\npuis « {lisible(t["citation2"])} »{mention_source(t.get("source_cit2", ""))} (par {t["inter_nom"]})'
                     if t["rel"] == "indirect" else ""))
         g = [f'<g class="lien" data-a="{esc(t["a"])}" data-b="{esc(t["b"])}" data-rel="{t["rel"]}" '
              f'data-annees="{t["annees"]:.2f}" data-voies="{t["voies"]}" data-rangs="{t["rangs"]}" '
@@ -3194,6 +3221,10 @@ HTML = r"""<!doctype html>
   footer a, header .liens-site a { color:var(--accent); }
   header .liens-site { margin-left:auto; font-size:13px; }
   #bulle .fiche p { margin:4px 0; }
+  #bulle .fiche dl { display:grid; grid-template-columns:max-content 1fr; gap:3px 10px; margin:6px 0 0; }
+  #bulle .fiche dt { grid-column:1; color:var(--doux); font-size:12px; padding-top:1px; }
+  #bulle .fiche dd { grid-column:2; margin:0; }
+  #bulle .fiche dd details { margin:0; border:0; padding:0; }
   #bulle .fiche .sous { color:var(--doux); font-size:12px; margin-bottom:6px; }
   #bulle .fiche a.org { color:var(--accent); text-decoration:none; border-bottom:1px dotted var(--accent); cursor:pointer; }
   #bulle .fiche sup { font-size:10px; }
@@ -3368,9 +3399,13 @@ function fiche(q){
   const phrase = p => echapper(p).replace(/\{\{org:([^}]+)\}\}/g, org)
     .replace(/\[(\d+)\]/g, (m, n) => '<sup><a href="#" data-src="' + n + '">' + n + '</a></sup>');
   const titre = f.titre + (f.sigle && f.sigle !== f.titre ? ' (' + f.sigle.replace(/ \(\d{4}\)$/, '') + ')' : '');
-  let h = '<div class="fiche"><div class="titre">' + echapper(titre) + '</div>' + f.phrases.map(p => '<p>' + phrase(p) + '</p>').join('');
+  const sous = [f.famille, f.periode].filter(Boolean).join(' · ');
+  // une rubrique par ligne ; la même rubrique répétée (deux origines) n'est écrite qu'une fois
+  let h = '<div class="fiche"><div class="titre">' + echapper(titre) + '</div>' + (sous ? '<div class="sous">' + echapper(sous) + '</div>' : '')
+    + '<dl>' + f.faits.map((x, i) => (i && f.faits[i - 1].r === x.r ? '' : '<dt>' + echapper(x.r) + '</dt>')
+      + '<dd>' + (x.n > 8 ? '<details><summary>' + x.n + ' (afficher)</summary>' + phrase(x.t) + '</details>' : phrase(x.t)) + '</dd>').join('') + '</dl>';
   if (f.sources.length) {
-    h += '<details><summary>Sources (' + f.sources.length + ')</summary><ol>' + f.sources.map((s, i) =>
+    h += '<details class="sources"><summary>Sources (' + f.sources.length + ')</summary><ol>' + f.sources.map((s, i) =>
       '<li id="src-' + (i + 1) + '"><q>« ' + echapper(s.citation) + ' »</q>' + (s.url ? '<a class="source" target="_blank" rel="noopener" href="' +
       encodeURI(s.url) + '">' + echapper(s.texte) + '</a>' : '') + '</li>').join('') + '</ol></details>';
   }
@@ -3385,7 +3420,7 @@ bulle.addEventListener('click', e => {
     if (g) { centrer(g); const s = parcours(q, parents, new Set([q])); parcours(q, enfants, s); surligner(s); }
     const h = fiche(q); if (h) { bulle.innerHTML = h; } return; }
   const n = e.target.closest('[data-src]');
-  if (n) { e.preventDefault(); const d = bulle.querySelector('details'); if (d) d.open = true;
+  if (n) { e.preventDefault(); const d = bulle.querySelector('details.sources'); if (d) d.open = true;
     const li = bulle.querySelector('#src-' + n.dataset.src); if (li) li.scrollIntoView({block:'nearest'}); }
 });
 svg.querySelectorAll('[data-info]').forEach(el => {

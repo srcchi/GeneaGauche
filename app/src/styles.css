@@ -161,12 +161,21 @@ footer { padding: 12px 16px 20px; border-top: 1px solid var(--bord); font-size: 
 .etiquette-dirigeants.estompe { opacity: .25; }
 .curseur-date { stroke: #1a1a1a; stroke-width: 2; pointer-events: none; }
 .survol-dirigeants { margin-top: 2px; }
-.infobox { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0 0 6px; font-size: 15px;
-  background: #fff; border: 1px solid #e2ddd3; border-radius: 6px; padding: 10px 12px; }
-.infobox dt { font-weight: bold; color: var(--doux); }
-.infobox dd { margin: 0; }
-.infobox .wd { font-size: 10px; color: var(--doux); margin-left: 2px; }
+/* Fiche : une rubrique par ligne, intitulé à gauche (sur une colonne en dessous de 420 px) */
+.faits { display: grid; grid-template-columns: minmax(0, max-content) 1fr; gap: 6px 14px; margin: 0 0 8px;
+  font-size: 15px; line-height: 1.45; }
+.faits dt { grid-column: 1; font: 13px/1.6 Arial, Helvetica, sans-serif; color: var(--doux); max-width: 10em; }
+.faits dd { grid-column: 2; margin: 0; }
+@media (max-width: 420px) { .faits { grid-template-columns: 1fr; gap: 2px; }
+  .faits dt, .faits dd { grid-column: 1; } .faits dd { margin-bottom: 6px; } }
+.faits .wd { font-size: 10px; color: var(--doux); margin-left: 2px; }
+.fiche summary { cursor: pointer; color: var(--accent); font: 14px Arial, Helvetica, sans-serif; }
+.note-fiche { font: 13px/1.4 Arial, Helvetica, sans-serif; color: var(--doux); }
+details.sources { margin-top: 18px; padding-left: 0; }
+details.sources > summary { font-weight: bold; color: var(--texte, inherit); font-size: 16px; }
+details.sources ol { padding-left: 22px; margin-top: 8px; }
 .mandats { padding-left: 1.1em; font-size: 15px; line-height: 1.5; }
+.mandat-dates { font: 13px Arial, Helvetica, sans-serif; color: var(--doux); }
 .etiquette-cas.sans-date { font-style: italic; fill: #55535c; cursor: pointer; }
 
 /* Scénario « Internationale » */
