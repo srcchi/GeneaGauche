@@ -1516,7 +1516,8 @@ def repecher(items, orgs, voies_ordre, rangees, poly, renvois, ech, rang_voie, c
     tient, ou une nouvelle rangée). Un essai n'est gardé que si tous les liens dessinés restent sans
     croisement et sous le seuil de rangées. Les composantes (PG et LFI...) passent en premier.
     Tous les candidats sont essayés : la limite de 150 s d'horloge rendait l'arbre dépendant de la charge de la
-    machine (90 ou 91 liens tracés selon le lancement, 30 novembre 2026) ; sans elle, environ 5 minutes."""
+    machine (90 ou 91 liens tracés selon le lancement, 30 novembre 2026). Rapide grâce à l'index des boîtes
+    (candidates) : tout rendu.py prend environ 2 minutes."""
 
     suites = set(continuations)
     # Bandeau d'Internationale et sa section : ils bougent ensemble (la section n'est pas figée)
@@ -2090,11 +2091,33 @@ def a_soi(q, sorte, *bouts):
     return sorte in ("barre", "bande") and (q in bouts or SECTION_DE.get(q) in bouts)
 
 
+TRANCHE = 40          # hauteur des tranches de l'index des boîtes (px)
+_index_boites = [None, None]     # [liste de boîtes indexée, {tranche: indices}] : la dernière liste vue
+
+
+def candidates(boites, y1, y2):
+    """Indices (dans l'ordre de la liste) des boîtes qui touchent les tranches de y1 à y2. 96 % du rendu
+    passait dans traverses() à tester chaque segment contre toutes les boîtes (350 millions d'appels) ; une
+    boîte qui ne chevauche pas le segment en hauteur n'est jamais traversée (croise), on ne la teste plus."""
+    if _index_boites[0] is not boites:     # listes jamais modifiées après boites_obstacles : identité suffit
+        idx = defaultdict(list)
+        for i, (_, _, (bx, by, bw, bh)) in enumerate(boites):
+            for t in range(int(by // TRANCHE), int((by + bh) // TRANCHE) + 1):
+                idx[t].append(i)
+        _index_boites[:] = [boites, idx]
+    idx = _index_boites[1]
+    if y1 > y2:
+        y1, y2 = y2, y1
+    tr = range(int(y1 // TRANCHE), int(y2 // TRANCHE) + 1)
+    return idx.get(tr[0], []) if len(tr) == 1 else sorted({i for t in tr for i in idx.get(t, ())})
+
+
 def traverses(pts, a, b, boites):
     """Ce que le tracé traverse, segment par segment : (organisation, sorte, boîte)."""
     res = []
     for p1, p2 in zip(pts, pts[1:]):
-        for q, sorte, box in boites:
+        for i in candidates(boites, p1[1], p2[1]):
+            q, sorte, box = boites[i]
             if a_soi(q, sorte, a, b) or (sorte == "etiquette dedans" and q in (a, b)):
                 continue          # un lien part de sa barre (et de ses bandes) et arrive sur sa cible
             if croise(p1, p2, box):
