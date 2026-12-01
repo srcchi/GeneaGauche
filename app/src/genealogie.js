@@ -159,9 +159,24 @@ export function couloirs(index, gen) {
   return tous.filter((c) => c.ids.size);
 }
 
-// Renvois (demande de l'utilisateur, 1er décembre 2026) : un lien entre deux couloirs traversait toute la frise ;
-// il devient une étiquette à chaque bout (« → LFI » sous la source, « PCF → » devant la cible), le trait n'étant
-// dessiné qu'au survol. Les adhésions à l'organisation choisie restent en traits.
+// Renvois (règle de l'utilisateur, 1er décembre 2026) : un lien entre deux couloirs est tracé s'il ne traverse
+// aucune autre case ; sinon il devient une étiquette à chaque bout (« → LFI » sous la source, « PCF → » devant
+// la cible), le trait n'étant dessiné qu'au survol.
+
+// Le tracé passe-t-il sur une autre case que ses deux bouts (barre, fin ouverte, nom écrit au-dessus) ?
+function traverse(pts, boites, a, b) {
+  for (const x of boites) {
+    if (x === a || x === b) continue;
+    const rects = [[x.x0, x.yc - BARRE_H / 2, x.x1 + (x.o.actif ? 24 : 0), x.yc + BARRE_H / 2]];
+    if (!x.dedans) rects.push([x.x0, x.yc - BARRE_H / 2 - 14, x.droite, x.yc - BARRE_H / 2]);
+    for (let i = 1; i < pts.length; i++) {
+      const [[u, v], [w, z]] = [pts[i - 1], pts[i]];
+      if (rects.some(([g, h, d, bas]) => Math.min(u, w) < d - 1 && Math.max(u, w) > g + 1
+          && Math.min(v, z) < bas - 1 && Math.max(v, z) > h + 1)) return true;
+    }
+  }
+  return false;
+}
 const listeCourte = (noms, max) => {
   const u = [...new Set(noms)];
   return u.length > max ? `${u.slice(0, max).join(", ")} +${u.length - max}` : u.join(", ");
@@ -170,8 +185,8 @@ const listeCourte = (noms, max) => {
 const permutations = (a) => (a.length < 2 ? [a]
   : a.flatMap((x, i) => permutations([...a.slice(0, i), ...a.slice(i + 1)]).map((p) => [x, ...p])));
 
-// Liens entre couloirs qui restent des traits : les adhésions à l'organisation choisie, et ceux qui la relient
-// directement à la plus grosse autre branche (PCF → PSU)
+// Liens que l'ordre des couloirs cherche d'abord à raccourcir (et donc à dégager) : les adhésions à
+// l'organisation choisie, et ceux qui la relient directement à la plus grosse autre branche (PCF → PSU)
 function dessines(groupes, liens, id) {
   const autres = groupes.filter((g) => g.ids && !g.ids.has(id));
   const pivot = autres.reduce((m, g) => (!m || g.ids.size > m.ids.size ? g : m), null);
@@ -229,7 +244,8 @@ export function placer(index, gen, { pxParAn = 10, mesurer = (s) => s.length * 7
   const groupes = (parBranches && couloirs(index, gen)) || [{ ids: gen.ids }];
   const couloirDe = new Map(groupes.flatMap((g, i) => [...g.ids].map((q) => [q, i])));
   const traces = dessines(groupes, gen.liens, gen.id);
-  const renvoye = (l) => couloirDe.get(l.a) !== couloirDe.get(l.b) && !traces.has(l);
+  // place réservée devant la cible de tout lien entre couloirs : on ne sait qu'après le placement s'il passe
+  const renvoye = (l) => couloirDe.get(l.a) !== couloirDe.get(l.b);
   const arrivees = new Map();      // cible -> liens renvoyés qui y arrivent
   for (const l of gen.liens) if (renvoye(l)) ajouter(arrivees, l.b, l);
   const texteArrivee = new Map([...arrivees].map(([q, ls]) =>
@@ -366,14 +382,29 @@ export function placer(index, gen, { pxParAn = 10, mesurer = (s) => s.length * 7
       pts = xt === xs ? [[xs, yA], [xs, yB]] : [[xs, yA], [xs, (yA + yB) / 2], [xt, (yA + yB) / 2], [xt, yB]];
       sens = bas ? "bas" : "haut";
     }
-    traits.push({ l, pts, fleche: fleche(pts[pts.length - 1], sens), renvoi: renvoye(l) });
+    let renvoi = false;
+    if (renvoye(l)) {
+      const toutes = [...boites.values()];
+      renvoi = traverse(pts, toutes, A, B);
+      // une adhésion n'a pas de date précise sur le trait : il peut descendre plus loin, là où la voie est libre
+      if (renvoi && l.rel === "composante") {
+        const yB = B.yc + (bas ? -BARRE_H / 2 : BARRE_H / 2);
+        for (let x = Math.max(A.x0, B.x0) + 4; renvoi && x <= Math.min(A.x1, B.x1) - 3; x += 6) {
+          const essai = [[x, yA], [x, yB]];
+          if (!traverse(essai, toutes, A, B)) { pts = essai; renvoi = false; }
+        }
+      }
+    }
+    traits.push({ l, pts, fleche: fleche(pts[pts.length - 1], sens), renvoi });
   }
 
   // Étiquettes des renvois : devant la cible ; sous la source à la date de l'événement, regroupées si proches
   const renvois = [];
-  for (const [q, ls] of arrivees) {
+  for (const [q, tous] of arrivees) {
+    const ls = tous.filter((l) => traits.some((t) => t.l === l && t.renvoi));
+    if (!ls.length) continue;
     const B = boites.get(q);
-    const texte = texteArrivee.get(q);
+    const texte = `${listeCourte(ls.map((l) => index.orgs.get(l.a).sigle), 2)} →`;
     renvois.push({ cle: `a-${q}`, liens: ls, x: B.x0 - mesurer(texte) - 4, y: B.yc + 4, w: mesurer(texte), texte });
   }
   const departs = new Map();
@@ -564,4 +595,58 @@ export function placerInternationales(arbre, { pxParAn = 8, aujourdhui = 2026 } 
     largeur: INTER.MARGE_G + (Math.max(...colonne.values()) + 1) * INTER.COL + 20,
     hauteur: Y(aujourdhui) + 60,
   };
+}
+
+// ---------- Arbre complet : liens que le dessin n'a pas tracés ----------
+// Règle de l'utilisateur (1er décembre 2026) : un message court contre chacune des deux barres, à la date de
+// l'événement (« → PS » sous la source, « UGCS → » à la cible), et le trait au survol.
+// `barres` : id -> { x, y, w, h } ; `obstacles` : [x1, y1, x2, y2] à ne pas couvrir ; X : date -> abscisse.
+export function renvoisArbre(barres, obstacles, liens, { X, mesurer, sigle }) {
+  const borner = (v, b) => Math.min(Math.max(v, b.x + 1), b.x + b.w - 1);
+  const bouts = new Map();       // messages voisins sur la même barre : un seul (« PG, POI → »)
+  const traces = new Map();
+  for (const l of liens) {
+    const A = barres.get(l.a);
+    const B = barres.get(l.b);
+    if (!A || !B) continue;
+    const xs = borner(l.t != null ? X(l.t) : B.x, A);
+    const bas = B.y > A.y;
+    const yA = bas ? A.y + A.h : A.y;
+    const yc = B.y + B.h / 2;
+    const xt = borner(Math.max(xs, B.x + 4), B);
+    traces.set(l, xs <= B.x - 6 ? [[xs, yA], [xs, yc], [B.x, yc]]
+      : [[xs, yA], [xs, (yA + (bas ? B.y : B.y + B.h)) / 2], [xt, (yA + (bas ? B.y : B.y + B.h)) / 2],
+        [xt, bas ? B.y : B.y + B.h]]);
+    for (const [q, bout, x] of [[l.a, "depart", xs], [l.b, "arrivee", borner(l.t != null ? X(l.t) : B.x, B)]]) {
+      const liste = bouts.get(`${q} ${bout}`) || [];
+      const g = liste.find((m) => Math.abs(m.ancre - x) < 30);
+      if (g) g.liens.push(l);
+      else liste.push({ org: q, bout, ancre: x, liens: [l] });
+      bouts.set(`${q} ${bout}`, liste);
+    }
+  }
+  const pris = [...obstacles];
+  const libre = ([x1, y1, x2, y2]) => !pris.some((p) => x1 < p[2] && p[0] < x2 && y1 < p[3] && p[1] < y2);
+  const messages = [];
+  for (const m of [...bouts.values()].flat()) {
+    const b = barres.get(m.org);
+    const noms = [...new Set(m.liens.map((l) => sigle(m.bout === "depart" ? l.b : l.a)))];
+    const court = noms.length > 2 ? `${noms.slice(0, 2).join(", ")} +${noms.length - 2}` : noms.join(", ");
+    let choix = null;
+    // le nom entier si la place existe (sous la barre, puis au-dessus), sinon une simple flèche
+    for (const texte of [m.bout === "depart" ? `→ ${court}` : `${court} →`, "→"]) {
+      const w = mesurer(texte);
+      for (const y of [b.y + b.h + 9, b.y - 3]) {
+        for (const x of [m.ancre - 2, m.ancre - w + 2, m.ancre + 10, m.ancre - w - 10, b.x - w - 3]) {
+          if (!choix && libre([x, y - 8, x + w, y + 1])) choix = { texte, x, y, w };
+        }
+      }
+      if (choix) break;
+    }
+    // aucune place : la flèche reste sur le bas de la barre, à sa date
+    choix = choix || { texte: "→", x: m.ancre - 4, y: b.y + b.h - 2, w: mesurer("→") };
+    pris.push([choix.x, choix.y - 8, choix.x + choix.w, choix.y + 1]);
+    messages.push({ ...m, ...choix });
+  }
+  return { messages, traces };
 }

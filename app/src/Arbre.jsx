@@ -1,7 +1,64 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { genealogie } from "./genealogie.js";
+import { genealogie, renvoisArbre } from "./genealogie.js";
 import { Fiche } from "./Fiche.jsx";
 import { Legende } from "./Frise.jsx";
+import { mesurer } from "./communs.js";
+
+const NS = "http://www.w3.org/2000/svg";
+const creer = (parent, nom, attributs) => {
+  const e = parent.appendChild(document.createElementNS(NS, nom));
+  for (const [k, v] of Object.entries(attributs)) e.setAttribute(k, v);
+  return e;
+};
+
+// Liens que le dessin dit par une phrase seulement (masquée) : messages contre les barres, trait au survol
+function ajouterRenvois(racine, index) {
+  racine.querySelector("g.renvois-app")?.remove();
+  const paire = (e) => `${e.dataset.a}\n${e.dataset.b}`;
+  const traces = new Set([...racine.querySelectorAll("g.lien, g.continuation, g.marque-fusion")].map(paire));
+  const ecrites = new Set([...racine.querySelectorAll("text.renvoi")].filter((t) => t.dataset.a && t.dataset.b)
+    .map(paire).filter((p) => !traces.has(p)));
+  const liens = [...ecrites].map((p) => {
+    const [a, b] = p.split("\n");
+    return (index.sortants.get(a) || []).find((l) => l.b === b);
+  }).filter(Boolean);
+  const nombre = (e, k) => Number(e.getAttribute(k));
+  const barres = new Map([...racine.querySelectorAll("rect.barre")].map((r) =>
+    [r.dataset.id, { x: nombre(r, "x"), y: nombre(r, "y"), w: nombre(r, "width"), h: nombre(r, "height") }]));
+  const obstacles = [...racine.querySelectorAll("rect.barre, rect.fin-ouverte, rect.tag-fond")].map((r) =>
+    [nombre(r, "x"), nombre(r, "y"), nombre(r, "x") + nombre(r, "width"), nombre(r, "y") + nombre(r, "height")]);
+  for (const t of racine.querySelectorAll("text[data-bbox]:not(.renvoi)")) {
+    const [x, y, w, h] = t.dataset.bbox.split(",").map(Number);
+    obstacles.push([x, y, x + w, y + h]);
+  }
+  const { x0, t0, ppa } = racine.dataset;
+  const r = renvoisArbre(barres, obstacles, liens, {
+    X: (t) => Number(x0) + (t - Number(t0)) * Number(ppa),
+    mesurer: (s) => mesurer(s, 9),
+    sigle: (q) => index.orgs.get(q).sigle,
+  });
+  const calque = creer(racine, "g", { class: "renvois-app" });
+  const couleur = (l) => index.styles[l.rel]?.couleur || "#555";
+  for (const [l, pts] of r.traces) {
+    const d = pts.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join(" ");
+    const g = creer(calque, "g", { class: "trait-renvoi" });
+    g.dataset.a = l.a;
+    g.dataset.b = l.b;
+    creer(g, "path", { d, class: "halo-renvoi" });
+    creer(g, "path", { d, class: "trait", stroke: couleur(l),
+      ...(index.styles[l.rel]?.tirets ? { "stroke-dasharray": index.styles[l.rel].tirets } : {}) });
+    const [x, y] = pts[pts.length - 1];
+    creer(g, "circle", { cx: x, cy: y, r: 3, fill: couleur(l) });
+  }
+  for (const m of r.messages) {
+    const t = creer(calque, "text", { x: m.x, y: m.y, class: "message-renvoi", fill: couleur(m.liens[0]) });
+    t.textContent = m.texte;
+    t.dataset.org = m.org;
+    t.dataset.liens = m.liens.map((l) => `${l.a}>${l.b}`).join("|");
+    t.dataset.info = m.liens.map((l) => `${index.orgs.get(l.a).sigle} → ${index.orgs.get(l.b).sigle}`
+      + ` : ${index.styles[l.rel]?.nom || l.rel}${l.t ? `, ${Math.floor(l.t)}` : ""}`).join("\n");
+  }
+}
 
 // Arbre complet : le dessin de scripts/rendu.py (app/public/arbre.svg, même placement et même charte que
 // l'affiche, validé par verifier.py), rendu interactif ici : zoom et déplacement, lignée au survol, fiche au
@@ -21,6 +78,7 @@ export function ArbreComplet({ index, donnees, id, aller, allerArbre }) {
   const [anime, setAnime] = useState(false);     // transition douce (centrage), pas pendant un glisser
   const [survol, setSurvol] = useState(null);
   const [bulle, setBulle] = useState(null);      // { x, y, titre, texte }
+  const [message, setMessage] = useState(null);  // liens du message de renvoi survolé (« a>b|… »)
   const [familles, setFamilles] = useState(null); // null : toutes ; sinon indices de voies gardées
   const [voies, setVoies] = useState([]);
   const [taille, setTaille] = useState(null);    // largeur et hauteur du dessin
@@ -50,7 +108,8 @@ export function ArbreComplet({ index, donnees, id, aller, allerArbre }) {
       couleur: g.querySelector(".bord-voie")?.getAttribute("fill") || "#888",
     })));
     dansArbre.current = new Set([...racine.querySelectorAll("rect.barre")].map((r) => r.dataset.id));
-  }, [svg]);
+    ajouterRenvois(racine, index);
+  }, [svg, index]);
 
   const ajuster = useCallback(() => {
     if (!taille || !cadre.current) return;
@@ -119,10 +178,25 @@ export function ArbreComplet({ index, donnees, id, aller, allerArbre }) {
       g.classList.toggle("dans-lignee", !!ids && ids.has(g.dataset.a) && ids.has(g.dataset.b)));
     racine.querySelectorAll("g.marque-fusion").forEach((g) => g.classList.toggle("dans-lignee", !!ids && ids.has(g.dataset.b)));
     racine.querySelectorAll("rect.barre").forEach((r) => r.classList.toggle("choisie", r.dataset.id === id));
+    // renvois : un trait se montre au survol (ou au choix) d'un de ses bouts, ou de son message
+    const vus = new Set(message ? message.split("|") : []);
+    racine.querySelectorAll("g.trait-renvoi").forEach((g) => g.classList.toggle("montre",
+      vus.has(`${g.dataset.a}>${g.dataset.b}`) || g.dataset.a === actif || g.dataset.b === actif));
+    racine.querySelectorAll("text.message-renvoi").forEach((t) => {
+      t.classList.toggle("estompe", !!ids && !ids.has(t.dataset.org));
+      const voie = racine.querySelector(`rect.barre[data-id="${CSS.escape(t.dataset.org)}"]`)
+        ?.closest("g.contenu-voie")?.dataset.voie;
+      t.classList.toggle("hors-filtre", !!familles && !familles.has(voie));
+    });
+    // les deux bouts d'un trait montré restent nets (PG → LFI : LFI n'est pas dans la lignée du PG)
+    if (ids) {
+      racine.querySelectorAll("g.trait-renvoi.montre").forEach((g) => [g.dataset.a, g.dataset.b].forEach((q) =>
+        racine.querySelectorAll(`g.org[data-id="${CSS.escape(q)}"]`).forEach((o) => o.classList.add("dans-lignee"))));
+    }
     const garde = (i) => !familles || familles.has(i);
     racine.querySelectorAll("g.contenu-voie, g.voie").forEach((g) => g.classList.toggle("hors-filtre", !garde(g.dataset.voie)));
     racine.querySelectorAll("g.lien").forEach((g) => g.classList.toggle("hors-filtre", !garde(g.dataset.va) && !garde(g.dataset.vb)));
-  }, [actif, id, familles, index, svg]);
+  }, [actif, id, familles, index, svg, message]);
 
   const basculerFamille = (i) => setFamilles((f) => {
     const n = new Set(f || []);
@@ -131,7 +205,7 @@ export function ArbreComplet({ index, donnees, id, aller, allerArbre }) {
   });
 
   // Plus de survol : ni lignée surlignée ni bulle
-  const oublierSurvol = useCallback(() => { setSurvol(null); setBulle(null); }, []);
+  const oublierSurvol = useCallback(() => { setSurvol(null); setBulle(null); setMessage(null); }, []);
   // Le dessin a bougé (glisser, molette, boutons, centrage) : la barre survolée n'est plus sous le pointeur
   useEffect(oublierSurvol, [vue, oublierSurvol]);
   // Appui interrompu sans relâchement (annulation, capture perdue) : sans cela le dessin suit la souris
@@ -162,6 +236,7 @@ export function ArbreComplet({ index, donnees, id, aller, allerArbre }) {
     const cible = document.elementFromPoint(e.clientX, e.clientY);
     const org = cible?.closest?.("g.org");
     setSurvol(org ? org.dataset.id : null);
+    setMessage(cible?.closest?.("text.message-renvoi")?.dataset.liens || null);
     if (org && index.orgs.has(org.dataset.id)) {
       const o = index.orgs.get(org.dataset.id);
       setBulle({ x: e.clientX, y: e.clientY, titre: `${o.sigle}${o.sigle !== o.nom ? ` · ${o.nom}` : ""}`,

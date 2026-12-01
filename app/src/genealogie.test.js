@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { INTER, chercher, comparer, genealogie, indexer, couloirs, placer, placerInternationales } from "./genealogie.js";
+import { INTER, chercher, comparer, genealogie, indexer, couloirs, placer, placerInternationales, renvoisArbre } from "./genealogie.js";
 import { COMPARAISONS, PARCOURS } from "./communs.js";
 
 const donnees = JSON.parse(readFileSync(new URL("../public/graphe.json", import.meta.url), "utf-8"));
@@ -204,24 +204,29 @@ test("OCF : scission du PRCF, communiste, dans les frises du PRCF et du PCF", ()
   assert.ok(genealogie(index, ocf).ancetres.has(id("PCF (1920)")));
 });
 
-test("couloirs : les liens lointains deviennent des renvois, sauf les adhésions à l'organisation choisie", () => {
-  const g = genealogie(index, id("LFI"), { secondaires: true });
-  const m = placer(index, g, { parBranches: true });
-  const dans = (q) => m.couloirs.findIndex((c) => c.ids.has(q));
-  for (const t of m.traits.filter((x) => !x.continuation)) {
-    if (t.l.rel === "composante" && t.l.b === g.id) assert.equal(t.renvoi, false);
-    if (dans(t.l.a) === dans(t.l.b)) assert.equal(t.renvoi, false);
+test("couloirs : un lien entre couloirs est tracé s'il ne traverse aucune case, sinon c'est un renvoi", () => {
+  for (const [sigle, secondaires] of [["LFI", true], ["PCF (1920)", false], ["SFIO", false]]) {
+    const m = placer(index, genealogie(index, id(sigle), { secondaires }), { parBranches: true });
+    const dans = (q) => m.couloirs.findIndex((c) => c.ids.has(q));
+    for (const t of m.traits.filter((x) => !x.continuation)) {
+      if (dans(t.l.a) === dans(t.l.b)) { assert.equal(t.renvoi, false); continue; }
+      const sur = m.boites.some((x) => x.o.id !== t.l.a && x.o.id !== t.l.b && t.pts.some(([u, v], i) => {
+        if (!i) return false;
+        const [w, z] = t.pts[i - 1];
+        return Math.min(u, w) < x.x1 - 1 && Math.max(u, w) > x.x0 + 1 && Math.min(v, z) < x.yc + 8
+          && Math.max(v, z) > x.yc - 8;
+      }));
+      if (!t.renvoi) assert.ok(!sur, `${sigle} : ${t.l.a} -> ${t.l.b} traverse une case`);
+    }
+    assert.ok(m.renvois.every((r) => r.x >= 0), "étiquettes dans le dessin");
   }
-  assert.ok(m.renvois.length > 0 && m.renvois.every((r) => r.x >= 0), "étiquettes dans le dessin");
 });
 
-test("couloirs du PCF : la SFIO touche le PS, et la scission PCF → PSU est un trait", () => {
+test("couloirs du PCF : la SFIO touche le PS", () => {
   const m = placer(index, genealogie(index, id("PCF (1920)")), { parBranches: true });
   const b = (s) => m.boites.find((x) => x.o.id === id(s));
   assert.equal(b("SFIO").rang, b("PS").rang);
   assert.ok(Math.abs(b("SFIO").x1 - b("PS").x0) < 3);
-  const t = m.traits.find((x) => x.l.a === id("PCF (1920)") && x.l.b === id("PSU (1960)"));
-  assert.equal(t.renvoi, false);
 });
 
 test("un clic sur LFI montre ses membres ; la GES l'est de 2017 à 2024", () => {
@@ -229,4 +234,25 @@ test("un clic sur LFI montre ses membres ; la GES l'est de 2017 à 2024", () => 
   const g = genealogie(index, lfi);
   for (const sigle of ["PG", "POI", "GES", "PS"]) assert.ok(g.ancetres.has(id(sigle)), sigle);
   assert.ok(index.orgs.get(lfi).faits.find((f) => f.r === "Membres").t.includes(`{{org:${id("GES")}}} (2017–2024)`));
+});
+
+test("arbre complet : chaque lien écrit seulement a un message à ses deux bouts et un trait", () => {
+  const svg = readFileSync(new URL("../public/arbre.svg", import.meta.url), "utf-8");
+  const val = (t, k) => t.match(new RegExp(` ${k}="([^"]*)"`))?.[1].replaceAll("&#x27;", "'");
+  const paires = (motif) => (svg.match(motif) || []).filter((t) => val(t, "data-a") && val(t, "data-b"))
+    .map((t) => `${val(t, "data-a")}>${val(t, "data-b")}`);
+  const traces = new Set(paires(/<g class="(lien|continuation|marque-fusion)"[^>]*>/g));
+  const ecrites = new Set(paires(/<text [^>]*class="renvoi"[^>]*>/g).filter((p) => !traces.has(p)));
+  const barres = new Map((svg.match(/<rect class="barre"[^>]*>/g)).map((t) => [val(t, "data-id").replaceAll("&#x27;", "'"),
+    { x: +val(t, "x"), y: +val(t, "y"), w: +val(t, "width"), h: +val(t, "height") }]));
+  const liens = donnees.liens.filter((l) => ecrites.has(`${l.a}>${l.b}`));
+  assert.equal(liens.length, ecrites.size, "chaque phrase correspond à un lien des données");
+  const r = renvoisArbre(barres, [], liens, { X: (t) => 240 + (t - 1870) * 13, mesurer: (s) => s.length * 5,
+    sigle: (q) => index.orgs.get(q).sigle });
+  assert.equal(r.traces.size, liens.length);
+  for (const l of liens) {
+    for (const [q, bout] of [[l.a, "depart"], [l.b, "arrivee"]]) {
+      assert.ok(r.messages.some((m) => m.org === q && m.bout === bout && m.liens.includes(l)), `${l.a} -> ${l.b}`);
+    }
+  }
 });

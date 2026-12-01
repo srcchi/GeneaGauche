@@ -216,6 +216,14 @@ details.sources ol { padding-left: 22px; margin-top: 8px; }
 .arbre-toile svg { display: block; }
 /* les renvois écrits à gauche des barres (« issu de … », « absorbe … en 1989 ») : la fiche les dit */
 .arbre-toile text.renvoi { display: none; }
+.arbre-toile text.message-renvoi { font-size: 9px; font-weight: 700; paint-order: stroke; stroke: #fff;
+  stroke-width: 2.5px; cursor: help; transition: opacity .3s ease; }
+.arbre-toile text.message-renvoi.estompe { opacity: .16; }
+.arbre-toile .trait-renvoi { display: none; pointer-events: none; }
+.arbre-toile .trait-renvoi.montre { display: inline; }
+.arbre-toile .trait-renvoi path { fill: none; }
+.arbre-toile .trait-renvoi .trait { stroke-width: 2.5; }
+.arbre-toile .trait-renvoi .halo-renvoi { stroke: #fff; stroke-width: 6; }
 .arbre-toile g.org { cursor: pointer; }
 .arbre-toile g.org, .arbre-toile g.lien, .arbre-toile g.continuation, .arbre-toile g.marque-fusion,
 .arbre-toile g.contenu-voie, .arbre-toile g.voie { transition: opacity .3s ease; }
