@@ -97,6 +97,8 @@ organisations écartées pour la lisibilité (isolées, sans descendance active,
 hors périmètre, de famille indéterminée ou au périmètre douteux. Une organisation de famille indéterminée revient
 quand un lien de lignée cité la relie à une organisation retenue (Les Nouveaux Démocrates, POP, UCRG), en gris.
 La généalogie suit le temps : on ne remonte que par des événements antérieurs à celui par lequel on arrive.
+Une absorption montre l'organisation voisine sans transmettre son histoire (sauf si elle est aussi
+atteinte autrement) ; la comparaison de deux organisations, elle, suit tout.
 
 Accueil de l'application : des parcours guidés (une organisation et ses réglages), la comparaison de deux
 organisations (`app/#comparer/Q…/Q…` : leurs ancêtres communs les plus proches et les chemins qui y mènent,
@@ -174,6 +176,8 @@ Les corrections vont dans deux fichiers, relus à chaque exécution de `nettoyag
 **`data/manuel/branches_app.csv`** : organisations hors périmètre montrées dans l'application, dans la frise de leur
 organisation mère et dans la leur seulement (ex. République souveraine, scission de LFI), jamais dans l'arbre complet.
 Lu par `export.py`, qui vérifie la citation du lien dans le texte en cache.
+Avec `famille` = `mère`, l'organisation est de la famille de sa mère et suivie dans toute la généalogie (ex. l'OCF, issue
+du PRCF) ; sa source peut être une page web, relue à la main (colonne `note`).
 
 ## Lecture de l'arbre
 

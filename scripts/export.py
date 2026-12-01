@@ -86,9 +86,11 @@ def arbre_internationales(inter, filiations, orgs, sortie):
 
 
 def branches_app(organisations, liens, ecartees):
-    """Organisations hors périmètre montrées dans la frise d'une seule organisation mère
-    (data/manuel/branches_app.csv). Elles n'entrent ni dans le nettoyage ni dans l'arbre complet. La citation
-    du lien doit se trouver mot pour mot dans le texte en cache de l'article cité."""
+    """Organisations ajoutées à l'application seulement (data/manuel/branches_app.csv) : ni dans le nettoyage ni
+    dans l'arbre complet. Deux cas : hors périmètre, montrée dans la frise de sa mère et la sienne (famille vide) ;
+    de la famille de sa mère (famille = « mère »), suivie comme les autres dans toute la généalogie. Une citation de
+    Wikipédia doit se trouver mot pour mot dans le texte en cache ; une page web (adresse en source) est relue à la
+    main, la note disant quand."""
     chemin = os.path.join(RACINE, "data", "manuel", "branches_app.csv")
     if not os.path.exists(chemin):
         return
@@ -101,26 +103,39 @@ def branches_app(organisations, liens, ecartees):
             if q in connus or parent not in connus:     # entrée dans le périmètre depuis, ou mère disparue
                 print(f"branches_app.csv : ligne ignorée ({r['label']})")
                 continue
-            if r["citation"] not in textes.get(r["source"], ""):
+            web = r["source"].startswith("https://")
+            if not web and r["citation"] not in textes.get(r["source"], ""):
                 sys.exit(f"branches_app.csv : citation introuvable dans {r['source']} ({r['label']})")
             annee, mois = (int(x) for x in r["debut"].split("-"))
             t = an(annee + (mois - 1) / 12)
-            texte, url = R.lien_source(r["source"])
-            texte_p, url_p = R.lien_source(r["source_positionnement"])
+            texte, url = (r["source"].split("/")[2], r["source"]) if web else R.lien_source(r["source"])
+            mere = next(o for o in organisations if o["id"] == parent)
+            de_la_mere = r.get("famille") == "mère"
+            approx = r.get("approx") == "oui"
+            faits, sources = [], []
+            if de_la_mere:
+                sources.append(dict(citation=R.lisible(r["citation"]), texte=texte, url=url))
+                faits.append(dict(r="Origine", t=f"{r['relation']} de {{{{org:{parent}}}}} ({annee}) [1]", n=1))
+            if r["positionnement"]:
+                texte_p, url_p = R.lien_source(r["source_positionnement"])
+                sources.append(dict(citation=r["positionnement"], texte=texte_p, url=url_p))
+                faits.append(dict(r="Positionnement", t=f"Contesté : {r['positionnement']} [{len(sources)}]", n=1))
+            famille = {c: mere[c] for c in ("famille", "couleur", "famille_adj", "courant", "couleur_courant")} \
+                if de_la_mere else dict(famille="a_classer", couleur="#999999", famille_adj="", courant=None,
+                                        couleur_courant=None)
             organisations.append(dict(
-                id=q, nom=r["label"], sigle=r["sigle"], famille="a_classer", couleur="#999999", debut=t, fin=None,
-                an_debut=annee, an_fin=None, actif=True, fin_inconnue=False, approx=False, dans_arbre=False,
-                sans_genealogie=False, famille_indeterminee=True, courant=None, couleur_courant=None, noms=[],
-                famille_adj="", periode=f"{annee} – aujourd'hui",
-                faits=[dict(r="Positionnement", t=f"Contesté : {r['positionnement']} [1]", n=1)],
-                sources=[dict(citation=r["positionnement"], texte=texte_p, url=url_p)],
-                fondateurs=[], mandats=[]))
-            liens.append(dict(a=parent, b=q, rel=r["relation"], t=t, nom=R.STYLE_LIEN[r["relation"]]["nom"],
-                              preuve="explicite", citation=R.lisible(r["citation"]), source=texte, url=url,
-                              dirigeants=[], seulement=[parent, q]))   # frises où le lien est suivi
+                id=q, nom=r["label"], sigle=r["sigle"], debut=t, fin=None, an_debut=annee, an_fin=None, actif=True,
+                fin_inconnue=False, approx=approx, dans_arbre=False, sans_genealogie=False,
+                famille_indeterminee=not de_la_mere, noms=[],
+                periode=f"{'vers ' if approx else ''}{annee} – aujourd'hui", faits=faits, sources=sources,
+                fondateurs=[], mandats=[], **famille))
+            lien = dict(a=parent, b=q, rel=r["relation"], t=t, nom=R.STYLE_LIEN[r["relation"]]["nom"],
+                        preuve="explicite", citation=R.lisible(r["citation"]), source=texte, url=url, dirigeants=[])
+            if not de_la_mere:
+                lien["seulement"] = [parent, q]      # frises où le lien est suivi
+            liens.append(lien)
             ecartees.pop(q, None)
             if r["relation"] == "scission":    # aussi dans la fiche de l'organisation mère, avec la même citation
-                mere = next(o for o in organisations if o["id"] == parent)
                 mere["sources"].append(dict(citation=R.lisible(r["citation"]), texte=texte, url=url))
                 ligne, note = f"{{{{org:{q}}}}} ({annee})", f"[{len(mere['sources'])}]"
                 fait = next((x for x in mere["faits"] if x["r"] == "Scissions"), None)

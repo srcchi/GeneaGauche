@@ -31,7 +31,7 @@ const AXE = 28; // hauteur de l'axe des années, collé en haut
 
 export function Frise({ index, id, secondaires, profondeur = Infinity, pxParAn = null, aller, mesure = mesurer,
   largeurVue = null, genFixe = null, choisies = null, communs = null, resume = null, couleurs = "famille",
-  dirigeants = false }) {
+  dirigeants = false, parBranches = false }) {
   const genCalculee = useMemo(() => genealogie(index, id, { secondaires, profondeur }), [index, id, secondaires, profondeur]);
   const gen = genFixe || genCalculee;
   const conteneur = useRef(null);
@@ -51,8 +51,11 @@ export function Frise({ index, id, secondaires, profondeur = Infinity, pxParAn =
     const t1 = Math.max(...os.map((o) => (o.fin != null ? o.fin : index.aujourdhui)));
     return Math.max(4, Math.min(26, (largeur - 140) / Math.max(1, t1 - t0 + 2)));
   }, [pxParAn, gen, index, largeur]);
-  const m = useMemo(() => placer(index, gen, { pxParAn: echelle, mesurer: (s) => mesure(s) }),
-    [index, gen, echelle, mesure]);
+  const m = useMemo(() => placer(index, gen, { pxParAn: echelle, mesurer: (s) => mesure(s), parBranches }),
+    [index, gen, echelle, mesure, parBranches]);
+  // les titres des couloirs restent à gauche de la vue pendant le défilement horizontal
+  const titres = useRef(null);
+  const suivreTitres = () => titres.current?.setAttribute("transform", `translate(${conteneur.current.scrollLeft} 0)`);
   // calculées une fois par mise en page, pas à chaque mouvement de souris (le survol redessine la frise)
   const etiquettesDirigeants = useMemo(() => (dirigeants ? placerDirigeants(m) : []), [dirigeants, m]);
   const [survol, setSurvol] = useState(null); // { type: "barre" | "lien", ..., x, y }
@@ -90,7 +93,7 @@ export function Frise({ index, id, secondaires, profondeur = Infinity, pxParAn =
         Cliquez sur une barre pour suivre sa généalogie.
       </p>
       <div className="cadre-frise">
-        <div className="defilement" ref={conteneur} onMouseLeave={() => setSurvol(null)}>
+        <div className="defilement" ref={conteneur} onScroll={suivreTitres} onMouseLeave={() => setSurvol(null)}>
           <svg className="axe" width={m.largeur} height={AXE} aria-hidden="true">
             <rect width={m.largeur} height={AXE} className="fond-axe" />
             {m.graduations.map((g) => (
@@ -101,6 +104,10 @@ export function Frise({ index, id, secondaires, profondeur = Infinity, pxParAn =
             aria-label="Frise généalogique" className="dessin">
             {bandes.map(([a, b]) => (
               <rect key={a} x={a} y={AXE} width={b - a} height={h} className="bande-periode" />
+            ))}
+            {m.couloirs.map((c, i) => (
+              <rect key={c.titre} x={0} y={c.y0} width={m.largeur} height={c.y1 - c.y0}
+                className={i % 2 ? "couloir pair" : "couloir"} />
             ))}
             {m.graduations.map((g) => (
               <line key={g.an} x1={g.x} x2={g.x} y1={AXE} y2={m.hauteur} className="graduation" />
@@ -178,6 +185,9 @@ export function Frise({ index, id, secondaires, profondeur = Infinity, pxParAn =
                 </g>
               );
             })}
+            <g ref={titres}>
+              {m.couloirs.map((c) => <text key={c.titre} x={10} y={c.y0 + 18} className="titre-couloir">{c.titre}</text>)}
+            </g>
             {/* qui mène la scission, au départ du lien (comme l'arbre de WikiRouge), par-dessus les barres */}
             {survol?.type === "barre" && survol.o.mandats?.length > 0 && (
               <line x1={survol.xSvg} x2={survol.xSvg} y1={survol.yc - BARRE_H / 2 - 4} y2={survol.yc + BARRE_H / 2 + 4}

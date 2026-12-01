@@ -48,6 +48,10 @@ main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap:
 .annee { font-size: 11px; fill: #6b6872; text-anchor: middle; font-variant-numeric: tabular-nums; }
 .bande-periode { fill: #f6f4ef; }
 .graduation { stroke: var(--graduation); stroke-width: 1; }
+.couloir { fill: transparent; stroke: var(--bord); stroke-width: 1; }
+.couloir.pair { fill: var(--graduation); fill-opacity: .45; }
+.titre-couloir { font-size: 13px; font-weight: 700; fill: #6b6872; paint-order: stroke; stroke: var(--frise);
+  stroke-width: 4px; pointer-events: none; }
 .lien .halo { stroke: var(--frise); stroke-opacity: .9; }
 .lien { transition: opacity .15s; }
 .barre { cursor: pointer; transition: opacity .15s; }

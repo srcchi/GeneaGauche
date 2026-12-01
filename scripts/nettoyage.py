@@ -1223,6 +1223,10 @@ def main():
             rel = "renommage"          # continuation (1.2b), même si l'infobox du successeur dit « fusion de »
         elif champ_t == "fusion":
             rel = "fusion"
+        elif t == "scission" and (not fin_a or (noeuds[b]["fondation"] and fin_a > noeuds[b]["fondation"] + 1)):
+            # Des dissidents d'une organisation qui continue de vivre : une scission, même si la nouvelle a
+            # d'autres parents (VLC, des dissidents de l'UJC(ml) et du PCMLF, était dite « absorbée » en 1988)
+            rel = "scission"
         elif len(parents_lin[b]) >= 2:
             rel = "fusion"
         elif t == "scission":

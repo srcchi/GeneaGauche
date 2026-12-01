@@ -26,7 +26,7 @@ export const PARCOURS = [
   { sigle: "Les Écologistes", titre: "L'écologie politique", texte: "Des fédérations des années 1970 aux Écologistes d'aujourd'hui." },
   { sigle: "LCR (1974)", titre: "Les trotskystes, de la LCR au NPA", texte: "La lignée de la Quatrième Internationale (Secrétariat unifié)." },
   { sigle: "OCI", titre: "Le courant lambertiste", texte: "De l'OCI au POI et au POID." },
-  { sigle: "LFI", titre: "La France insoumise et ses composantes", texte: "Avec les liens secondaires : organisations membres et passages.", secondaires: true },
+  { sigle: "LFI", titre: "La France insoumise et ses composantes", texte: "Avec les liens secondaires : les organisations membres et leur histoire.", secondaires: true },
   { sigle: "MCFml", titre: "Les maoïstes", texte: "Le MCF(ml), le PCMLF et leurs héritiers." },
   { sigle: "FA", titre: "Les anarchistes et libertaires", texte: "La Fédération anarchiste et sa lignée." },
 ];

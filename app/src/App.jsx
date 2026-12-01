@@ -107,7 +107,7 @@ export default function App() {
                 {pxParAn && <button className="ajuster" onClick={() => setPxParAn(null)}>Ajuster</button>}
               </label>
             </div>
-            <Frise index={index} id={choisie.id} secondaires={adresse.secondaires} profondeur={profondeur}
+            <Frise parBranches index={index} id={choisie.id} secondaires={adresse.secondaires} profondeur={profondeur}
               pxParAn={pxParAn} aller={aller} couleurs={couleurs} />
             <Legende styles={index.styles} />
           </section>

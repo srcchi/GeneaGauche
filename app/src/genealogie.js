@@ -37,9 +37,14 @@ export function indexer(donnees) {
 // 2015, devenait un ancêtre du PSU (1960) et des Écologistes. `sens` : -1 ancêtres, +1 descendants.
 const MARGE_AN = 1;
 
-function parcourir(depart, voisins, bout, garder, profondeur, sens) {
+// Liens qui montrent leur voisin sans transmettre son histoire (demande de l'utilisateur, 1er décembre 2026) :
+// les absorptions (le PUP absorbé par la SFIO faisait du PS un descendant du PCF). Les composantes, elles,
+// transmettent : on veut voir de quelle généalogie LFI procède (PS, PG, puis LFI).
+const SANS_SUITE = new Set(["absorption"]);
+
+function parcourir(depart, voisins, bout, garder, profondeur, sens, complet, depuis) {
   const gen = new Map();
-  const borne = new Map([[depart, sens < 0 ? Infinity : -Infinity]]);
+  const borne = new Map([[depart, depuis ?? (sens < 0 ? Infinity : -Infinity)]]);
   let front = [depart];
   for (let g = 1; front.length && g <= profondeur; g++) {
     const suivant = new Set();
@@ -50,6 +55,10 @@ function parcourir(depart, voisins, bout, garder, profondeur, sens) {
         if (!garder(l) || r === depart) continue;
         const t = l.t ?? b;
         if (sens < 0 ? t > b + MARGE_AN : t < b - MARGE_AN) continue;
+        if (!complet && SANS_SUITE.has(l.rel)) {     // montré ; la suite seulement s'il est atteint autrement
+          if (!gen.has(r)) gen.set(r, g);
+          continue;
+        }
         // une borne plus large (un chemin plus récent en remontant) peut ouvrir d'autres liens : on repasse
         const nouvelle = sens < 0 ? Math.min(b, t) : Math.max(b, t);
         const ancienne = borne.get(r);
@@ -65,12 +74,14 @@ function parcourir(depart, voisins, bout, garder, profondeur, sens) {
 }
 
 /** Ancêtres (liens entrants, de proche en proche) et descendants (liens sortants) de `id`. */
-export function genealogie(index, id, { secondaires = false, profondeur = Infinity, relations = LIGNEE } = {}) {
+// `complet` : suivre aussi au-delà des absorptions (comparaison de deux organisations)
+export function genealogie(index, id, { secondaires = false, profondeur = Infinity, relations = LIGNEE,
+  complet = false } = {}) {
   // « seulement » : branche montrée dans la frise de certaines organisations, pas dans celles de leurs ancêtres
   const garder = (l) => !JAMAIS.has(l.rel) && (secondaires || relations.has(l.rel))
     && (!l.seulement || l.seulement.includes(id));
-  const ancetres = parcourir(id, index.entrants, "a", garder, profondeur, -1);
-  const descendants = parcourir(id, index.sortants, "b", garder, profondeur, +1);
+  const ancetres = parcourir(id, index.entrants, "a", garder, profondeur, -1, complet);
+  const descendants = parcourir(id, index.sortants, "b", garder, profondeur, +1, complet);
   const ids = new Set([id, ...ancetres.keys(), ...descendants.keys()]);
   const liens = [];
   for (const q of ids) {
@@ -79,6 +90,60 @@ export function genealogie(index, id, { secondaires = false, profondeur = Infini
     }
   }
   return { id, ids, liens, ancetres, descendants };
+}
+
+// Couloirs d'une grande frise (demande de l'utilisateur, 1er décembre 2026) : un par branche directe (chaque
+// membre de LFI avec son histoire), un pour ce que plusieurs branches partagent, un pour l'organisation choisie.
+const GRANDE = 15;     // en dessous, la frise se lit sans couloirs
+const BRANCHE = 3;     // une branche plus petite reste dans le couloir de l'organisation choisie
+
+export function couloirs(index, gen) {
+  if (gen.ids.size <= GRANDE) return null;
+  const retenus = new Set(gen.liens);
+  const cote = (sens) => {
+    const [proche, loin, voisins] = sens < 0 ? ["a", "b", index.entrants] : ["b", "a", index.sortants];
+    const membres = sens < 0 ? gen.ancetres : gen.descendants;
+    const branches = new Map();      // voisin direct -> sa branche
+    for (const l of gen.liens) {
+      const q = l[proche];
+      if (l[loin] !== gen.id || !membres.has(q)) continue;
+      const suite = SANS_SUITE.has(l.rel) ? new Map() : parcourir(q, voisins, proche,
+        (x) => retenus.has(x) && x[proche] !== gen.id, Infinity, sens, false, l.t);
+      const b = branches.get(q) || new Set([q]);
+      for (const x of suite.keys()) b.add(x);
+      branches.set(q, b);
+    }
+    const grandes = [...branches].filter(([, b]) => b.size >= BRANCHE)
+      .sort(([a], [b]) => index.orgs.get(a).debut - index.orgs.get(b).debut);
+    if (grandes.length < 2) return { propres: [], communs: new Set() };
+    const propres = grandes.map(([q]) => ({ q, ids: new Set() }));
+    const communs = new Set();
+    for (const x of membres.keys()) {
+      const chez = grandes.map(([, b], i) => (b.has(x) ? i : -1)).filter((i) => i >= 0);
+      if (chez.length === 1) propres[chez[0]].ids.add(x);
+      else if (chez.length > 1) communs.add(x);
+    }
+    // un couloir presque vide (le PSC seul, dont le reste est partagé) rejoint le couloir commun
+    for (const c of propres) if (c.ids.size < BRANCHE) for (const x of c.ids) communs.add(x);
+    return { propres: propres.filter((c) => c.ids.size >= BRANCHE), communs };
+  };
+  const avant = cote(-1);
+  const apres = cote(+1);
+  if (!avant.propres.length && !apres.propres.length) return null;
+  const pris = new Set();
+  const prendre = (ids) => new Set([...ids].filter((q) => q !== gen.id && !pris.has(q) && pris.add(q)));
+  const sigle = (q) => index.orgs.get(q).sigle;
+  const liste = [
+    { titre: "Origines communes à plusieurs branches", ids: prendre(avant.communs) },
+    ...avant.propres.map((c) => ({ titre: `${sigle(c.q)} et ses origines`, ids: prendre(c.ids) })),
+  ];
+  const suites = [
+    ...apres.propres.map((c) => ({ titre: `${sigle(c.q)} et sa suite`, ids: prendre(c.ids) })),
+    { titre: "Suites communes à plusieurs branches", ids: prendre(apres.communs) },
+  ];
+  const reste = new Set([gen.id, ...[...gen.ids].filter((q) => q !== gen.id && !pris.has(q)
+    && !suites.some((c) => c.ids.has(q)))]);
+  return [...liste, { titre: sigle(gen.id), ids: reste }, ...suites].filter((c) => c.ids.size);
 }
 
 // Une rangée : intervalles [x0, droite, id] ; deux barres gardent ECART entre elles (couloir des flèches),
@@ -91,7 +156,7 @@ function intervalleLibre(rang, x0, droite, sauf = null) {
  * Mise en page : x = date (pxParAn), une rangée par barre, les lignées gardées ensemble.
  * `mesurer(texte)` donne la largeur d'un texte en px (canvas dans le navigateur).
  */
-export function placer(index, gen, { pxParAn = 10, mesurer = (s) => s.length * 7 } = {}) {
+export function placer(index, gen, { pxParAn = 10, mesurer = (s) => s.length * 7, parBranches = false } = {}) {
   const fin = (o) => (o.fin != null ? o.fin : index.aujourdhui);
   const noeuds = [...gen.ids].map((q) => index.orgs.get(q));
   const tMin = Math.floor(Math.min(...noeuds.map((o) => o.debut))) - 1;
@@ -136,48 +201,63 @@ export function placer(index, gen, { pxParAn = 10, mesurer = (s) => s.length * 7
   racines.forEach((o) => visiter(o.id));
   noeuds.sort((a, b) => a.debut - b.debut).forEach((o) => visiter(o.id));
 
-  // Rangées : près de la rangée du parent ; même rangée pour la suite d'un renommage qui le prolonge
-  const rangs = new Map();
-  const rangDe = new Map();
-  const occuper = (r, b) => {
+  // Rangées : près de la rangée du parent ; même rangée pour la suite d'un renommage qui le prolonge.
+  // Avec les couloirs, chacun a ses propres rangées, sous une rangée de titre.
+  const groupes = (parBranches && couloirs(index, gen)) || [{ ids: gen.ids }];
+  const occuper_ = (rangs, r, b) => {
     if (!rangs.has(r)) rangs.set(r, []);
     rangs.get(r).push([b.x0, b.droite, b.o.id]);
   };
-  for (const q of ordre) {
-    const b = boites.get(q);
-    const p = parent.get(q);
-    let r = null;
-    // Sans prédécesseur mais rejoignant une organisation déjà placée (VPÉ, EE ou LND vers les Verts et leur
-    // suite) : juste sous elle, et non dans la première rangée libre tout en haut
-    const cible = !p && (sortantsDe.get(q) || []).find((l) => rangDe.has(l.b));
-    if (p && rangDe.has(p.a)) {
-      const rp = rangDe.get(p.a);
-      const bp = boites.get(p.a);
-      if (p.rel === "renommage" && Math.abs(b.x0 - bp.x1) < 3 && bp.droite <= b.x0 + 0.5
-          && intervalleLibre(rangs.get(rp), b.x0, b.droite, p.a)) {
-        r = rp; // continuation : la barre prolonge celle de son prédécesseur
-        b.suiteDe = p.a;
-      } else {
-        for (let k = 1; r === null && k < 400; k++) {
-          for (const c of [rp + k, rp - k]) {
-            if (r === null && intervalleLibre(rangs.get(c), b.x0, b.droite)) r = c;
+  const bandesCouloirs = [];
+  let base = 0;
+  for (const groupe of groupes) {
+    const rangs = new Map();
+    const rangDe = new Map();
+    const occuper = (r, b) => occuper_(rangs, r, b);
+    for (const q of ordre.filter((x) => groupe.ids.has(x))) {
+      const b = boites.get(q);
+      const p = parent.get(q);
+      let r = null;
+      // Sans prédécesseur mais rejoignant une organisation déjà placée (VPÉ, EE ou LND vers les Verts et leur
+      // suite) : juste sous elle, et non dans la première rangée libre tout en haut
+      const cible = !p && (sortantsDe.get(q) || []).find((l) => rangDe.has(l.b));
+      if (p && rangDe.has(p.a)) {
+        const rp = rangDe.get(p.a);
+        const bp = boites.get(p.a);
+        if (p.rel === "renommage" && Math.abs(b.x0 - bp.x1) < 3 && bp.droite <= b.x0 + 0.5
+            && intervalleLibre(rangs.get(rp), b.x0, b.droite, p.a)) {
+          r = rp; // continuation : la barre prolonge celle de son prédécesseur
+          b.suiteDe = p.a;
+        } else {
+          for (let k = 1; r === null && k < 400; k++) {
+            for (const c of [rp + k, rp - k]) {
+              if (r === null && intervalleLibre(rangs.get(c), b.x0, b.droite)) r = c;
+            }
           }
         }
+      } else if (cible) {
+        const rc = rangDe.get(cible.b);
+        for (let c = rc + 1; r === null; c++) if (intervalleLibre(rangs.get(c), b.x0, b.droite)) r = c;
+      } else {
+        for (let c = 0; r === null; c++) if (intervalleLibre(rangs.get(c), b.x0, b.droite)) r = c;
       }
-    } else if (cible) {
-      const rc = rangDe.get(cible.b);
-      for (let c = rc + 1; r === null; c++) if (intervalleLibre(rangs.get(c), b.x0, b.droite)) r = c;
-    } else {
-      for (let c = 0; r === null; c++) if (intervalleLibre(rangs.get(c), b.x0, b.droite)) r = c;
+      rangDe.set(q, r);
+      occuper(r, b);
     }
-    rangDe.set(q, r);
-    occuper(r, b);
-  }
-  const rMin = Math.min(...rangDe.values());
-  const rMax = Math.max(...rangDe.values());
-  for (const [q, b] of boites) {
-    b.rang = rangDe.get(q) - rMin;
-    b.yc = MARGE_H + b.rang * RANG_H + RANG_H - BARRE_H / 2 - 4;
+    const rMin = Math.min(...rangDe.values());
+    const rMax = Math.max(...rangDe.values());
+    const titre = groupe.titre ? 1 : 0;
+    for (const [q, r] of rangDe) {
+      const b = boites.get(q);
+      b.rang = base + titre + r - rMin;
+      b.yc = MARGE_H + b.rang * RANG_H + RANG_H - BARRE_H / 2 - 4;
+    }
+    const suivant = base + titre + rMax - rMin + 1;
+    if (titre) {
+      bandesCouloirs.push({ titre: groupe.titre, y0: MARGE_H + base * RANG_H, y1: MARGE_H + suivant * RANG_H,
+        ids: groupe.ids });
+    }
+    base = suivant;
   }
 
   // Liens : départ à la date de l'événement sur la barre source, arrivée au début de la cible
@@ -218,7 +298,8 @@ export function placer(index, gen, { pxParAn = 10, mesurer = (s) => s.length * 7
 
   return {
     largeur: X(tMax) + MARGE_G + 60,
-    hauteur: MARGE_H + (rMax - rMin + 1) * RANG_H + 16,
+    hauteur: MARGE_H + base * RANG_H + 16,
+    couloirs: bandesCouloirs,
     boites: [...boites.values()],
     traits,
     graduations,
@@ -274,7 +355,7 @@ export const MODES_COMPARAISON = {
  */
 export function comparer(index, a, b, { secondaires = false } = {}) {
   for (const [mode, relations] of [["principale", PRINCIPALE], ["absorption", LIGNEE], ["secondaires", TOUTES]]) {
-    const opt = { relations };
+    const opt = { relations, complet: true };
     const ga = genealogie(index, a, opt);
     const gb = genealogie(index, b, opt);
     const lignesA = new Set([a, ...ga.ancetres.keys()]);

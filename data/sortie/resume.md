@@ -40,7 +40,7 @@ Périmètre discutable, gardé mais signalé (colonne perimetre_douteux), à tra
 | Affiliations à une Internationale (affiliations.csv) | 73 |
 | Appartenances à une organisation française : coalition, fédération (appartenances_nationales.csv) | 78 |
 
-Liens par relation : scission (97), renommage (51), fusion (40), absorption (14), composante (8), passage (5), refondation (4), filiation_idéologique (3), indirect (1).
+Liens par relation : scission (98), renommage (51), fusion (40), absorption (13), composante (8), passage (5), refondation (4), filiation_idéologique (3), indirect (1).
 Les liens entre deux organisations fondées la même année (mois inconnus) sont dans anomalies.csv :
 leur longueur sur l'axe du temps serait nulle (règle R1).
 

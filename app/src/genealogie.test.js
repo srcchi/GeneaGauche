@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { INTER, chercher, comparer, genealogie, indexer, placer, placerInternationales } from "./genealogie.js";
+import { INTER, chercher, comparer, genealogie, indexer, couloirs, placer, placerInternationales } from "./genealogie.js";
 import { COMPARAISONS, PARCOURS } from "./communs.js";
 
 const donnees = JSON.parse(readFileSync(new URL("../public/graphe.json", import.meta.url), "utf-8"));
@@ -166,4 +166,40 @@ test("frise des Écologistes : les organisations qui rejoignent les Verts sont p
   for (const q of ["Q60847228", "fr:Les Verts - Confédération écologiste", "Q557045", "Q104212739"]) {
     assert.ok(rang(q) > verts, `${q} sous les Verts`);
   }
+});
+
+test("une absorption ne transmet pas l'histoire : le PSU (1960) est montré aux Écologistes, pas ses ancêtres", () => {
+  const g = genealogie(index, "Q613786");
+  assert.ok(g.ancetres.has(id("PSU (1960)")));
+  assert.ok(!g.ancetres.has(id("PCF (1920)")) && !g.ancetres.has(id("SFIO")));
+});
+
+test("LFI procède de ses membres et de leur histoire : PS, puis PG, puis LFI", () => {
+  const g = genealogie(index, id("LFI"), { secondaires: true });
+  for (const sigle of ["PG", "POI", "GES", "PS", "SFIO", "Ensemble !"]) assert.ok(g.ancetres.has(id(sigle)), sigle);
+});
+
+test("couloirs : LFI a une branche par membre, sans chevauchement entre couloirs", () => {
+  const g = genealogie(index, id("LFI"), { secondaires: true });
+  const liste = couloirs(index, g);
+  const titres = liste.map((c) => c.titre);
+  for (const s of ["PG", "POI", "GES"]) assert.ok(titres.includes(`${s} et ses origines`), titres.join(" | "));
+  assert.equal(liste.reduce((n, c) => n + c.ids.size, 0), g.ids.size, "chaque organisation dans un seul couloir");
+  const m = placer(index, g, { parBranches: true });
+  for (const c of m.couloirs) {
+    for (const b of m.boites) assert.equal(c.ids.has(b.o.id), b.yc > c.y0 && b.yc < c.y1, `${b.o.sigle} / ${c.titre}`);
+  }
+});
+
+test("VLC : une scission du PCMLF en 1968, pas une absorption à la mort du PCMLF", () => {
+  const l = donnees.liens.find((x) => x.a === "Q3366229" && x.b === "Q3561492");
+  assert.equal(l.rel, "scission");
+  assert.equal(Math.floor(l.t), 1968);
+});
+
+test("OCF : scission du PRCF, communiste, dans les frises du PRCF et du PCF", () => {
+  const ocf = "fr:Organisation communiste de France";
+  assert.equal(index.orgs.get(ocf).famille, "communistes");
+  for (const s of ["PRCF", "PCF (1920)"]) assert.ok(genealogie(index, id(s)).descendants.has(ocf), s);
+  assert.ok(genealogie(index, ocf).ancetres.has(id("PCF (1920)")));
 });
