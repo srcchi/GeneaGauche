@@ -149,6 +149,32 @@ def branches_app(organisations, liens, ecartees):
                     mere["faits"].append(dict(r="Scissions", t=f"{ligne} {note}", n=1))
 
 
+def fins_adhesions(organisations, liens):
+    """Fin d'une adhésion (data/manuel/fins_adhesions.csv) : « (2017) » devient « (2017–2024) » dans les fiches
+    du membre et de l'organisation, et le lien porte sa fin."""
+    chemin = os.path.join(RACINE, "data", "manuel", "fins_adhesions.csv")
+    if not os.path.exists(chemin):
+        return
+    par_id = {o["id"]: o for o in organisations}
+    with open(chemin, encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            lien = next((l for l in liens if l["rel"] == "composante" and l["a"] == r["membre"]
+                         and l["b"] == r["organisation"]), None)
+            if not lien:
+                sys.exit(f"fins_adhesions.csv : adhésion introuvable ({r['membre']} -> {r['organisation']})")
+            lien["fin"] = int(r["fin"])
+            n = 0
+            for qui, rubrique, autre in ((r["organisation"], "Membres", r["membre"]),
+                                         (r["membre"], "Membre de", r["organisation"])):
+                for fait in par_id[qui]["faits"]:
+                    motif = rf"(\{{\{{org:{re.escape(autre)}\}}\}}) \((?:depuis )?(\d{{4}})\)"
+                    if fait["r"] == rubrique:
+                        fait["t"], k = re.subn(motif, rf"\1 (\2–{r['fin']})", fait["t"])
+                        n += k
+            if n != 2:
+                sys.exit(f"fins_adhesions.csv : {n} mention(s) datée(s) au lieu de 2 ({r['membre']})")
+
+
 def main():
     orgs, liens, inter, T_AUJ = R.charger(tous=True)
     sortie = os.path.join(RACINE, "data", "sortie")
@@ -328,6 +354,7 @@ def main():
             if l["rel"] in ("scission", "refondation") and l["t"] is not None
             and abs((debut_de.get(l["b"]) or 0) - l["t"]) <= 1 else []))
     branches_app(sortie_orgs, sortie_liens, ecartees)
+    fins_adhesions(sortie_orgs, sortie_liens)
     sortie_inter = []
     for i, d in sorted(inter.items(), key=lambda kv: (kv[1]["debut"] or "9999", kv[1]["nom"])):
         membres = []

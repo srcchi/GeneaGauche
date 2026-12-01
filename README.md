@@ -173,6 +173,9 @@ Les corrections vont dans deux fichiers, relus à chaque exécution de `nettoyag
   ex. entrisme) ou `appartenance` (membre d'une Internationale).
 - `action` : vide pour ajouter le lien, `supprimer` pour retirer un lien erroné.
 
+**`data/manuel/fins_adhesions.csv`** : année où un membre cesse de l'être (`membre,organisation,fin,source,note`), reportée
+par `export.py` dans les deux fiches de l'application.
+
 **`data/manuel/branches_app.csv`** : organisations hors périmètre montrées dans l'application, dans la frise de leur
 organisation mère et dans la leur seulement (ex. République souveraine, scission de LFI), jamais dans l'arbre complet.
 Lu par `export.py`, qui vérifie la citation du lien dans le texte en cache.

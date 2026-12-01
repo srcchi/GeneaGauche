@@ -70,7 +70,10 @@ export function Frise({ index, id, secondaires, profondeur = Infinity, pxParAn =
     }
   }, [id, m]);
 
+  // Un renvoi se déplie en trait au survol de son étiquette, ou d'une des deux barres
+  const [renvoiVu, setRenvoiVu] = useState(null);
   const idSurvol = survol?.type === "barre" ? survol.o.id : null;
+  const deplie = (l) => renvoiVu?.liens.includes(l) || (idSurvol && (l.a === idSurvol || l.b === idSurvol));
   const proches = idSurvol
     ? new Set([idSurvol, ...gen.liens.filter((l) => l.a === idSurvol || l.b === idSurvol).flatMap((l) => [l.a, l.b])])
     : null;
@@ -112,13 +115,13 @@ export function Frise({ index, id, secondaires, profondeur = Infinity, pxParAn =
             {m.graduations.map((g) => (
               <line key={g.an} x1={g.x} x2={g.x} y1={AXE} y2={m.hauteur} className="graduation" />
             ))}
-            {m.traits.filter((t) => !t.continuation).map((t, i) => {
+            {m.traits.filter((t) => !t.continuation && (!t.renvoi || deplie(t.l))).map((t) => {
               const s = style(t.l.rel);
               const estompe = proches && !(proches.has(t.l.a) && proches.has(t.l.b));
               const d = chemin(t.pts);
               const [x0, y0] = t.pts[0];
               return (
-                <g key={i} className={`lien${estompe ? " estompe" : ""}`}
+                <g key={`${t.l.a}-${t.l.b}-${t.l.rel}`} className={`lien${estompe && !t.renvoi ? " estompe" : ""}`}
                   onMouseMove={(e) => montrer(e, { type: "lien", l: t.l, nom: s.nom })}>
                   <path d={d} fill="none" stroke="transparent" strokeWidth="10" />
                   <path d={d} fill="none" className="halo" strokeWidth={s.epaisseur + 3} />
@@ -185,6 +188,14 @@ export function Frise({ index, id, secondaires, profondeur = Infinity, pxParAn =
                 </g>
               );
             })}
+            {m.renvois.map((r) => (
+              <g key={r.cle} className="renvoi" onMouseEnter={() => setRenvoiVu(r)} onMouseLeave={() => setRenvoiVu(null)}>
+                <title>{r.liens.map((l) => `${index.orgs.get(l.a).sigle} → ${index.orgs.get(l.b).sigle} (${style(l.rel).nom || l.rel}${l.t ? `, ${Math.floor(l.t)}` : ""})`).join("\n")}</title>
+                {r.tige && <line x1={r.tige[0]} x2={r.tige[0]} y1={r.tige[1]} y2={r.tige[1] + 4}
+                  stroke={style(r.liens[0].rel).couleur} strokeWidth="1.5" />}
+                <text x={r.x} y={r.y} fill={style(r.liens[0].rel).couleur}>{r.texte}</text>
+              </g>
+            ))}
             <g ref={titres}>
               {m.couloirs.map((c) => <text key={c.titre} x={10} y={c.y0 + 18} className="titre-couloir">{c.titre}</text>)}
             </g>
@@ -241,7 +252,7 @@ function placerDirigeants(m) {
   const libre = (r) => r[0] >= 0 && r[2] <= m.largeur && !pris.some((p) => r[0] < p[2] && p[0] < r[2] && r[1] < p[3] && p[1] < r[3]);
   const places = [];
   for (const t of m.traits) {
-    if (t.continuation || !t.l.dirigeants?.length || !["scission", "refondation"].includes(t.l.rel)) continue;
+    if (t.continuation || t.renvoi || !t.l.dirigeants?.length || !["scission", "refondation"].includes(t.l.rel)) continue;
     const texte = nomsCourts(t.l.dirigeants);
     const w = mesurer(texte, 11, false);
     // chaque segment du lien, à droite puis à gauche : la première place libre

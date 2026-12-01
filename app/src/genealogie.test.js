@@ -203,3 +203,30 @@ test("OCF : scission du PRCF, communiste, dans les frises du PRCF et du PCF", ()
   for (const s of ["PRCF", "PCF (1920)"]) assert.ok(genealogie(index, id(s)).descendants.has(ocf), s);
   assert.ok(genealogie(index, ocf).ancetres.has(id("PCF (1920)")));
 });
+
+test("couloirs : les liens lointains deviennent des renvois, sauf les adhésions à l'organisation choisie", () => {
+  const g = genealogie(index, id("LFI"), { secondaires: true });
+  const m = placer(index, g, { parBranches: true });
+  const dans = (q) => m.couloirs.findIndex((c) => c.ids.has(q));
+  for (const t of m.traits.filter((x) => !x.continuation)) {
+    if (t.l.rel === "composante" && t.l.b === g.id) assert.equal(t.renvoi, false);
+    if (dans(t.l.a) === dans(t.l.b)) assert.equal(t.renvoi, false);
+  }
+  assert.ok(m.renvois.length > 0 && m.renvois.every((r) => r.x >= 0), "étiquettes dans le dessin");
+});
+
+test("couloirs du PCF : la SFIO touche le PS, et la scission PCF → PSU est un trait", () => {
+  const m = placer(index, genealogie(index, id("PCF (1920)")), { parBranches: true });
+  const b = (s) => m.boites.find((x) => x.o.id === id(s));
+  assert.equal(b("SFIO").rang, b("PS").rang);
+  assert.ok(Math.abs(b("SFIO").x1 - b("PS").x0) < 3);
+  const t = m.traits.find((x) => x.l.a === id("PCF (1920)") && x.l.b === id("PSU (1960)"));
+  assert.equal(t.renvoi, false);
+});
+
+test("un clic sur LFI montre ses membres ; la GES l'est de 2017 à 2024", () => {
+  const lfi = id("LFI");
+  const g = genealogie(index, lfi);
+  for (const sigle of ["PG", "POI", "GES", "PS"]) assert.ok(g.ancetres.has(id(sigle)), sigle);
+  assert.ok(index.orgs.get(lfi).faits.find((f) => f.r === "Membres").t.includes(`{{org:${id("GES")}}} (2017–2024)`));
+});
