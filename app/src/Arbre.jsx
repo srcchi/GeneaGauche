@@ -139,7 +139,8 @@ export function ArbreComplet({ index, donnees, id, aller, allerArbre }) {
     oublierSurvol();
   };
 
-  // Pointeur : glisser pour déplacer ; un clic sans glisser choisit une organisation (ou vide le choix)
+  // Pointeur : glisser pour déplacer ; un clic sans glisser choisit une organisation ; dans le vide, il rétablit
+  // tout l'affichage (choix, surbrillance, bulle)
   const appui = (e) => {
     if (e.button !== 0 || !vue) return;
     glisse.current = { px: e.clientX, py: e.clientY, x: vue.x, y: vue.y, bouge: false };
@@ -176,6 +177,7 @@ export function ArbreComplet({ index, donnees, id, aller, allerArbre }) {
     glisse.current = null;
     if (!g || g.bouge) return;
     const org = document.elementFromPoint(e.clientX, e.clientY)?.closest?.("g.org");
+    if (!org) oublierSurvol();
     allerArbre(org ? org.dataset.id : null);
   };
 
