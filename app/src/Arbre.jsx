@@ -164,8 +164,14 @@ export function ArbreComplet({ index, donnees, id, aller, allerArbre }) {
       setAnime(false);
       zoomer(Math.exp(-e.deltaY * 0.0015), e.clientX - b.left, e.clientY - b.top);
     };
+    const non = (e) => e.preventDefault();
     el.addEventListener("wheel", roue, { passive: false });
-    return () => el.removeEventListener("wheel", roue);
+    const tactiles = ["touchmove", "gesturestart", "gesturechange", "contextmenu"];
+    tactiles.forEach((t) => el.addEventListener(t, non, { passive: false }));
+    return () => {
+      el.removeEventListener("wheel", roue);
+      tactiles.forEach((t) => el.removeEventListener(t, non));
+    };
   }, [zoomer, svg]);
 
   // Lignée surlignée (survol, sinon organisation choisie) et filtre par famille : classes sur le dessin
@@ -214,20 +220,26 @@ export function ArbreComplet({ index, donnees, id, aller, allerArbre }) {
   const abandon = (e) => {
     if (e?.pointerId != null) doigts.current.delete(e.pointerId);
     if (doigts.current.size < 2) pince.current = null;
-    if (!glisse.current) return;
+    if (doigts.current.size || !glisse.current) return;
     glisse.current = null;
     oublierSurvol();
   };
 
   // Pointeur : glisser pour déplacer ; un clic sans glisser choisit une organisation ; dans le vide, il rétablit
   // tout l'affichage (choix, surbrillance, bulle)
-  const rel = (e) => { const b = cadre.current.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  // doigts : pointerId -> [clientX, clientY] ; à deux, le pincement règle zoom et déplacement ensemble
+  const pointeDuGeste = () => {
+    const [[ax, ay], [bx, by]] = [...doigts.current.values()];
+    const c = cadre.current.getBoundingClientRect();
+    return { d: Math.hypot(ax - bx, ay - by) || 1, cx: (ax + bx) / 2 - c.left, cy: (ay + by) / 2 - c.top };
+  };
+  const derniereVue = useRef(null);
+  derniereVue.current = vue;
   const appui = (e) => {
     if (e.button !== 0 || !vue) return;
-    doigts.current.set(e.pointerId, rel(e));
+    doigts.current.set(e.pointerId, [e.clientX, e.clientY]);
     if (doigts.current.size === 2) {
-      const [[ax, ay], [bx, by]] = [...doigts.current.values()];
-      pince.current = { d: Math.hypot(ax - bx, ay - by) || 1, cx: (ax + bx) / 2, cy: (ay + by) / 2, vue };
+      pince.current = { ...pointeDuGeste(), vue: derniereVue.current };
       glisse.current = null;
       oublierSurvol();
       return;
@@ -236,14 +248,13 @@ export function ArbreComplet({ index, donnees, id, aller, allerArbre }) {
     cadre.current.setPointerCapture(e.pointerId);
   };
   const deplacement = (e) => {
-    if (doigts.current.has(e.pointerId)) doigts.current.set(e.pointerId, rel(e));
+    if (doigts.current.has(e.pointerId)) doigts.current.set(e.pointerId, [e.clientX, e.clientY]);
     const pc = pince.current;
     if (pc && doigts.current.size >= 2) {
-      const [[ax, ay], [bx, by]] = [...doigts.current.values()];
-      const k = borner(pc.vue.k * (Math.hypot(ax - bx, ay - by) / pc.d));
-      const f = k / pc.vue.k, cx = (ax + bx) / 2, cy = (ay + by) / 2;
+      const n = pointeDuGeste();
+      const k = borner(pc.vue.k * (n.d / pc.d)), f = k / pc.vue.k;
       setAnime(false);
-      setVue({ k, x: cx - (pc.cx - pc.vue.x) * f, y: cy - (pc.cy - pc.vue.y) * f });
+      setVue({ k, x: n.cx - (pc.cx - pc.vue.x) * f, y: n.cy - (pc.cy - pc.vue.y) * f });
       return;
     }
     if (glisse.current && !(e.buttons & 1)) abandon();   // bouton relâché hors de notre vue (menu, autre fenêtre)
@@ -274,7 +285,15 @@ export function ArbreComplet({ index, donnees, id, aller, allerArbre }) {
   };
   const relache = (e) => {
     doigts.current.delete(e.pointerId);
-    if (pince.current) { if (doigts.current.size < 2) pince.current = null; glisse.current = null; return; }
+    if (pince.current) {
+      if (doigts.current.size < 2) {
+        pince.current = null;
+        const reste = [...doigts.current.values()][0];
+        const v = derniereVue.current;
+        glisse.current = reste ? { px: reste[0], py: reste[1], x: v.x, y: v.y, bouge: true } : null;
+      }
+      return;
+    }
     const g = glisse.current;
     glisse.current = null;
     if (!g || g.bouge) return;

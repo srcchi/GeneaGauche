@@ -25,7 +25,12 @@ function lireAdresse() {
   return { mode: id ? "org" : "accueil", id: id || null, secondaires: opt === "secondaires" };
 }
 
+// Bandeau visible sur petit écran seulement (styles.css) ; fermé, il ne revient plus
+const AVIS = "avis-ordinateur";
+const avisDejaVu = () => { try { return localStorage.getItem(AVIS) === "1"; } catch { return false; } };
+
 export default function App() {
+  const [avis, setAvis] = useState(() => !avisDejaVu());
   const [donnees, setDonnees] = useState(null);
   const [erreur, setErreur] = useState(null);
   const [adresse, setAdresse] = useState(lireAdresse);
@@ -57,6 +62,15 @@ export default function App() {
 
   return (
     <div className="appli">
+      {avis && (
+        <p className="avis-ordinateur" role="note">
+          Site optimisé pour ordinateur : sur téléphone, les frises sont petites. Tournez l'écran en mode paysage ou
+          pincez pour zoomer.
+          <button onClick={() => { setAvis(false); try { localStorage.setItem(AVIS, "1"); } catch { /* navigation privée */ } }}>
+            Compris
+          </button>
+        </p>
+      )}
       <header>
         <a className="titre" href="../index.html">Généalogie de la gauche française</a>
         <Recherche organisations={donnees.organisations} onChoisir={choisirRecherche} />

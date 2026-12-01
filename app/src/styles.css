@@ -256,3 +256,23 @@ header nav a[aria-current="page"] { font-weight: bold; }
   .defilement { max-height: 75vh; }
   .bulle-arbre { max-width: calc(100vw - 28px); }
 }
+
+.avis-ordinateur { display: none; }
+@media (max-width: 700px) {
+  .avis-ordinateur { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 12px; font-size: 13px;
+    background: var(--accent); color: #fff; line-height: 1.35; }
+  .avis-ordinateur button { flex: none; font: inherit; font-weight: bold; padding: 6px 12px; border-radius: 6px;
+    border: 1px solid #fff; background: transparent; color: #fff; cursor: pointer; }
+  .arbre-cadre { height: 75vh; height: 75dvh; }
+  .defilement { max-height: 75vh; max-height: 75dvh; }
+}
+/* Écran tactile : pas d'aplat en cache à ×3 (SVG de 2400 × 3000 px : clignote ou reste flou), pas de fondu coûteux,
+   pas de rectangle gris au toucher */
+.arbre-cadre { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+.arbre-toile svg { touch-action: none; }
+@media (pointer: coarse) {
+  .arbre-toile { will-change: auto; }
+  .arbre-toile.anime { transition: none; }
+  .arbre-toile g.org, .arbre-toile g.lien, .arbre-toile g.continuation, .arbre-toile g.marque-fusion,
+  .arbre-toile g.contenu-voie, .arbre-toile g.voie, .arbre-toile text.message-renvoi { transition: none; }
+}
