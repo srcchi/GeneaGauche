@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from "react";
 import { INTER, indexer, placerInternationales } from "./genealogie.js";
-import { SIGNALER, texteSur } from "./communs.js";
+import { SIGNALER, texteSur, dansLeVide } from "./communs.js";
 import { Frise, nomsCourts } from "./Frise.jsx";
 
 // Scénario « Internationale » : la frise des Internationales (filiations citées) et, pour celle choisie, ses
@@ -62,7 +62,8 @@ export function ArbreInternationales({ index, donnees, aller }) {
           fille apparaît. Cliquez sur une Internationale pour sa frise et ses sections françaises.
         </p>
         <div className="cadre-frise">
-          <div className="defilement arbre-inter" ref={conteneur} onMouseLeave={() => setSurvol(null)}>
+          <div className="defilement arbre-inter" ref={conteneur} onMouseLeave={() => setSurvol(null)}
+            onMouseMove={dansLeVide(".lien, .boite-inter", () => setSurvol(null))} onClick={dansLeVide(".lien, .boite-inter", () => setSurvol(null))}>
             <svg width={m.largeur} height={m.hauteur} role="img" aria-label="Arbre des Internationales" className="dessin">
               {m.decennies.map((d) => (
                 <g key={d.an}>

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { BARRE_H, genealogie, placer } from "./genealogie.js";
-import { mesurer, texteSur } from "./communs.js";
+import { mesurer, texteSur, dansLeVide } from "./communs.js";
 
 // Chemin orthogonal aux coins arrondis (rayon r, réduit si le segment est court)
 function chemin(pts, r = 6) {
@@ -72,6 +72,7 @@ export function Frise({ index, id, secondaires, profondeur = Infinity, pxParAn =
 
   // Un renvoi se déplie en trait au survol de son étiquette, ou d'une des deux barres
   const [renvoiVu, setRenvoiVu] = useState(null);
+  const oublier = () => { setSurvol(null); setRenvoiVu(null); };
   const idSurvol = survol?.type === "barre" ? survol.o.id : null;
   const deplie = (l) => renvoiVu?.liens.includes(l) || (idSurvol && (l.a === idSurvol || l.b === idSurvol));
   const proches = idSurvol
@@ -96,7 +97,8 @@ export function Frise({ index, id, secondaires, profondeur = Infinity, pxParAn =
         Cliquez sur une barre pour suivre sa généalogie.
       </p>
       <div className="cadre-frise">
-        <div className="defilement" ref={conteneur} onScroll={suivreTitres} onMouseLeave={() => setSurvol(null)}>
+        <div className="defilement" ref={conteneur} onScroll={suivreTitres} onMouseLeave={oublier}
+          onMouseMove={dansLeVide(".barre, .lien, .renvoi", oublier)} onClick={dansLeVide(".barre, .lien, .renvoi", oublier)}>
           <svg className="axe" width={m.largeur} height={AXE} aria-hidden="true">
             <rect width={m.largeur} height={AXE} className="fond-axe" />
             {m.graduations.map((g) => (

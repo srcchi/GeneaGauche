@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { SIGNALER } from "./communs.js";
+import { SIGNALER, dansLeVide } from "./communs.js";
 
 // Scénario « Entrisme » : pour chaque organisation entriste, vers quels partis et à quels moments
 // (data/manuel/entrisme.csv validé à la main, scripts/export.py). Un soutien sans entrisme (Révolution et La
@@ -58,7 +58,8 @@ export function Entrisme({ index, donnees, aller }) {
           Survolez un segment pour sa citation, cliquez pour la fiche.
         </p>
         <div className="cadre-frise">
-          <div className="defilement entrisme" ref={conteneur} onMouseLeave={() => setSurvol(null)}>
+          <div className="defilement entrisme" ref={conteneur} onMouseLeave={() => setSurvol(null)}
+            onMouseMove={dansLeVide(".cas-entrisme", () => setSurvol(null))} onClick={dansLeVide(".cas-entrisme", () => setSurvol(null))}>
             <svg width={largeur} height={hauteur} role="img" aria-label="Entrisme, par organisation et dans le temps">
               {annees.map((a) => (
                 <g key={a}>

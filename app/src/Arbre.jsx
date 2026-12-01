@@ -41,6 +41,8 @@ export function ArbreComplet({ index, donnees, id, aller, allerArbre }) {
       if (t.parentNode !== racine) t.parentNode.dataset.info = t.textContent;
       t.remove();
     });
+    // la légende du dessin annonce aussi ces renvois, masqués ici
+    racine.querySelectorAll("g.legende text").forEach((t) => { if (/renvoi/.test(t.textContent)) t.remove(); });
     setTaille({ w: Number(racine.getAttribute("width")), h: Number(racine.getAttribute("height")),
       t0: Math.floor(Number(racine.dataset.t0) / 10) * 10 });
     setVoies([...racine.querySelectorAll("g.voie")].map((g) => ({

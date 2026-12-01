@@ -3,6 +3,10 @@ export const SIGNALER = `${DEPOT}/issues/new?template=erreur.yml`;
 
 export const adresseComparer = (a, b) => `comparer/${a || ""}/${b || ""}`;
 
+// Survol des frises et scénarios : dès que le pointeur est dans le vide (ou qu'on y clique), plus de survol ;
+// sans cela la mise en évidence restait tant que la souris ne sortait pas du cadre
+export const dansLeVide = (elements, oublier) => (e) => { if (!e.target.closest(elements)) oublier(); };
+
 let canvas;
 export function mesurer(texte, taille = 12, gras = true) {
   canvas = canvas || document.createElement("canvas");

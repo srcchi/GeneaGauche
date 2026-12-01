@@ -214,6 +214,8 @@ details.sources ol { padding-left: 22px; margin-top: 8px; }
 .arbre-toile { transform-origin: 0 0; will-change: transform; width: max-content; }
 .arbre-toile.anime { transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
 .arbre-toile svg { display: block; }
+/* les renvois écrits à gauche des barres (« issu de … », « absorbe … en 1989 ») : la fiche les dit */
+.arbre-toile text.renvoi { display: none; }
 .arbre-toile g.org { cursor: pointer; }
 .arbre-toile g.org, .arbre-toile g.lien, .arbre-toile g.continuation, .arbre-toile g.marque-fusion,
 .arbre-toile g.contenu-voie, .arbre-toile g.voie { transition: opacity .3s ease; }
