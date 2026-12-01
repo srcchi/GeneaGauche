@@ -430,3 +430,20 @@ Stage 2 (A to D, F1, F3, E drawing, G), all 33 verifier counters at 0, 102 organ
 - App (user, 1 December 2026): the complete tree hides the italic renvoi texts (the fiche says it); the static page and the poster keep them. In frises and scenarios, the pointer on empty space, or a click there, clears the hover (`dansLeVide`).
 - Lanes rule (user, 1 December 2026): a link between lanes is drawn if it crosses no other box; otherwise labels, line on hover (`traverse` in `genealogie.js`). Replaces the forced lines for memberships and the main branch. A membership line may slide to a free date.
 - Complete tree in the app (user, 1 December 2026): links the drawing only wrote as sentences get a short message at both bars, at the event date, and a line on hover (`renvoisArbre`, `ajouterRenvois`). The static page and poster are unchanged.
+
+## 17. State at the end of the session of 1 December 2026
+
+Everything is committed on `main` and online (last code commit `7193d42`). 27 tests pass (`npm test`); `verifier.py` passed after the last data change. Later bullets of section 16 override earlier ones (the lanes rule replaces the forced lines of the "second pass").
+
+Working with the user: answer in French; show captures, then commit and push only when asked ("commit et pousse"). A push touching `app/` publishes the site. Browser checks: puppeteer-core with the snap Firefox, profile under `~/snap/firefox/common/` (no Chrome on this machine, so `npm run test:clics` has not been run). Running the pipeline rewrites `arbres/` and `data/sortie/` with date and line-ending noise: restore what has no real change before committing.
+
+Open, to discuss or do:
+- One-year tolerance in `parcourir` (`MARGE_AN`): lets a 1936 split follow a 1937 event. List the affected links in all frises, then decide with the user.
+- The 1969 mergers UCRG -> PS and UGCS -> PS make the whole PS progeny a descendant of the PCF: check in the sources whether they are absorptions.
+- Les Écologistes frise no longer shows the history of the PSU (absorption rule): shown to the user, not explicitly confirmed.
+- Idea from the user: a "play" button that unrolls history with a pause and a short bubble at each event. Proposed: one pause per year, play / pause / previous / next / slider, prototype on LCR -> NPA; congresses are not recorded as events; militant moves are excluded from frises by an earlier decision.
+- Collapsing lanes (large frises are still about 1,500 px high).
+- Audit of 1 December (before the lanes rule): about one frise line in three passed over another bar (not re-measured since). Check the dates of PSF (1902) -> 1911 merger and ORA -> UTCL split (1978, ORA ended 1976). 10 links in `anomalies.csv` and 7 in `liens_date_manquante.csv` are drawn nowhere. Geometry of the Entrisme, Internationales and comparison views not audited.
+- OCF: congress date, leaders, a primary source (jeunessedumonde.fr, linked by the post, not read).
+- GES: a source dating the end of its LFI membership (the article says a current, RESI, stays involved).
+- Debout: end of Guyot's term and start of Ancelet's.
