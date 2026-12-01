@@ -119,6 +119,19 @@ def branches_app(organisations, liens, ecartees):
                               preuve="explicite", citation=R.lisible(r["citation"]), source=texte, url=url,
                               dirigeants=[], seulement=[parent, q]))   # frises où le lien est suivi
             ecartees.pop(q, None)
+            if r["relation"] == "scission":    # aussi dans la fiche de l'organisation mère, avec la même citation
+                mere = next(o for o in organisations if o["id"] == parent)
+                mere["sources"].append(dict(citation=R.lisible(r["citation"]), texte=texte, url=url))
+                ligne, note = f"{{{{org:{q}}}}} ({annee})", f"[{len(mere['sources'])}]"
+                fait = next((x for x in mere["faits"] if x["r"] == "Scissions"), None)
+                if fait:
+                    noms, notes = fait["t"].rsplit(" ", 1)
+                    # à sa place dans le temps, la note avec son nom
+                    paires = list(zip(noms.split(", "), re.findall(r"\[\d+\]", notes), strict=True)) + [(ligne, note)]
+                    paires.sort(key=lambda p: re.findall(r"\((\d{4})", p[0])[-1:])
+                    fait.update(t=f"{', '.join(n for n, _ in paires)} {''.join(m for _, m in paires)}", n=len(paires))
+                else:
+                    mere["faits"].append(dict(r="Scissions", t=f"{ligne} {note}", n=1))
 
 
 def main():

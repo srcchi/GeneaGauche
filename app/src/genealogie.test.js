@@ -153,3 +153,8 @@ test("République souveraine : dans la frise de LFI et la sienne, pas dans celle
   for (const q of parents) assert.ok(!genealogie(index, q, { secondaires: true }).ids.has(rs), index.orgs.get(q).sigle);
   assert.equal(index.orgs.get(rs).dans_arbre, false);
 });
+
+test("République souveraine est citée dans les scissions de la fiche de LFI", () => {
+  const f = index.orgs.get("Q27978402").faits.find((x) => x.r === "Scissions");
+  assert.match(f.t, /\{\{org:Q63978533\}\} \(2019\)/);
+});

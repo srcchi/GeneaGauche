@@ -1,6 +1,6 @@
 # Prompt maître : G-n-aGauche
 
-Consolidated master prompt, state of 15 November 2026 (branch `Affiche`). It merges the original project prompt, the standing constraints given since, every decision taken while building the tree, Addendum 3 and Addendum 3 bis. When two rules conflict, the later section wins, and the conflict is noted.
+Consolidated master prompt, state of 15 November 2026. It merges the original project prompt, the standing constraints given since, every decision taken while building the tree, Addendum 3 and Addendum 3 bis. When two rules conflict, the later section wins, and the conflict is noted.
 
 ---
 
@@ -9,7 +9,7 @@ Consolidated master prompt, state of 15 November 2026 (branch `Affiche`). It mer
 PROJECT: Genealogy tree of French left and far-left political organisations.
 GOAL: understand the present through its lineage. Show renamings, splits, mergers, absorptions, and affiliations to Internationals, as a readable and aesthetic tree.
 
-CONTEXT: repository `D:\G-n-aGauche` (Windows, git, remote github.com/srcchi/GeneaGauche, branches `main` and `Affiche`), conda environment. Layout:
+CONTEXT: repository `D:\G-n-aGauche` (Windows, git, remote github.com/srcchi/GeneaGauche, single branch `main`, see section 16), conda environment. Layout:
 
 | Folder | Content |
 |---|---|
@@ -416,3 +416,4 @@ Stage 2 (A to D, F1, F3, E drawing, G), all 33 verifier counters at 0, 102 organ
 ## 16. Decision of 1 December 2026
 
 - République souveraine (Q63978533) is shown only in the app, in LFI's frise (and its own), as a split of LFI, never in the complete tree (user). New manual file `data/manuel/branches_app.csv`, read by `export.py`; links carry `seulement`, honoured by `genealogie()`. Its contested positioning is quoted in its fiche; no alliances drawn.
+- One branch, `main` (user). A push to `main` that touches `site/`, `arbres/`, `app/` or the Pages workflow publishes online. A short-lived branch only for a risky trial, deleted after merging. Overrides earlier mentions of `Affiche`.
