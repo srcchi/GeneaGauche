@@ -65,7 +65,7 @@ export function Fiche({ o, index, donnees, aller }) {
             <ul className="mandats">
               {o.mandats.map((m, i) => (
                 <li key={i}>
-                  <span className="mandat-dates">{m.debut}–{m.fin ?? ""}</span> {m.nom}, {m.role}
+                  <span className="mandat-dates">{m.debut ?? "?"}–{m.fin ?? ""}</span> {m.nom}, {m.role}
                   {!sourceUnique && <>{" "}<a href={m.url} target="_blank" rel="noopener" className="survol-source">{m.source}</a></>}
                 </li>
               ))}

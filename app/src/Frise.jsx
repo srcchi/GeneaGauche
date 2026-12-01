@@ -245,9 +245,11 @@ function placerDirigeants(m) {
   return places;
 }
 
-// Mandats en cours une année donnée ; l'année d'une passation, c'est le successeur qui compte
+// Mandats en cours une année donnée ; l'année d'une passation, c'est le successeur qui compte.
+// « ? » (date inconnue) : rien n'est supposé, seul le début connu d'un mandat à fin inconnue est montré.
 export function enFonction(mandats, an) {
-  return mandats.filter((m) => m.debut <= an && (m.fin == null || an < m.fin || (m.debut === m.fin && an === m.debut)));
+  return mandats.filter((m) => m.debut != null && (m.fin === "?" ? an === m.debut
+    : m.debut <= an && (m.fin == null || an < m.fin || (m.debut === m.fin && an === m.debut))));
 }
 
 // Fiche de survol : une organisation (nom, dates) ou un lien (relation, date, citation, source)

@@ -222,7 +222,8 @@ def main():
                 notes.append(f"[{o['sources'].index(src) + 1}]")
             o["faits"].insert(0, dict(r="Fondateurs", t=f"{liste} {''.join(dict.fromkeys(notes))}", n=len(noms)))
     # Dirigeants datés (scripts/dirigeants.py : Wikidata et listes validées des articles) : le curseur de
-    # l'application dit qui dirige à la date survolée. Une fin manquante = début du mandat suivant de même rôle.
+    # l'application dit qui dirige à la date survolée. Une fin manquante = début du mandat suivant de même rôle ;
+    # « ? » = date inconnue de la source, jamais devinée (le curseur ne montre alors que l'année attestée).
     mandats = {}
     chemin_m = os.path.join(sortie, "dirigeants_dates.csv")
     if os.path.exists(chemin_m):
@@ -239,19 +240,21 @@ def main():
                                             ("secrétaire", "secrétaire national"), ("porte-parole", "porte-parole"),
                                             ("président", "président")] if m in role), "direction")
                 deja = mandats.setdefault(r["id"], [])
-                double = next((m for m in deja if m["nom"] == r["personne"] and m["debut"] == int(r["debut"])), None)
+                debut = int(r["debut"]) if r["debut"].isdigit() else None      # « ? » : début inconnu
+                double = next((m for m in deja if m["nom"] == r["personne"] and m["debut"] == debut), None)
                 if double and r["fin"].isdigit() and isinstance(double["fin"], int) and int(r["fin"]) > double["fin"]:
                     double["fin"] = int(r["fin"])   # intérim (1981-1981) et mandat (1981-1983) : le plus long
                 if not double:
                     texte, url = ("Wikidata", f"https://www.wikidata.org/wiki/{r['id']}") if r["source"] == "wikidata" \
                         else R.lien_source(r["source"])
-                    deja.append(dict(nom=r["personne"], role=role, debut=int(r["debut"]),
+                    deja.append(dict(nom=r["personne"], role=role, debut=debut,
                                      fin=int(r["fin"]) if r["fin"].isdigit() else r["fin"] or None,
                                      source=texte, url=url))
     # Période découpée : les mandats finis avant le début du nœud passent au nœud d'avant
     for a, b in coupes:
         debut_b = org_de[b]["an_debut"]
-        avant = [m for m in mandats.get(b, []) if isinstance(m["fin"], int) and m["fin"] <= debut_b and m["debut"] < debut_b]
+        avant = [m for m in mandats.get(b, []) if isinstance(m["fin"], int) and m["debut"] is not None and m["fin"] <= debut_b
+                 and m["debut"] < debut_b]
         if avant and a not in mandats:
             mandats[a] = avant
             mandats[b] = [m for m in mandats[b] if m not in avant]
@@ -259,8 +262,8 @@ def main():
         # Mandats dans la vie de l'organisation : le PRRRS (1901-1972) partage l'article du Parti radical et
         # recevait ses présidents jusqu'en 2024 ; un parti disparu n'a plus de dirigeant « en fonction »
         fin_org = int(o["fin"]) if o["fin"] is not None else None       # o["fin"] : année (nombre)
-        ms = sorted((m for m in mandats.get(o["id"], []) if fin_org is None or m["debut"] <= fin_org),
-                    key=lambda m: m["debut"])
+        repere = lambda m: m["debut"] if m["debut"] is not None else m["fin"]     # début inconnu : sa fin
+        ms = sorted((m for m in mandats.get(o["id"], []) if fin_org is None or repere(m) <= fin_org), key=repere)
         for avant, m in zip(ms, ms[1:]):
             if m["role"] == "direction" and avant["url"] == m["url"]:
                 m["role"] = avant["role"]    # cellule « rowspan » : l'intitulé vaut pour les rangées suivantes
@@ -268,8 +271,9 @@ def main():
             if m["fin"] == "en cours":
                 m["fin"] = None
             elif m["fin"] is None:
-                m["fin"] = next((n["debut"] for n in ms if n["role"] == m["role"] and n["debut"] > m["debut"]), None)
-            if fin_org is not None and (m["fin"] is None or m["fin"] > fin_org):
+                m["fin"] = next((n["debut"] for n in ms if n["role"] == m["role"] and n["debut"] is not None
+                                 and n["debut"] > m["debut"]), None)
+            if fin_org is not None and (m["fin"] is None or (m["fin"] != "?" and m["fin"] > fin_org)):
                 m["fin"] = fin_org
         o["mandats"] = ms
     # Infobox de l'article des organisations hors de l'arbre complet (scripts/infobox.py, data/sortie/
