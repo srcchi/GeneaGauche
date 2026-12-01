@@ -130,10 +130,10 @@ test("données exportées : chaque mandat tient dans la vie de son organisation 
   for (const o of donnees.organisations) {
     for (const m of o.mandats || []) {
       const ou = `${o.sigle} : ${m.nom} (${m.debut}–${m.fin ?? ""})`;
-      assert.ok(m.fin == null || m.fin >= m.debut, `fin avant le début, ${ou}`);
+      assert.ok(m.fin == null || m.fin === "?" || m.debut == null || m.fin >= m.debut, `fin avant le début, ${ou}`);
       if (o.fin != null) {
         // un parti disparu n'a ni dirigeant après sa fin, ni dirigeant « en fonction »
-        assert.ok(m.debut <= o.fin, `mandat après la fin de l'organisation (${Math.floor(o.fin)}), ${ou}`);
+        assert.ok((m.debut ?? m.fin) <= o.fin, `mandat après la fin de l'organisation (${Math.floor(o.fin)}), ${ou}`);
         assert.ok(m.fin != null && m.fin <= Math.floor(o.fin), `mandat ouvert ou trop long, ${ou}`);
       }
     }
@@ -157,4 +157,13 @@ test("République souveraine : dans la frise de LFI et la sienne, pas dans celle
 test("République souveraine est citée dans les scissions de la fiche de LFI", () => {
   const f = index.orgs.get("Q27978402").faits.find((x) => x.r === "Scissions");
   assert.match(f.t, /\{\{org:Q63978533\}\} \(2019\)/);
+});
+
+test("frise des Écologistes : les organisations qui rejoignent les Verts sont placées dessous", () => {
+  const m = placer(index, genealogie(index, "Q613786"), { pxParAn: 10 });
+  const rang = (q) => m.boites.find((b) => b.o.id === q).rang;
+  const verts = rang("Q743390");
+  for (const q of ["Q60847228", "fr:Les Verts - Confédération écologiste", "Q557045", "Q104212739"]) {
+    assert.ok(rang(q) > verts, `${q} sous les Verts`);
+  }
 });

@@ -147,6 +147,9 @@ export function placer(index, gen, { pxParAn = 10, mesurer = (s) => s.length * 7
     const b = boites.get(q);
     const p = parent.get(q);
     let r = null;
+    // Sans prédécesseur mais rejoignant une organisation déjà placée (VPÉ, EE ou LND vers les Verts et leur
+    // suite) : juste sous elle, et non dans la première rangée libre tout en haut
+    const cible = !p && (sortantsDe.get(q) || []).find((l) => rangDe.has(l.b));
     if (p && rangDe.has(p.a)) {
       const rp = rangDe.get(p.a);
       const bp = boites.get(p.a);
@@ -161,6 +164,9 @@ export function placer(index, gen, { pxParAn = 10, mesurer = (s) => s.length * 7
           }
         }
       }
+    } else if (cible) {
+      const rc = rangDe.get(cible.b);
+      for (let c = rc + 1; r === null; c++) if (intervalleLibre(rangs.get(c), b.x0, b.droite)) r = c;
     } else {
       for (let c = 0; r === null; c++) if (intervalleLibre(rangs.get(c), b.x0, b.droite)) r = c;
     }
