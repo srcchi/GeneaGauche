@@ -128,6 +128,17 @@ export function ArbreComplet({ index, donnees, id, aller, allerArbre }) {
     return n.size ? n : null;
   });
 
+  // Plus de survol : ni lignée surlignée ni bulle
+  const oublierSurvol = useCallback(() => { setSurvol(null); setBulle(null); }, []);
+  // Le dessin a bougé (glisser, molette, boutons, centrage) : la barre survolée n'est plus sous le pointeur
+  useEffect(oublierSurvol, [vue, oublierSurvol]);
+  // Appui interrompu sans relâchement (annulation, capture perdue) : sans cela le dessin suit la souris
+  const abandon = () => {
+    if (!glisse.current) return;
+    glisse.current = null;
+    oublierSurvol();
+  };
+
   // Pointeur : glisser pour déplacer ; un clic sans glisser choisit une organisation (ou vide le choix)
   const appui = (e) => {
     if (e.button !== 0 || !vue) return;
@@ -135,13 +146,13 @@ export function ArbreComplet({ index, donnees, id, aller, allerArbre }) {
     cadre.current.setPointerCapture(e.pointerId);
   };
   const deplacement = (e) => {
+    if (glisse.current && !(e.buttons & 1)) abandon();   // bouton relâché hors de notre vue (menu, autre fenêtre)
     const g = glisse.current;
     if (g) {
       const dx = e.clientX - g.px, dy = e.clientY - g.py;
       if (!g.bouge && Math.hypot(dx, dy) < 4) return;
       g.bouge = true;
       setAnime(false);
-      setBulle(null);
       setVue((v) => ({ ...v, x: g.x + dx, y: g.y + dy }));
       return;
     }
@@ -196,7 +207,7 @@ export function ArbreComplet({ index, donnees, id, aller, allerArbre }) {
         </div>
         <div ref={cadre} className="arbre-cadre"
           onPointerDown={appui} onPointerMove={deplacement} onPointerUp={relache}
-          onPointerLeave={() => { setSurvol(null); setBulle(null); }}>
+          onPointerCancel={abandon} onLostPointerCapture={abandon} onPointerLeave={oublierSurvol}>
           {!svg && <p className="message">Chargement de l'arbre…</p>}
           {contenu && (
             <div ref={toile} className={`arbre-toile${anime ? " anime" : ""}`} dangerouslySetInnerHTML={contenu}
