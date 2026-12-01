@@ -171,6 +171,10 @@ Les corrections vont dans deux fichiers, relus à chaque exécution de `nettoyag
   ex. entrisme) ou `appartenance` (membre d'une Internationale).
 - `action` : vide pour ajouter le lien, `supprimer` pour retirer un lien erroné.
 
+**`data/manuel/branches_app.csv`** : organisations hors périmètre montrées dans l'application, dans la frise de leur
+organisation mère et dans la leur seulement (ex. République souveraine, scission de LFI), jamais dans l'arbre complet.
+Lu par `export.py`, qui vérifie la citation du lien dans le texte en cache.
+
 ## Lecture de l'arbre
 
 - Le temps va de gauche à droite, à l'échelle (13 px par an) ; une barre par organisation, de sa

@@ -66,7 +66,9 @@ function parcourir(depart, voisins, bout, garder, profondeur, sens) {
 
 /** Ancêtres (liens entrants, de proche en proche) et descendants (liens sortants) de `id`. */
 export function genealogie(index, id, { secondaires = false, profondeur = Infinity, relations = LIGNEE } = {}) {
-  const garder = (l) => !JAMAIS.has(l.rel) && (secondaires || relations.has(l.rel));
+  // « seulement » : branche montrée dans la frise de certaines organisations, pas dans celles de leurs ancêtres
+  const garder = (l) => !JAMAIS.has(l.rel) && (secondaires || relations.has(l.rel))
+    && (!l.seulement || l.seulement.includes(id));
   const ancetres = parcourir(id, index.entrants, "a", garder, profondeur, -1);
   const descendants = parcourir(id, index.sortants, "b", garder, profondeur, +1);
   const ids = new Set([id, ...ancetres.keys(), ...descendants.keys()]);

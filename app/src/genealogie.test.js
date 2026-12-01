@@ -142,3 +142,14 @@ test("données exportées : chaque mandat tient dans la vie de son organisation 
   for (const p of PARCOURS) assert.ok(sigles.has(p.sigle), `parcours de l'accueil sans organisation : ${p.sigle}`);
   for (const [a, b] of COMPARAISONS) assert.ok(sigles.has(a) && sigles.has(b), `comparaison sans organisation : ${a} / ${b}`);
 });
+
+test("République souveraine : dans la frise de LFI et la sienne, pas dans celles des ancêtres de LFI", () => {
+  const rs = "Q63978533";
+  const lfi = "Q27978402";
+  assert.ok(genealogie(index, lfi).descendants.has(rs));
+  assert.ok(genealogie(index, rs).ancetres.has(lfi));
+  const parents = [...genealogie(index, lfi, { secondaires: true }).ancetres.keys()]; // PG, POI, GES : composantes
+  assert.ok(parents.length);
+  for (const q of parents) assert.ok(!genealogie(index, q, { secondaires: true }).ids.has(rs), index.orgs.get(q).sigle);
+  assert.equal(index.orgs.get(rs).dans_arbre, false);
+});

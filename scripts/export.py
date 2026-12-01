@@ -85,6 +85,42 @@ def arbre_internationales(inter, filiations, orgs, sortie):
     return dict(internationales=list(noeuds.values()), filiations=aretes, notes=notes, source_wikirouge=url_wr)
 
 
+def branches_app(organisations, liens, ecartees):
+    """Organisations hors périmètre montrées dans la frise d'une seule organisation mère
+    (data/manuel/branches_app.csv). Elles n'entrent ni dans le nettoyage ni dans l'arbre complet. La citation
+    du lien doit se trouver mot pour mot dans le texte en cache de l'article cité."""
+    chemin = os.path.join(RACINE, "data", "manuel", "branches_app.csv")
+    if not os.path.exists(chemin):
+        return
+    with open(os.path.join(RACINE, "data", "cache_wikitext.json"), encoding="utf-8") as f:
+        textes = {f"fr:{t}": d["text"] for t, d in json.load(f).items()}
+    connus = {o["id"] for o in organisations}
+    with open(chemin, encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            q, parent = r["id"], r["parent"]
+            if q in connus or parent not in connus:     # entrée dans le périmètre depuis, ou mère disparue
+                print(f"branches_app.csv : ligne ignorée ({r['label']})")
+                continue
+            if r["citation"] not in textes.get(r["source"], ""):
+                sys.exit(f"branches_app.csv : citation introuvable dans {r['source']} ({r['label']})")
+            annee, mois = (int(x) for x in r["debut"].split("-"))
+            t = an(annee + (mois - 1) / 12)
+            texte, url = R.lien_source(r["source"])
+            texte_p, url_p = R.lien_source(r["source_positionnement"])
+            organisations.append(dict(
+                id=q, nom=r["label"], sigle=r["sigle"], famille="a_classer", couleur="#999999", debut=t, fin=None,
+                an_debut=annee, an_fin=None, actif=True, fin_inconnue=False, approx=False, dans_arbre=False,
+                sans_genealogie=False, famille_indeterminee=True, courant=None, couleur_courant=None, noms=[],
+                famille_adj="", periode=f"{annee} – aujourd'hui",
+                faits=[dict(r="Positionnement", t=f"Contesté : {r['positionnement']} [1]", n=1)],
+                sources=[dict(citation=r["positionnement"], texte=texte_p, url=url_p)],
+                fondateurs=[], mandats=[]))
+            liens.append(dict(a=parent, b=q, rel=r["relation"], t=t, nom=R.STYLE_LIEN[r["relation"]]["nom"],
+                              preuve="explicite", citation=R.lisible(r["citation"]), source=texte, url=url,
+                              dirigeants=[], seulement=[parent, q]))   # frises où le lien est suivi
+            ecartees.pop(q, None)
+
+
 def main():
     orgs, liens, inter, T_AUJ = R.charger(tous=True)
     sortie = os.path.join(RACINE, "data", "sortie")
@@ -259,6 +295,7 @@ def main():
             dirigeants=[x["nom"] for x in fondateurs.get(l["b"], [])]
             if l["rel"] in ("scission", "refondation") and l["t"] is not None
             and abs((debut_de.get(l["b"]) or 0) - l["t"]) <= 1 else []))
+    branches_app(sortie_orgs, sortie_liens, ecartees)
     sortie_inter = []
     for i, d in sorted(inter.items(), key=lambda kv: (kv[1]["debut"] or "9999", kv[1]["nom"])):
         membres = []
