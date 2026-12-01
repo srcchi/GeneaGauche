@@ -239,3 +239,20 @@ details.sources ol { padding-left: 22px; margin-top: 8px; }
 .bulle-arbre span { color: var(--doux); max-height: 9em; overflow: hidden; }
 header nav a[aria-current="page"] { font-weight: bold; }
 @media (max-width: 900px) { .arbre-section { height: auto; } .arbre-cadre { flex: none; height: 70vh; } }
+
+/* Téléphone : en-tête qui défile avec la page, réglages compacts, familles sur une ligne défilante */
+@media (max-width: 700px) {
+  header { position: static; padding: 8px 12px; gap: 6px 14px; }
+  .titre { font-size: 17px; }
+  header nav { margin-left: 0; width: 100%; justify-content: space-between; }
+  .frise, .arbre-section { padding: 8px 10px; }
+  .reglages { gap: 6px 16px; }
+  .fiche { padding: 14px 14px; }
+  .filtre-familles { flex-wrap: nowrap; overflow-x: auto; flex-basis: 100%; padding-bottom: 4px; }
+  .puce-famille { flex: none; padding: 6px 10px; }
+  .zoom button { padding: 6px 12px; }
+  .zoom button[aria-label] { width: 38px; }
+  .arbre-cadre { height: 75vh; min-height: 320px; }
+  .defilement { max-height: 75vh; }
+  .bulle-arbre { max-width: calc(100vw - 28px); }
+}

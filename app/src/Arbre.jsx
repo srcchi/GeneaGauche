@@ -85,6 +85,8 @@ export function ArbreComplet({ index, donnees, id, aller, allerArbre }) {
   const cadre = useRef(null);
   const toile = useRef(null);
   const glisse = useRef(null);
+  const doigts = useRef(new Map());   // pointeurs posés (id -> position, relative au cadre) ; deux : pincer pour zoomer
+  const pince = useRef(null);
   const dansArbre = useRef(new Set());
 
   useEffect(() => { chargerSvg().then(setSvg, (e) => setErreur(String(e))); }, []);
@@ -209,7 +211,9 @@ export function ArbreComplet({ index, donnees, id, aller, allerArbre }) {
   // Le dessin a bougé (glisser, molette, boutons, centrage) : la barre survolée n'est plus sous le pointeur
   useEffect(oublierSurvol, [vue, oublierSurvol]);
   // Appui interrompu sans relâchement (annulation, capture perdue) : sans cela le dessin suit la souris
-  const abandon = () => {
+  const abandon = (e) => {
+    if (e?.pointerId != null) doigts.current.delete(e.pointerId);
+    if (doigts.current.size < 2) pince.current = null;
     if (!glisse.current) return;
     glisse.current = null;
     oublierSurvol();
@@ -217,12 +221,31 @@ export function ArbreComplet({ index, donnees, id, aller, allerArbre }) {
 
   // Pointeur : glisser pour déplacer ; un clic sans glisser choisit une organisation ; dans le vide, il rétablit
   // tout l'affichage (choix, surbrillance, bulle)
+  const rel = (e) => { const b = cadre.current.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
   const appui = (e) => {
     if (e.button !== 0 || !vue) return;
+    doigts.current.set(e.pointerId, rel(e));
+    if (doigts.current.size === 2) {
+      const [[ax, ay], [bx, by]] = [...doigts.current.values()];
+      pince.current = { d: Math.hypot(ax - bx, ay - by) || 1, cx: (ax + bx) / 2, cy: (ay + by) / 2, vue };
+      glisse.current = null;
+      oublierSurvol();
+      return;
+    }
     glisse.current = { px: e.clientX, py: e.clientY, x: vue.x, y: vue.y, bouge: false };
     cadre.current.setPointerCapture(e.pointerId);
   };
   const deplacement = (e) => {
+    if (doigts.current.has(e.pointerId)) doigts.current.set(e.pointerId, rel(e));
+    const pc = pince.current;
+    if (pc && doigts.current.size >= 2) {
+      const [[ax, ay], [bx, by]] = [...doigts.current.values()];
+      const k = borner(pc.vue.k * (Math.hypot(ax - bx, ay - by) / pc.d));
+      const f = k / pc.vue.k, cx = (ax + bx) / 2, cy = (ay + by) / 2;
+      setAnime(false);
+      setVue({ k, x: cx - (pc.cx - pc.vue.x) * f, y: cy - (pc.cy - pc.vue.y) * f });
+      return;
+    }
     if (glisse.current && !(e.buttons & 1)) abandon();   // bouton relâché hors de notre vue (menu, autre fenêtre)
     const g = glisse.current;
     if (g) {
@@ -250,6 +273,8 @@ export function ArbreComplet({ index, donnees, id, aller, allerArbre }) {
     } else setBulle(null);
   };
   const relache = (e) => {
+    doigts.current.delete(e.pointerId);
+    if (pince.current) { if (doigts.current.size < 2) pince.current = null; glisse.current = null; return; }
     const g = glisse.current;
     glisse.current = null;
     if (!g || g.bouge) return;
