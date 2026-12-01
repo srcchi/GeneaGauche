@@ -307,4 +307,7 @@ def main():
 
 
 if __name__ == "__main__":
+    # Affiche reproductible, comme rendu.py (importé ici, sa propre relance ne joue pas)
+    if os.environ.get("PYTHONHASHSEED") != "0":
+        sys.exit(subprocess.call([sys.executable] + sys.argv, env=dict(os.environ, PYTHONHASHSEED="0")))
     main()

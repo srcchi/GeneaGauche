@@ -286,10 +286,11 @@ def texte(x, y, s, fs=FS, gras=False, couleur="#1A1A1A", ancre="start", cls="", 
             f' fill="{couleur}" text-anchor="{ancre}" class="{cls}"{extra}>{esc(s)}</text>')
 
 
-def croise(p1, p2, b, eps=0.6):
+def croise(p1, p2, b, eps=None):
     """Le segment orthogonal p1-p2 traverse-t-il l'intérieur de la boîte b = (x, y, w, h) ?"""
     (xa, ya), (xb, yb) = p1, p2
     bx, by, bw, bh = b
+    eps = EPS if eps is None else eps
     if abs(ya - yb) < 1e-6:
         if not (by + eps < ya < by + bh - eps):
             return False
@@ -2092,7 +2093,8 @@ def a_soi(q, sorte, *bouts):
 
 
 TRANCHE = 40          # hauteur des tranches de l'index des boîtes (px)
-_index_boites = [None, None]     # [liste de boîtes indexée, {tranche: indices}] : la dernière liste vue
+_index_boites = [None, None, None]     # [liste indexée, {tranche: indices}, intérieurs] : la dernière liste vue
+EPS = 0.6             # marge de croise() : toucher le bord d'une boîte n'est pas la traverser
 
 
 def candidates(boites, y1, y2):
@@ -2104,7 +2106,9 @@ def candidates(boites, y1, y2):
         for i, (_, _, (bx, by, bw, bh)) in enumerate(boites):
             for t in range(int(by // TRANCHE), int((by + bh) // TRANCHE) + 1):
                 idx[t].append(i)
-        _index_boites[:] = [boites, idx]
+        # intérieur de chaque boîte (gauche, droite, haut, bas), calculé une fois : voir traverses()
+        dedans = [(bx + EPS, bx + bw - EPS, by + EPS, by + bh - EPS) for _, _, (bx, by, bw, bh) in boites]
+        _index_boites[:] = [boites, idx, dedans]
     idx = _index_boites[1]
     if y1 > y2:
         y1, y2 = y2, y1
@@ -2113,15 +2117,28 @@ def candidates(boites, y1, y2):
 
 
 def traverses(pts, a, b, boites):
-    """Ce que le tracé traverse, segment par segment : (organisation, sorte, boîte)."""
+    """Ce que le tracé traverse, segment par segment : (organisation, sorte, boîte). Même test que croise(),
+    écrit sur place : la géométrie d'abord, a_soi() seulement pour les boîtes vraiment traversées (des
+    dizaines de millions d'appels de fonction sinon)."""
     res = []
-    for p1, p2 in zip(pts, pts[1:]):
-        for i in candidates(boites, p1[1], p2[1]):
+    for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+        ids = candidates(boites, ya, yb)
+        dedans = _index_boites[2]
+        horizontal = abs(ya - yb) < 1e-6
+        u, v = (xa, xb) if horizontal else (ya, yb)
+        if u > v:
+            u, v = v, u
+        for i in ids:
+            g, d, h, bas = dedans[i]
+            if horizontal:
+                if not (h < ya < bas and u < d and v > g):
+                    continue
+            elif not (g < xa < d and u < bas and v > h):
+                continue
             q, sorte, box = boites[i]
             if a_soi(q, sorte, a, b) or (sorte == "etiquette dedans" and q in (a, b)):
                 continue          # un lien part de sa barre (et de ses bandes) et arrive sur sa cible
-            if croise(p1, p2, box):
-                res.append((q, sorte, box))
+            res.append((q, sorte, box))
     return res
 
 
@@ -2326,7 +2343,8 @@ def router(l, items, boites, rang_voie, poly):
         def libres(y1, y2, x_lo, x_hi):
             """Abscisses où une verticale de y1 à y2 ne traverse rien, entre x_lo et x_hi."""
             h, bb = sorted((y1, y2))
-            bloque = sorted((bx - 1, bx + bw + 1) for q, sorte, (bx, by, bw, bh) in boites
+            bloque = sorted((bx - 1, bx + bw + 1)
+                            for q, sorte, (bx, by, bw, bh) in map(boites.__getitem__, candidates(boites, h, bb))
                             if by < bb and by + bh > h and bx + bw > x_lo and bx < x_hi
                             and not a_soi(q, sorte, l["a"]) and sorte != "etiquette dedans")
             res, cur = [], x_lo
